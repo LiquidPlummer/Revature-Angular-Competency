@@ -1,117 +1,375 @@
 # Angular Foundations — Curriculum Outline
 
-Subject: **Angular**. Eleven units, sequenced by dependency.
-Bullets under each unit are what that unit's content should cover. Lab scope is not yet set.
+Subject: **Angular**, pinned to **Angular 22**. Ten units, sequenced by dependency.
+
+A unit is one lesson. Each unit is a single folder with no topic subfolders. Every topic below becomes one numbered notes file in the unit's `Notes/` folder:
+
+```
+<Unit>/
+├── Notes/              001 - <Topic>.md, 002 - <Topic>.md, …
+├── Guided Examples/    one GCE for the unit, walking through its topics in order
+├── Labs/               at most two labs
+├── Review/             Reading Questions.md
+└── Instructor/         Answer Key.md
+```
+
+Bullets under each topic are what that topic's notes must cover. Lab scope sits under the unit it belongs to.
+
+---
+
+## Lab Guardrails
+
+- **Every lab stands alone.** Labs don't build on each other. A lab's starter project contains whatever that lab needs, even if that repeats code from another lab. READMEs never refer to other labs; when a lab reuses an idea, it points to the unit that taught it.
+- **Standard project shape.** Each lab is a full `ng new` project on Angular 22, kept intact. Associates open the folder, run `npm install`, then `ng serve`.
+- **One shared example.** Labs and GCEs use the course catalog by default. A `Course` has `id`, `title`, `instructor`, `startDate`, `tuition` and `seatsLeft`. Use a different example only where the course catalog genuinely doesn't fit.
+- **No styling** beyond what keeps the page readable.
+- **No tests and no grading**, except in unit 010. A lab is verified by running the app, and every step's instructions say what the associate should see.
+- **Size:** about 3 components and 1 service per lab. This is a soft limit; go over it only when a lab genuinely needs to. A unit has at most two labs.
+- **Out of scope is binding.** If something isn't in a lab's In-scope list, it doesn't appear in the code, not even commented out.
+- **Concepts appear in order.** A lab, including its starter code, uses only what its own unit or an earlier unit teaches.
+- **No HTTP before unit 008.** Before that, data is hardcoded in a service. From unit 008 on, labs call the shared **Course API** (Spring Boot, `http://localhost:8080/api`).
 
 ---
 
 ## 001 - CLI & Hello World
+
+### 000 - TypeScript for Angular *(pre-read)*
+- Classes, constructors and access modifiers
+- Interfaces and type aliases for shaping data
+- Decorators: what they are and how Angular uses them
+- Generics, enough to read `signal<T>()` and `get<T>()`
+- Strict mode, and strict null checks in particular
+
+### 001 - What Angular Is
+- The single-page application model: one HTML page, with the app rendering everything after load
+- Framework vs. library: what Angular decides for you
+- Reading version-specific documentation
+
+### 002 - The Angular CLI
 - Installing the Angular CLI with npm
 - `ng new` and the choices it prompts for
-- Anatomy of the generated project: `main.ts`, `app.config.ts`, the root component, `angular.json`
-- The single-page application model: one HTML page, with the app rendering everything after load
 - `ng serve` and rebuilding on save
 - `ng generate` for components, services, and other building blocks
+- `ng test` running the spec files `ng generate` creates, as a first look ahead of unit 010
+
+### 003 - Project Anatomy & Bootstrapping
+- Anatomy of the generated project: `main.ts`, `app.config.ts`, the root component, `angular.json`, `public/`
+- The startup sequence: `index.html` → `main.ts` → `bootstrapApplication()` → root component
+- `app.config.ts` and the `provide*()` pattern: features are opt-in
+- Organizing an application as it grows: feature folders and naming
+- In older code: NgModules and `bootstrapModule()`
+
+### 004 - Building the App
 - `ng build` and what lands in `dist/`
+- `ng serve` vs. a production build
+- Ahead-of-time compilation: templates become JavaScript at build time
+- Reading chunk names in the build output
+- Deploying to any static host, with no Node server required
+
+**No lab.** The unit's GCE is its hands-on walkthrough.
+
+---
 
 ## 002 - Components & Dependency Injection
+
+### 001 - Components
 - What a component is: a class, a template, styles, and a selector
 - Standalone components and the `imports` array
 - Inline vs. external templates and styles
 - Style encapsulation, and why a component's styles stay inside it
 - Composing components by nesting selectors
+
+### 002 - Content Projection
+- `<ng-content>` for passing markup into a component
+- Multi-slot projection with `select`
+- When to project content vs. build the markup inside the child
+
+### 003 - Dependency Injection
 - Why a class receives its dependencies instead of creating them
-- `inject()` and providers
-- The injector hierarchy following the component tree: root vs. component-level providers
-- The `providers` array in `app.config.ts`, revisited from unit 1
-- Injection tokens for values that aren't classes
+- `@Injectable` and `providedIn: 'root'`
+- `inject()`, and where it can be called
+- How Angular resolves a dependency
+- The `providers` array in `app.config.ts`, revisited from unit 001
+- In older code: constructor injection
+
+**Lab: Components**
+- **Starter:** a new CLI project whose root component renders a single heading.
+- **Build:** a course catalog page made of two generated child components nested in the root, each rendering its own properties.
+- **In scope:** `ng generate component`; `@Component` metadata (`selector`, `templateUrl`, `styleUrl`, `imports`); nesting by selector; interpolation of plain class properties; component-scoped styles.
+- **Out of scope:** signals; any binding other than interpolation; inputs and outputs; services and `inject()`; content projection; control flow; routing.
+
+---
 
 ## 003 - Signals & Data Binding
+
+### 001 - How Angular Updates the Screen
+- The problem: a value changes but the screen doesn't
+- What happens between a value changing and the DOM changing
+- Vocabulary: change detection, the component tree
+- Why Angular needs to be told what changed, which is the job signals do
+
+### 002 - Signals
 - `signal()`: reading, `.set()`, and `.update()`
-- `computed()` for derived values
-- `effect()` for side effects
+- `computed()` for derived values: cached, read-only, and kept pure
+- `effect()` for side effects, and why it's easy to misuse
+- Signals vs. plain properties
+
+### 003 - Data Binding
 - Interpolation with `{{ }}`
-- Property binding with `[ ]`
-- Event binding with `( )` and `$event`
-- Two-way binding with `[( )]`
+- Property binding with `[ ]`, and attribute binding
+- Event binding with `( )`, `$event`, and key modifiers
+- Two-way binding with `[( )]`, including `[(ngModel)]` on a signal
 - Template reference variables
 
+**Lab: Data Binding**
+- **Starter:** a course card component that displays one hardcoded course as static text.
+- **Build:** make the card interactive, with all its state in signals: buttons that change the seat count, a field bound two ways, and a computed total.
+- **In scope:** `signal()`, `.set()`, `.update()`, `computed()`; interpolation; property binding; event binding with `$event`; `[(ngModel)]` with `FormsModule`; a template reference variable.
+- **Out of scope:** `effect()`; inputs, outputs and `model()`; services; control flow; pipes; class and style bindings; form validation.
+
+---
+
 ## 004 - Control Flow, Directives & Pipes
+
+### 001 - Built-in Control Flow
 - `@if` and `@else`
 - `@for`, why `track` is required, and `@empty`
 - `@switch`
+- In older code: `*ngIf` and `*ngFor`
+
+### 002 - Attribute Directives
 - Class and style bindings
 - Writing a custom attribute directive, and the `host` property
+- Components are directives with a template
+- In older code: `@HostBinding`, `@HostListener`, `ngClass` and `ngStyle`
+
+### 003 - Pipes
 - Built-in pipes, pipe parameters, and chaining
 - Writing a custom pipe with `transform()`
+- Pure pipes: why mutating an array doesn't re-run a pipe
+
+**Lab: Control Flow**
+- **Starter:** a course list component holding a hardcoded catalog in a signal, with its template rendering only the first course.
+- **Build:** render the whole catalog with `@for`, add an empty state, flag courses with few seats left, and show a status label per course.
+- **In scope:** `@if`/`@else`; `@for` with `track` and `@empty`; `@switch`; reading signals in a template.
+- **Out of scope:** pipes; directives; class and style bindings; inputs and outputs; services; `*ngIf` and `*ngFor`.
+
+**Lab: Pipes & Directives**
+- **Starter:** a course list already rendered with `@for`, showing raw dates and numbers.
+- **Build:** format the list with built-in pipes, write a custom pipe that turns `seatsLeft` into a status label, then add a custom attribute directive that highlights a course on hover.
+- **In scope:** `date`, `currency` and one other built-in pipe; pipe parameters and chaining; a custom pipe with `transform()`; class and style bindings; a custom attribute directive using `host`.
+- **Out of scope:** impure pipes; the `async` pipe; `ElementRef` and `Renderer2`; `@HostBinding` and `@HostListener`; structural directives; `ngClass` and `ngStyle`; services.
+
+---
 
 ## 005 - Component Communication & Services
+
+### 001 - Inputs, Outputs & Models
+- Unidirectional data flow: data down, events up
 - `input()` for passing data from parent to child, including required inputs
 - `output()` for emitting events from child to parent
 - `model()` for two-way binding between parent and child
-- Content projection with `<ng-content>`, including multi-slot projection with `select`
+- Why a child shouldn't mutate a parent's object
+- In older code: `@Input()`, and `@Output()` with `EventEmitter`
+
+### 002 - Services & Shared State
 - When passing data up and down the tree becomes too burdensome
-- Services that hold shared state in signals
+- Separation of concerns: what belongs in a component and what belongs in a service
+- Services that hold shared state in signals, exposed read-only
 - `providedIn: 'root'` and singleton services
 
+### 003 - The Injector Hierarchy
+- The injector hierarchy following the component tree: root vs. component-level providers
+- A component-level provider gives each component instance its own copy
+- Injection tokens for values that aren't classes
+
+**Lab: Parent-Child Communication**
+- **Starter:** a course list parent that holds the catalog in a signal, and an empty course card child.
+- **Build:** pass each course into a card, have the card emit an enroll event to the parent, and bind a per-card field two ways between parent and child.
+- **In scope:** `input()` and `input.required()`; `output()`; `model()`; binding all three from the parent's template.
+- **Out of scope:** services; `@Input()` and `@Output()`; `effect()`; content projection; lifecycle hooks; routing.
+
+**Lab: Services**
+- **Starter:** two sibling components, a course list and an enrollment summary, each keeping its own copy of the enrolled courses, so they disagree on screen.
+- **Build:** move the enrolled courses into a root service so both components agree, then provide the service at component level once to see each component get its own instance.
+- **In scope:** `ng generate service`; `providedIn: 'root'`; `inject()`; a private writable signal exposed with `asReadonly()`; `computed()` in a service; a component-level `providers` entry.
+- **Out of scope:** HTTP; RxJS and `BehaviorSubject`; injection tokens; state management libraries; `effect()`.
+
+---
+
 ## 006 - Lifecycle & Change Detection
-- Lifecycle hooks: `ngOnInit`, `ngOnDestroy`, `ngAfterViewInit`
-- `DestroyRef` for cleanup
+
+### 001 - Lifecycle Hooks
+- `ngOnInit`, and what belongs there rather than in the constructor
+- `ngOnDestroy`, and `DestroyRef` for cleanup
+- `ngAfterViewInit`
+- The remaining hooks, as a short list
+- In older code: `ngOnChanges`, and the signal-based alternative
+
+### 002 - Change Detection
 - What change detection does: keeping the view in sync with state
-- Zoneless change detection, and what triggers a view update
+- Zoneless change detection, the default for new projects, and what triggers a view update
+- OnPush, the default since Angular 22: when a component is re-checked
 - How signals tell Angular exactly what changed
+- Inspecting updates with Angular DevTools
+- In older code: Zone.js and `ChangeDetectionStrategy.Eager`
+
+**Lab: Lifecycle Hooks**
+- **Starter:** a parent with a button that shows and hides a course detail child component.
+- **Build:** have the child load its data on init, start a timer that it stops on destroy (once with `ngOnDestroy`, once with `DestroyRef`), and log when its view is ready, then watch the order of hooks in the console as it's toggled.
+- **In scope:** `ngOnInit`; `ngOnDestroy`; `DestroyRef.onDestroy()`; `ngAfterViewInit`; `setInterval`/`clearInterval` as the resource being cleaned up.
+- **Out of scope:** `ngOnChanges`; `ngDoCheck` and the `AfterContent`/`AfterViewChecked` hooks; RxJS and `takeUntilDestroyed`; HTTP; setting `changeDetection` on a component.
+
+---
 
 ## 007 - Routing
+
+### 001 - Routes & Navigation
 - Defining routes and `provideRouter()`
 - `<router-outlet>`, `routerLink`, and `routerLinkActive`
 - Route parameters and reading them in a component
+- Query parameters
 - Navigating in code with `Router`
 - Redirect and wildcard routes
+- Child routes
+
+### 002 - Lazy Loading
 - Lazy-loading components with `loadComponent`
-- Functional route guards
+- `loadChildren` for a group of routes
+- Finding the lazy chunk in `ng build` output, from 001/004
 
-## 008 - RxJS
-- Observables: streams of values over time, and how they differ from promises and signals
-- Subscribing and unsubscribing, and why leaked subscriptions matter
-- `pipe()` and operators, with `map` as the example
-- `Subject` and `BehaviorSubject` for pushing values yourself
-- The `async` pipe
-- Signal interop: `toSignal()` and `toObservable()`
+### 003 - Route Guards
+- Functional route guards with `CanActivateFn`
+- Returning `true`, `false`, or a redirect `UrlTree`
+- Guards are UX, not security
+- In older code: class-based guards
 
-## 009 - HttpClient
-- Making `HttpClient` available to the app
+**Lab: Routing**
+- **Starter:** a course list and a course detail component stacked on one page, with data from a service holding a hardcoded catalog in a signal.
+- **Build:** turn it into a routed app with list and detail pages, a `:id` route, a nav bar that highlights the active link, and a not-found page.
+- **In scope:** `provideRouter()`; route configuration; `<router-outlet>`; `routerLink` and `routerLinkActive`; route parameters; `Router.navigate()`; redirect and wildcard routes.
+- **Out of scope:** HTTP; guards; resolvers; child routes; lazy loading; query parameters.
+
+**Lab: Route Guards**
+- **Starter:** a small routed course app with a public catalog page, an admin page, a login page, and a service holding a signal-based logged-in flag with a toggle.
+- **Build:** protect the admin page with a functional guard that sends logged-out users to the login page.
+- **In scope:** `CanActivateFn`; `inject()` inside a guard; returning a `UrlTree` from `router.createUrlTree()`; `canActivate` in the route configuration.
+- **Out of scope:** class-based guards; `canMatch` and `canDeactivate`; real authentication; HTTP; resolvers.
+
+---
+
+## 008 - HttpClient
+
+### 001 - Observables for HTTP
+- An observable is a stream of values; an HTTP call returns one that emits a single value and completes
+- Observables are lazy: nothing is sent until something subscribes
+- Three ways to consume one: `subscribe()`, the `async` pipe, and `toSignal()`
+- `pipe()` with `map` and `catchError`
+- Unsubscribing: HTTP observables complete on their own; a long-lived stream is cleaned up with `takeUntilDestroyed`
+- In older code: a `BehaviorSubject` holding state in a service
+
+### 002 - Making Requests
+- Making `HttpClient` available with `provideHttpClient()`
+- The Course API: starting it, and its endpoints
 - GET, POST, PUT, and DELETE requests
-- Typing responses
-- Handling request errors
-- Moving response data into signals
-- Interceptors
+- Typing responses with `get<T>()`, and what the type parameter doesn't check
 
-## 010 - Forms
-- Template-driven forms: `ngModel` and validation attributes
-- Reactive forms: `FormControl`, `FormGroup`, and `FormBuilder`
-- Built-in and custom validators
-- Form state: valid, dirty, touched, and displaying errors
+### 003 - Errors & Async State
+- Handling request errors with `catchError`
+- Moving response data into signals with `toSignal()`
+- `httpResource()` for value, loading and error state
+- Rendering loading and error states in a template
+
+### 004 - Interceptors
+- Registering interceptors with `withInterceptors()`
+- Writing a functional `HttpInterceptorFn`
+- Adding an auth header to every request
+
+**Lab: HttpClient**
+- **Starter:** a course list app rendering a hardcoded catalog from a service, plus a README section on starting the Course API.
+- **Build:** replace the hardcoded data with Course API calls to list, add, edit and delete courses, shape the response with `map`, and handle a failed request.
+- **In scope:** `provideHttpClient()`; `get<T>()`, `post()`, `put()`, `delete()`; `subscribe()`; `toSignal()`; `pipe()` with `map` and `catchError`.
+- **Out of scope:** interceptors; `httpResource()`; the `async` pipe; Subjects; operators other than `map` and `catchError`; form validation; retries and caching; real authentication.
+
+---
+
+## 009 - Forms
+
+### 001 - Template-Driven Forms
+- `ngModel` and validation attributes
+- Form state: valid, dirty, and touched
+- Showing errors only after a field is touched
 - Submitting a form
 
-## 011 - Testing
+### 002 - Reactive Forms
+- `FormControl`, `FormGroup`, and `FormBuilder`
+- Built-in validators
+- Writing a custom validator
+- Working with the form object: reading values and state, resetting
+
+### 003 - Signal Forms
+- Signal forms: a form model built on signals
+- Validation and form state in signal forms
+- Choosing between template-driven, reactive, and signal forms
+
+**Lab: Forms**
+- **Starter:** a course app that lists courses from the Course API, with a service that already has methods to fetch and create courses, and an empty "Add course" form area on the same page.
+- **Build:** a template-driven "Add course" form with validation attributes, errors shown only after a field is touched, a submit button disabled while the form is invalid, and a submit that creates the course and refreshes the list.
+- **In scope:** `FormsModule`; `ngModel` with `name`; `#form="ngForm"` and `#field="ngModel"`; `required`, `minlength` and `min`; valid, dirty and touched state; `(ngSubmit)`; calling the service on submit.
+- **Out of scope:** reactive forms; signal forms; custom validators; async validators; cross-field validation; `FormArray`; routing to a separate page.
+
+---
+
+## 010 - Testing
+
+### 001 - Running Tests with Vitest
 - Running tests with `ng test` and Vitest
+- Spec anatomy: `describe`, `it`, and `expect`
+
+### 002 - Testing Components
 - `TestBed` and `ComponentFixture`
-- Testing a component: rendering, querying the DOM, triggering events
+- Rendering a component, querying the DOM, and triggering events
+- Waiting for the view to update in a zoneless app
+
+### 003 - Testing Services & HTTP
 - Testing a service
 - Replacing dependencies with test doubles through providers
-- Testing HTTP calls with `provideHttpClientTesting()`
+- Testing HTTP calls with `provideHttpClientTesting()` and `HttpTestingController`
+
+**Lab: Testing**
+- **Starter:** a finished small course app, with a list component and a course service that uses `HttpClient`, whose generated specs have been emptied.
+- **Build:** specs for a service method, for the list component's rendering and a click, and for the service's HTTP call.
+- **In scope:** `ng test`; `describe`, `it` and `expect`; `TestBed`; `ComponentFixture`; DOM queries; triggering an event; a test double supplied through `providers`; `provideHttpClientTesting()`; `HttpTestingController`.
+- **Out of scope:** end-to-end tests; coverage targets; snapshot tests; Karma and Jasmine; testing guards, interceptors or routes; third-party mocking libraries.
+
+---
+
+## Future Unit Candidates
+
+Not yet scoped. These are outside the foundations course:
+
+- `FormArray` and dynamic forms
+- State management, including NgRx
+- Server-side rendering and hydration
+- Deployment and CI/CD
+- Advanced routing: resolvers, `canMatch`, `canDeactivate`
+- RxJS beyond HTTP: `switchMap` and other operators, `Subject` and `BehaviorSubject`, `toObservable()`
 
 ---
 
 ## Sequencing Notes
 
-- **DI sits with Components** because the injector hierarchy follows the component tree; unit 1 only points at the `providers` array in `app.config.ts`.
-- **Signals and Data Binding are one unit** because signals hold the state and binding is how it reaches the template; neither demonstrates well alone.
-- **Pipes join Control Flow & Directives** as template tools; a custom pipe and a custom directive pair naturally.
-- **Services follow Component Communication** so shared-state services arrive as the answer to passing data through too many layers.
-- **Lifecycle & Change Detection follows Communication** so there is a real component tree to reason about.
-- **RxJS precedes HttpClient** because every HTTP call returns an observable.
-- **RxJS operators are trimmed to `map`**; signals and `computed()` cover most of what other operators did.
-- **Forms was added** as a gap: Data Binding's `[(ngModel)]` doesn't cover validation, form state, or submission.
-- **Testing uses Vitest**, the CLI default for new projects since Angular 21; Karma is deprecated.
-- **Cut:** Modules, Dynamic Components, Webpack, and Angular version history, as legacy or niche for a foundations course.
+- **The TypeScript pre-read is an optional refresher.** TypeScript is covered elsewhere in the program, but associates who come from Java benefit from a reminder about decorators, generics and strict null checks. It's numbered `000` so unit 001's topics keep their numbers.
+- **Unit 002 teaches only the basics of DI**: `inject()`, `providedIn: 'root'`, and a stateless service. The injector hierarchy and injection tokens wait for unit 005, where there's a stateful service worth scoping.
+- **Content projection sits with Components** because it's a way of composing components and needs neither inputs nor services.
+- **Signals and Data Binding are one unit**, because signals hold the state and binding is how it reaches the template. The unit opens with how Angular updates the screen, so signals arrive as the answer to a problem.
+- **Pipes join Control Flow & Directives** as template tools. A custom pipe and a custom directive share a lab.
+- **Services follow Component Communication**, so shared-state services arrive as the answer to passing data through too many layers.
+- **Lifecycle & Change Detection follows Communication**, so there's a real component tree to reason about. The OnPush default links back to why a child shouldn't mutate a parent's object.
+- **RxJS is folded into HttpClient** as its first topic, trimmed to what HTTP code needs: what an observable is, three ways to consume one, and `map` and `catchError`. Subjects appear only as an "In older code" callout, because signals now do their job in services. There's no separate RxJS lab; associates practice these in the HttpClient lab. This cut the outline from eleven units to ten.
+- **Forms follows HttpClient**, so a form can submit to the Course API. The notes cover all three form systems; signal forms are stable as of Angular 22. The lab uses template-driven forms, the simplest of the three, because they build directly on `[(ngModel)]` from unit 003.
+- **Lazy loading and interceptors have no lab steps.** Each is close to a one-line change, so the notes and the GCE cover them.
+- **Testing comes last** so it can test components, services and HTTP calls. It uses Vitest, the CLI default for new projects since Angular 21; Karma is deprecated.
+- **Legacy syntax gets one short "In older code" callout**, placed in the topic that teaches its replacement. There are no legacy labs and no legacy code beyond a single snippet. This is a deliberate choice: associates placed on client projects will meet legacy code, but the course has no time to teach two ways.
+- **Labs stand alone** and don't build on each other (see Lab Guardrails).
+- **Cut:** NgModules as a topic, dynamic components, Webpack, Angular version history, bundle internals (budgets, source maps, minification), structural directives, and impure pipes.
