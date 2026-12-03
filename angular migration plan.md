@@ -20,12 +20,28 @@ These change what gets written, so settle them before Phase 2.
 
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
-| D1 | **Version pin** | **Angular 22** for all notes and labs | Angular 22 (June 2026) is current, and the next major isn't expected until mid-2027. The labs are pinned to `^21.1.0`. Moving now means one version bump instead of two. |
-| D2 | **Signal forms** | **Keep**, as their own topic in unit 010 | They became stable in Angular 22. The new outline dropped them, but the existing Forms notes already cover them well. *(This reverses my earlier advice, which assumed they were still experimental, as they were in Angular 21.)* |
-| D3 | **Guided examples** (6 Angular 17 projects + 1 incomplete Angular 21 one) | **Archive outside the subject tree**, salvage two ideas into notes (see §6) | They teach the module-era style that the outline cuts. The navigation script also refuses to run when a topic contains a `Guided Examples/` folder (it only recognizes `Notes`, `Labs`, `Review`, `Instructor`). Check whether the `ANG-GCE-*` IDs are referenced in an LMS or tracker before moving them. |
-| D4 | **Backend for HTTP labs** | **`json-server`** (or similar) for unit 009 only | The current HttpClient lab reads a static JSON file from `public/`, which can't accept POST, PUT or DELETE. The new outline asks for all four. |
-| D5 | **Lab numbering** | **Drop the global "Lab 1 … Lab 11" numbers**; refer to labs by name | The labs cross-reference each other by number (about 30 references). Every reorder breaks them. |
-| D6 | **Legacy syntax** (`@Input()`, `*ngIf`, NgModules, `ngOnChanges`) | **One short "In older code" callout** in the topic that teaches the replacement; no labs, no code beyond a single snippet | The outline cuts legacy material, but associates placed on client projects will meet it. A single paragraph next to the modern form keeps recognition without teaching two ways. |
+| D1 | **Version pin** | ✅ **Decided: Angular 22** for all notes and labs. Updating the labs from `^21.1.0` is part of the migration work, not planning. | Angular 22 (June 2026) is the current major and is in Active support until about June 2027, then LTS until about June 2028. Angular 21 is already LTS-only (until about June 2027). Angular 23 isn't expected until about June 2027, since Angular now ships one major a year. |
+| D2 | **Signal forms** | ✅ **Decided: keep**, as their own topic in unit 010 | They became stable in Angular 22. The new outline dropped them, but the existing Forms notes already cover them well. *(This reverses my earlier advice, which assumed they were still experimental, as they were in Angular 21.)* |
+| D3 | **Guided examples (GCEs)** (6 Angular 17 projects + 1 incomplete Angular 21 one) | ✅ **Decided: re-create from scratch** on Angular 22, so that every unit has coverage. Retire the old projects (see §6). | GCEs are the asynchronous replacement for lecture and demo, so a unit without one has no async delivery path. Upgrading the old projects wouldn't save work. They're Angular 17 and module-era, and one teaches an error (a service in `imports`). Directives is an empty scaffold, Signals is unfinished, and only 7 exist for 11 units. Two teaching points are worth carrying forward (§6). |
+| D3a | **GCE granularity** | ✅ **Decided: one GCE per unit** (11 projects) | Each unit is one lesson and gets one set: notes, a GCE, lab(s) and a review. |
+| D4 | **Backend for HTTP labs** | ✅ **Decided: a simple Java Spring REST backend**, shared by every lab and GCE that makes HTTP calls (§11) | The current HttpClient lab reads a static JSON file from `public/`, which can't accept POST, PUT or DELETE. The new outline asks for all four. One shared backend means each lab and GCE doesn't need its own. |
+| D5 | **Lab numbering** | ✅ **Decided: drop the global "Lab 1 … Lab 11" numbers**; refer to labs by name | The labs cross-reference each other by number (about 30 references). Every reorder breaks them. |
+| D6 | **Legacy syntax** (`@Input()`, `*ngIf`, NgModules, `ngOnChanges`) | ✅ **Decided: one short "In older code" callout** in the topic that teaches the replacement; no labs, no code beyond a single snippet | Associates placed on client projects will meet legacy code, but the course has no time to teach two ways. A paragraph next to the modern form is enough for recognition. |
+| D7 | **Time budget** | ✅ **Decided: about 40 hours for the whole subject**, roughly 3–4 hours per unit (§10) | Units are lessons and aren't tied to calendar days. Delivery is usually one workweek, sometimes four days, and trainers can run over where they need to. The budget is what keeps scope in check. |
+| D8 | **Folder layout** | ✅ **Decided: no topic folders.** Each unit is one folder holding its content directly (layout below). | One unit is one lesson, so the unit folder is the lesson. A topic is a numbered notes file, not a folder. The `notes` and `labs` skills assume `<Unit>/<Topic>/`, so for this subject, write to the unit-level folders instead. `reading-questions` already writes to unit-level `Review/` and `Instructor/`. |
+
+**Unit layout (D8):**
+
+```
+<Unit>/
+├── Notes/              001 - <Topic>.md, 002 - <Topic>.md, …  (one file per topic in §3)
+├── Guided Examples/    the unit's GCE project
+├── Labs/               001 - <Lab>/, 002 - <Lab>/  (at most two)
+├── Review/             Reading Questions.md
+└── Instructor/         Answer Key.md
+```
+
+Folders appear as a unit needs them; keep this flexible rather than enforcing it. Unit 001's TypeScript pre-read is `Notes/000 - TypeScript for Angular (pre-read).md`, or a separate pre-read file if that suits better.
 
 ---
 
@@ -33,22 +49,22 @@ These change what gets written, so settle them before Phase 2.
 
 Apply these to `new angular currriculum.md` in Phase 1. The outline then becomes the single source of truth.
 
-1. **Break every unit into numbered topics.** The outline is unit-level only, and the curriculum hierarchy needs topics (`Angular/<Unit>/<Topic>/Notes`). The topic lists in §3 are the proposal.
+1. **Break every unit into numbered topics.** The outline lists bullets only at unit level. Each topic becomes one numbered file in the unit's `Notes/` folder (D8). The topic lists in §3 are the proposal.
 2. **Unit 001:** add *TypeScript for Angular* as a pre-read topic. Add one bullet: `ng test` runs the spec file `ng generate` creates, as an early first look at testing ahead of unit 011.
-3. **Unit 002 is lighter.** Keep `inject()`, providers and `providedIn: 'root'`, demonstrated with a stateless service. Move the **injector hierarchy, component-level providers and injection tokens** to unit 005.
+3. **Swap content between units 002 and 005.** Unit 002 keeps `inject()`, providers and `providedIn: 'root'`, demonstrated with a stateless service. The **injector hierarchy, component-level providers and injection tokens** move to unit 005. **Content projection** moves the other way, from 005 to 002: it's a way of composing components and needs neither inputs nor services. This leaves 002 as "build, compose and inject components", and keeps 005 from being the heaviest unit (§10).
 4. **Unit 003:** open with *how Angular updates the screen* (the "value changed but the screen didn't" problem) so signals arrive as the answer.
-5. **Unit 006:** state the current defaults. New projects have been zoneless since Angular 21, and OnPush became the default in Angular 22. *Check the OnPush claim against angular.dev before writing; it's confirmed only in secondary sources so far.*
+5. **Unit 006:** state the current defaults. New projects have been zoneless since Angular 21. In Angular 22, **OnPush became the default** for any component that doesn't set `changeDetection`, and the old default was renamed **`ChangeDetectionStrategy.Eager`**. *(Verified against the Angular v22 announcement and angular.dev's component configuration guide.)* `ng update` keeps existing components on `Eager`, so associates will see `Eager` written out in upgraded codebases. That gets an "In older code" callout (D6).
 6. **Unit 008:** extend operators beyond `map` to **`catchError`, `switchMap`**, and add **`takeUntilDestroyed`** under unsubscribing. Update the sequencing note that says "trimmed to `map`".
 7. **Unit 010:** add signal forms (D2).
 8. **Sequencing notes:** add the legacy-callout policy (D6), the version pin (D1), and the reason TypeScript is a pre-read.
 9. **Add a "Future unit candidates" section** for what's out of scope: `FormArray` and dynamic forms, NgRx and state management, SSR and hydration, deployment and CI/CD.
-10. **Absorb the root README's "Material Notes"** (coverage table, lab summaries, gaps) into the outline. The navigation skill regenerates `README.md`, which would erase that content.
+10. **Absorb the root README's "Material Notes"** (coverage table, lab summaries, gaps) into the outline. The README describes the old two-unit structure, and it will be replaced.
 
 ---
 
 ## 3. Target Structure and Content Mapping
 
-Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals/0xx`. Section names refer to the `##`/`###` headings in each source note.
+Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals/0xx`. Section names refer to the `##`/`###` headings in each source note. A reference such as `005/003` means unit 005, `Notes/003 - …md`.
 
 ### 001 - CLI & Hello World
 
@@ -65,7 +81,8 @@ Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals
 | New topic | Source | Action | Notes |
 |---|---|---|---|
 | 001 - Components | F-002 + I-002 *component folder / inline templates* | **Move + Merge** | Already matches the outline, including encapsulation. Lab: Components (§5). |
-| 002 - Dependency Injection | F-006 *@Injectable*, *inject()*, *Where inject() Is Allowed*, *How Angular Resolves a Dependency*; F-001 providers | **Split + New** | **New:** why a class receives dependencies instead of creating them, shown with a stateless service such as a logger. Shared-state services wait for unit 005. |
+| 002 - Content Projection | F-004 *Content Projection* | **Move** | Moved here from unit 005 (§2 item 3). Already covers multi-slot projection with `select`. |
+| 003 - Dependency Injection | F-006 *@Injectable*, *inject()*, *Where inject() Is Allowed*, *How Angular Resolves a Dependency*; F-001 providers | **Split + New** | **New:** why a class receives dependencies instead of creating them, shown with a stateless service such as a logger. Shared-state services wait for unit 005. |
 
 ### 003 - Signals & Data Binding
 
@@ -88,16 +105,15 @@ Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals
 | New topic | Source | Action | Notes |
 |---|---|---|---|
 | 001 - Inputs, Outputs & Models | F-004 + F-005 `input()`/`output()`/`model()` | **Rewrite** | Signal-first. Keep *Unidirectional Data Flow* and *Why a Child Shouldn't Mutate a Parent's Object* (strong existing material). `@Input()`/`@Output()` become an "In older code" callout. |
-| 002 - Content Projection | F-004 *Content Projection* | **Move** | Already covers multi-slot projection with `select`. |
-| 003 - Services & Shared State | F-006 *Separation of Concerns*, *Services as the Home for Shared State* | **Split + New** | **New:** an opening that shows passing data through several layers becoming burdensome, before the service solves it. |
-| 004 - The Injector Hierarchy | F-006 *Other Provider Scopes* | **Expand + New** | Root vs. component vs. route-level providers. **New:** injection tokens. Salvage the "each component gets its own instance" trap from the Services guided example (ANG-GCE-SERVICES). |
+| 002 - Services & Shared State | F-006 *Separation of Concerns*, *Services as the Home for Shared State* | **Split + New** | **New:** an opening that shows passing data through several layers becoming burdensome, before the service solves it. |
+| 003 - The Injector Hierarchy | F-006 *Other Provider Scopes* | **Expand + New** | Root vs. component vs. route-level providers. **New:** injection tokens. Salvage the "each component gets its own instance" trap from the Services guided example (ANG-GCE-SERVICES). |
 
 ### 006 - Lifecycle & Change Detection
 
 | New topic | Source | Action | Notes |
 |---|---|---|---|
 | 001 - Lifecycle Hooks | F-011 | **Trim** | Keep `ngOnInit`, `ngOnDestroy`, `DestroyRef`, `ngAfterViewInit`. `ngOnChanges` becomes a callout with its signal alternative. Reduce the remaining hooks to one list. `takeUntilDestroyed` moves to 008/001, with a pointer from here. |
-| 002 - Change Detection | F-005 *How Signals Change Change Detection*, *Zoneless Angular*, *OnPush*, *DevTools* | **Split + Rewrite** | **Fix the outdated claim** that "Zone.js remains the default" and state the Angular 22 defaults (outline change 5). Keep the DevTools section, which isn't in the outline. |
+| 002 - Change Detection | F-005 *How Signals Change Change Detection*, *Zoneless Angular*, *OnPush*, *DevTools* | **Split + Rewrite** | **Fix the outdated claim** that "Zone.js remains the default" and state the Angular 22 defaults (outline change 5). The existing *OnPush* section presents it as an opt-in, so reframe it as the default and explain when it re-checks a component: an input changes, a signal it reads updates, or an event fires inside it. Point back to 005/001's *Why a Child Shouldn't Mutate a Parent's Object*, because under OnPush that mutation is exactly what fails to update the view. Keep the DevTools section, which isn't in the outline. |
 
 ### 007 - Routing
 
@@ -160,21 +176,23 @@ Nothing below is carried into the new tree except where §3 calls for a one-para
 
 ## 5. Labs
 
+Labs live in the unit's `Labs/` folder (D8). In the table below, "New home" gives the unit and the notes topic each lab pairs with.
+
 | Existing lab | New home | Action |
 |---|---|---|
 | Components | 002/001 | **Keep.** Plain properties are correct here because signals come in unit 003. Edit cross-references only. |
 | Data Binding | 003/003 | **Rewrite** signal-first. Absorb the `signal()`, `.set()`, `.update()` and `computed()` steps from the Signals lab. |
 | Signals | none | **Retire.** It converts decorator code to signals, which has no purpose once signals come first. Its steps are split between the Data Binding and Parent-Child labs. |
 | Parent-Child Communication | 005/001 | **Rewrite** with `input()`/`output()`/`model()` from the start. The Signals lab's finished state is roughly the target. |
-| Services | 005/003 | **Keep.** It already uses signals. Edit cross-references. |
+| Services | 005/002 | **Keep.** It already uses signals. Edit cross-references. |
 | Built-in Control Flow | 004/001 | **Keep.** Small edit: hold the list in a signal. |
-| Pipes | 004/003 | **Keep.** Edit cross-references. |
+| Pipes | 004/003 | **Extend into "Pipes & Directives".** Add a short custom attribute directive at the end, in place of a separate Directives lab. The outline pairs a custom pipe with a custom directive, and three labs would push unit 004 well past its budget (§10). Edit cross-references. |
 | Lifecycle Hooks | 006/001 | **Edit.** Replace the `@Input()` with `input()`. Replace the `ngOnChanges` section with its signal alternative. Add a `DestroyRef` variant of the cleanup step. |
-| HttpClient | 009/001–002 | **Rework for D4.** Add PUT and DELETE against the mock API. Error handling uses `catchError`. Optionally add an interceptor step at the end. |
+| HttpClient | 009/001–002 | **Rework for D4.** Replace `public/courses.json` with calls to the Course API (§11). Add PUT and DELETE. Error handling uses `catchError`. Optionally add an interceptor step at the end. |
 | Navigation and Routing | 007/001 | **Rework the starter.** It currently ships with `provideHttpClient()` and a `catchError` reference, but HTTP now comes two units later. Replace that with a service that holds hardcoded data in a signal. Add a lazy-loading step. |
 | Route Guards | 007/003 | **Rework the starter.** It ships with the Routing lab's finished state, so it inherits the same HTTP problem and the same fix. |
 
-**New labs needed** (scope to be set in the outline per the `outline` skill's four fields): Attribute Directives (004/002), RxJS (008), Forms (010), Testing (011). Optional: Lazy Loading as part of the Routing lab, and Interceptors as part of the HttpClient lab.
+**New labs needed** (scope to be set in the outline per the `outline` skill's four fields): RxJS (008), Forms (010), Testing (011). Each new lab is about 60–75 minutes (10–12 steps). The Forms lab builds with one form system, while the notes cover all three. Optional: Lazy Loading as part of the Routing lab, and Interceptors as part of the HttpClient lab.
 
 **All labs:** bump to the D1 version pin; remove "Lab N" headings and references (D5); confirm `npm install && ng build` succeeds.
 
@@ -182,50 +200,59 @@ Nothing below is carried into the new tree except where §3 calls for a one-para
 
 ## 6. Guided Examples
 
-| Example | Disposition |
-|---|---|
-| Hello World (ANG-GCE-HELLO, Angular 17) | Archive. Covered by the CLI notes and a live `ng new`. |
-| Modules (ANG-GCE-MODULES, Angular 17) | Archive. Modules are cut. |
-| Data Binding (ANG-GCE-DATABINDING, Angular 17) | Archive. Superseded by the rewritten Data Binding lab. |
-| Services (ANG-GCE-SERVICES, Angular 17) | Archive. **Salvage** the component-provider trap into 005/004. |
-| Directives (ANG-GCE-DIRECTIVES, Angular 17) | Delete. It's an empty CLI scaffold. |
-| Routing & Guards (ANG-GCE-ROUTING, Angular 17) | Archive. **Salvage** the three-guard-styles point into 007/003. |
-| Signals (ANG-GCE-SIGNALS, Angular 21, incomplete) | Archive. |
+GCEs are the **asynchronous lecture modality**: when a unit isn't lectured and demoed live, its GCE is assigned instead. Each GCE is a finished, runnable project whose README walks through the unit's concepts in code. They are **re-created from scratch** on Angular 22 (D3), not upgraded.
 
-If instructors want live walkthroughs, the `demos` skill writes them from the new notes, which avoids maintaining a second set of projects.
+**Old GCEs.** Move them to `_archive/Guided Examples (Angular 17)/` in Phase 2 so they stay available for reference. Delete that folder in Phase 4; git history keeps them.
+
+| Old example | Carry forward |
+|---|---|
+| Hello World (ANG-GCE-HELLO, Angular 17) | Nothing beyond the topic. Rebuilt as the unit 001 GCE. |
+| Modules (ANG-GCE-MODULES, Angular 17) | Nothing. Modules are cut (§4). |
+| Data Binding (ANG-GCE-DATABINDING, Angular 17) | Nothing beyond the topic. Rebuilt signal-first for unit 003. |
+| Services (ANG-GCE-SERVICES, Angular 17) | The demonstration that a component-level provider gets its own instance, using `providers`, **not** `imports` as the old README wrongly says. It goes into the unit 005 GCE and into 005/003's notes. |
+| Directives (ANG-GCE-DIRECTIVES, Angular 17) | Nothing. It's an empty scaffold. |
+| Routing & Guards (ANG-GCE-ROUTING, Angular 17) | The point that there are three guard styles but only the `CanActivateFn` signature matters. It goes into the unit 007 GCE and into 007/003's notes. |
+| Signals (ANG-GCE-SIGNALS, Angular 21, incomplete) | Nothing. It was never finished. |
+
+**New GCEs.** One per unit (D3a), each about 30–45 minutes to work through. Each one:
+- is written **after** the unit's notes are final and follows their order and terms, so the async path and the live path teach the same thing;
+- shows only concepts taught up to and including its unit (the same rule as labs; for example, nothing in it uses HTTP before unit 009);
+- has its own ID in the existing scheme (for example `ANG-GCE-RXJS`); keep the old IDs where the topic carries over (`ANG-GCE-SERVICES`, `ANG-GCE-ROUTING`, `ANG-GCE-SIGNALS`) so existing references still resolve;
+- builds with `npm install && ng build` on Angular 22.
+
+Units with no old GCE to draw on: 002, 004, 006, 008, 009, 010, 011.
+
+**Consistency:** there is no skill for GCEs, though `notes`, `labs` and `demos` each have one. Before building the first GCE, write a short `gce` skill covering the README voice and structure, the version table, and the rules above, so all eleven come out alike. The `demos` skill is the closest model, since a GCE is roughly a demo script turned into a finished project with a README.
 
 ---
 
 ## 7. Execution Phases
 
 ### Phase 0 — Safety net
-The workspace is **not a git repository**, so the moves in Phase 2 can't be undone. Run `git init`, add a `.gitignore` for `node_modules/`, and commit the current state.
-*Exit:* a clean commit of the pre-migration tree.
+✅ **Done.** The subject is now a git repository, and commit `71fdb43` ("v1.0 commit before migrating to new curriculum") holds the pre-migration tree.
 
 ### Phase 1 — Decisions and outline
-Lock D1–D6. Apply §2 to the outline, including the topic lists from §3.
+Lock D1–D8. Apply §2 to the outline, including the topic lists from §3.
 *Exit:* the outline lists every unit and topic by its final folder name.
 
 ### Phase 2 — Restructure only
-Create all eleven unit folders and their topic folders. Move each notes file and lab to its primary destination, unedited. Where a file is **Split**, copy it to every destination, to be trimmed in Phase 3. Archive the guided examples (D3). Remove the emptied `001 - Intro` and `002 - Fundamentals` folders.
+Create the eleven unit folders in the D8 layout. Move each notes file and lab to its primary destination, unedited, renaming notes files to their new topic number. Where a file is **Split**, copy it to every destination, to be trimmed in Phase 3. Move the old guided examples to `_archive/` (§6). Remove the emptied `001 - Intro` and `002 - Fundamentals` folders.
 Keeping this phase free of content edits means every later change can be reviewed as a diff against the original text.
 *Exit:* every old file is accounted for in §3, §5 or §6, and nothing remains in the old folders.
 
 ### Phase 3 — Unit by unit, in teaching order
-Bring each unit to a teachable state (notes and labs) before starting the next. That way a cohort can start on the finished units while later ones are still in progress. For each unit:
+Bring each unit to a teachable state (notes, GCE and labs) before starting the next. That way a cohort can start on the finished units while later ones are still in progress. For each unit:
 
 1. Trim, merge or rewrite the moved notes per §3 (`notes` skill style).
 2. Write the **New** sections and topics.
 3. Add the D6 callouts where §3 calls for them.
-4. Rework or create labs per §5 (`labs` skill).
-5. Fix the cross-references in §8 that belong to this unit.
+4. Build the unit's GCE from the finished notes, per §6 (`gce` skill).
+5. Rework or create labs per §5 (`labs` skill).
+6. Fix the cross-references in §8 that belong to this unit.
 
-Units 008 and 011 are the largest pieces of new writing. Unit 003 and the Parent-Child lab are the largest rewrites.
+Write the `gce` skill (§6) before starting unit 001. **Build the Course API (§11) before starting unit 009**; it can be done any time before that, in parallel with the earlier units. Units 008 and 011 are the largest pieces of new writing. Unit 003 and the Parent-Child lab are the largest rewrites.
 
-### Phase 4 — Navigation
-Regenerate the subject README recursively with the `navigation` skill (subject level, `--recursive`). This needs D3 done, because the script stops if any topic still contains `Guided Examples/`.
-
-### Phase 5 — Verification
+### Phase 4 — Verification
 See the checklist in §9.
 
 ---
@@ -234,7 +261,7 @@ See the checklist in §9.
 
 **"Advanced topic" pointers.** These now point at units that exist:
 - Building & the Bundle, line 202
-- Services & DI, line 263 → 005/004
+- Services & DI, line 263 → 005/003
 - Forms, line 212 → 010/002 (custom validators)
 - HTTP & Async Data, lines 34 and 348 → 009/003 (interceptors)
 - Routing & Navigation, line 386 → 007/002 (lazy loading)
@@ -245,7 +272,7 @@ See the checklist in §9.
 - Routing lab, lines 24 and 265: rely on HttpClient and `catchError`.
 - Route Guards lab, line 23: ships with the Routing lab's finished state.
 
-**Root README.** Its coverage table, lab summaries and gaps list move into the outline (§2, item 10) before the navigation skill overwrites the file.
+**Root README.** Its coverage table, lab summaries and gaps list move into the outline (§2, item 10) before the README is replaced.
 
 ---
 
@@ -256,5 +283,77 @@ See the checklist in §9.
 - [ ] No "Advanced topic" or "Lab N" strings remain
 - [ ] Every legacy form appears only inside an "In older code" callout
 - [ ] Every lab: `npm install && ng build` succeeds on the D1 version pin, and each README step produces what it says it will
-- [ ] Version-dependent claims (zoneless default, OnPush default, signal forms and `httpResource` stability, Vitest default) checked against angular.dev
-- [ ] The navigation script runs clean at subject level, recursively
+- [ ] The Course API starts from a fresh clone with one command, and every lab and GCE that calls it works against it
+- [ ] Re-estimate each unit from its finished notes, GCE and labs. The subject total stays at or under about 40 hours (§10).
+- [ ] Every unit has exactly one GCE (D3a). Each one builds on Angular 22, follows its unit's notes, and uses nothing taught later.
+- [ ] `_archive/` is deleted
+- [ ] Version-dependent claims (zoneless default, signal forms and `httpResource` stability, Vitest default) checked against angular.dev. The OnPush default is already verified.---
+
+## 10. Time Budget
+
+The whole subject is sized to about **40 hours** (D7). Units are lessons, not days. Trainers group them into days as they see fit and can run over where a cohort needs it.
+
+**Per-unit time.** These are rough planning figures, to be checked against real delivery:
+
+| Piece | Rough time |
+|---|---|
+| Notes | about 20 minutes per 3,000 words (technical reading with code) |
+| GCE | 30–45 minutes |
+| Lab | 60–90 minutes for the existing 12–16-step labs; new labs aim for 60–75 |
+| Review | 15–20 minutes |
+
+**Estimate after the changes in §2–§6:**
+
+| Unit | Labs | Estimate |
+|---|---|---|
+| Pre-read: TypeScript for Angular | — | ~1 h |
+| 001 - CLI & Hello World | none (the GCE is the hands-on part) | ~2 h |
+| 002 - Components & DI | Components | ~3 h |
+| 003 - Signals & Data Binding | Data Binding | ~3.5 h |
+| 004 - Control Flow, Directives & Pipes | Control Flow; Pipes & Directives | ~4 h |
+| 005 - Component Communication & Services | Parent-Child; Services | ~4 h |
+| 006 - Lifecycle & Change Detection | Lifecycle | ~2.5 h |
+| 007 - Routing | Routing; Route Guards | ~4 h |
+| 008 - RxJS | RxJS | ~3.5 h |
+| 009 - HttpClient | HttpClient | ~3.5 h |
+| 010 - Forms | Forms | ~3.5 h |
+| 011 - Testing | Testing | ~3.5 h |
+| **Total** | | **~38.5 h** |
+
+That leaves about 1½ hours of slack. The budget holds only if:
+- each unit has **at most two labs**, and new labs stay around 60–75 minutes;
+- notes stay around **2,500–4,000 words per unit**, so the trims in §3 have to happen;
+- **New** sections in §3 don't add topics beyond those listed. Anything more goes to "Future unit candidates" (§2 item 9).
+
+Units 006 and 001 are deliberately light. They give trainers room to absorb overruns in the heavier units (004, 005, 007).
+
+---
+
+## 11. Task: Course API (Java Spring backend)
+
+A small Spring Boot REST service that every HTTP lab and GCE calls (D4). It is shared by the whole subject, not owned by one unit. Build it before unit 009 (Phase 3).
+
+**Where:** `Course API/` at the subject root, next to the unit folders.
+
+**Data:** the course catalog the labs already use. `Course` has `id`, `title`, `instructor`, `startDate`, `tuition` and `seatsLeft`, seeded from the existing `public/courses.json`. Keep it in memory with no database, so a restart resets the data, which suits labs that associates rerun.
+
+**Endpoints** (kept to a few):
+
+| Method & path | Purpose | Used by |
+|---|---|---|
+| `GET /api/courses` | List all | 009 requests, async state |
+| `GET /api/courses/{id}` | One course; `404` if missing | 009 typing responses, error handling |
+| `POST /api/courses` | Create; `400` with field errors if invalid | 009 POST; 010 form submission |
+| `PUT /api/courses/{id}` | Replace | 009 PUT |
+| `DELETE /api/courses/{id}` | Remove | 009 DELETE |
+| `GET /api/me` | Returns `401` unless an `Authorization` header is present | 009 interceptors (auth-header example) |
+
+Optional: a `?delay=<ms>` query parameter on `GET /api/courses`, so loading states are visible in the async-state and `httpResource()` examples.
+
+**Requirements:**
+- Runs with one command from a fresh clone, using the Maven wrapper (`./mvnw spring-boot:run`) on port 8080. Use the current Java LTS and Spring Boot release, pinned when it's built.
+- Allows CORS from `http://localhost:4200`, so labs need no proxy configuration.
+- Has a short `README.md` covering prerequisites (a JDK), how to start it, and the endpoint table.
+- Is plain enough that associates coming from Java can read it, but no lab requires changing it.
+
+**Scope rule:** only units from 009 on call it. Units before 009 keep hardcoded data in services, as §5 already says for the Routing labs. Unit 011 tests HTTP with `HttpTestingController` and doesn't need the server running.
