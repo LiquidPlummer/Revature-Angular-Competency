@@ -233,10 +233,18 @@ Create the ten unit folders in the D8 layout. Move each notes file and lab to it
 Keeping this phase free of content edits means every later change can be reviewed as a diff against the original text.
 *Exit:* every old file is accounted for in §3, §5 or §6, and nothing remains in the old folders.
 
+✅ **Done.** What's on disk now:
+- Units 001–009 have `Notes/` folders, and units with labs have `Labs/` folders. Unit 010 (Testing) and the new topics (007/002 Lazy Loading, 008/004 Interceptors) don't exist yet; Phase 3 creates them.
+- Every notes file holds the **full, unedited text** of its source note. Where a source was split, each destination got a full copy, and Phase 3 trims it to its part.
+- Where a topic merges a second source (§3 "Merge"), that source sits beside it as `<NNN> - <Topic> (merge from <old note>).md`. Phase 3 merges what the topic needs and deletes the file. There are five of these, in 001/003, 002/001, 002/003, 004/002 and 005/001.
+- Lab folders are renamed to the outline's lab names. Their contents are unchanged.
+- The old GCEs are in `_archive/Guided Examples (Angular 17)/`. The retired Signals lab is in `_archive/Retired Labs/Signals/`, kept as a reference for the Data Binding and Parent-Child rewrites.
+- The root `README.md` still describes the old structure, and its links are broken. It gets replaced later (§8).
+
 ### Phase 3 — Unit by unit, in teaching order
 Bring each unit to a teachable state (notes, GCE and labs) before starting the next. That way a cohort can start on the finished units while later ones are still in progress. For each unit:
 
-1. Trim, merge or rewrite the moved notes per §3 (`notes` skill style).
+1. Trim, merge or rewrite the moved notes per §3 (`notes` skill style). Merge in any `(merge from …)` file, then delete it.
 2. Write the **New** sections and topics.
 3. Add the D6 callouts where §3 calls for them.
 4. Build the unit's GCE from the finished notes, per §6 (`gce` skill).
