@@ -1,0 +1,15 @@
+<h2>Courses</h2>
+
+<p>
+  Order:
+  <a routerLink="/courses">Start date</a> |
+  <a routerLink="/courses" [queryParams]="{ sort: 'title' }">Title</a>
+</p>
+
+<ul>
+  @for (course of courses(); track course.id) {
+    <li>
+      <a [routerLink]="['/courses', course.id]">{{ course.title }}</a>
+    </li>
+  }
+</ul>

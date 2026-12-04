@@ -1,22 +1,12 @@
-import { AsyncPipe, CurrencyPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
-import { catchError, of } from 'rxjs';
-import { Course } from '../course';
+import { Catalog } from '../catalog';
 
 @Component({
+  imports: [],
   selector: 'app-course-list',
-  imports: [AsyncPipe, CurrencyPipe],
-  templateUrl: './course-list.html',
   styleUrl: './course-list.css',
+  templateUrl: './course-list.html',
 })
 export class CourseList {
-  private http = inject(HttpClient);
-
-  courses$ = this.http.get<Course[]>('/courses.json').pipe(
-    catchError((error) => {
-      console.error('Could not load the catalog:', error.message);
-      return of([]);
-    }),
-  );
+  protected catalog = inject(Catalog);
 }

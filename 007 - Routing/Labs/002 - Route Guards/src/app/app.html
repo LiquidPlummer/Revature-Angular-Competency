@@ -1,15 +1,15 @@
-<h1>Riverbend Course Catalog</h1>
+<h1>Course Catalog</h1>
 
 <nav>
-  <a routerLink="/">Home</a>
-  <a routerLink="/courses">Catalog</a>
-  <a routerLink="/nowhere">Broken link</a>
+  <a routerLink="/catalog" routerLinkActive="active">Catalog</a> |
+  <a routerLink="/admin" routerLinkActive="active">Admin</a> |
+  <a routerLink="/login" routerLinkActive="active">Login</a>
 </nav>
 
 @if (session.isLoggedIn()) {
-  <p>Signed in. <button (click)="session.signOut()">Sign out</button></p>
+  <p>Logged in. <button (click)="session.logOut()">Log out</button></p>
 } @else {
-  <p>Signed out. <button (click)="session.signIn()">Sign in</button></p>
+  <p>Logged out. <button (click)="session.logIn()">Log in</button></p>
 }
 
 <router-outlet />

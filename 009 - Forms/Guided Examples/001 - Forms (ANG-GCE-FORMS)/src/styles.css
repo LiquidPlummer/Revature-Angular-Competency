@@ -1,0 +1,21 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0 2rem 2rem;
+}
+
+section {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0 1rem 1rem;
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.error {
+  color: #b00020;
+  margin: 0 0 0.5rem;
+}

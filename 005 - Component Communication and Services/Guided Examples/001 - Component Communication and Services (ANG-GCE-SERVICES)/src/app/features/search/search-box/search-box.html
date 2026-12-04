@@ -1,0 +1,6 @@
+<input
+  [ngModel]="search.term()"
+  (ngModelChange)="search.setTerm($event)"
+  placeholder="Search course titles"
+/>
+<p class="instance">Search box using SearchState #{{ search.id }}</p>

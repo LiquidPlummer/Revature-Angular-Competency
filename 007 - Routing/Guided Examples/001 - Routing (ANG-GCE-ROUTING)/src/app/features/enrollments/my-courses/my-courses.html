@@ -1,0 +1,11 @@
+<h2>My Courses</h2>
+
+<ul>
+  @for (course of enrollments.courses(); track course.id) {
+    <li>
+      <a [routerLink]="['/courses', course.id]">{{ course.title }}</a>
+    </li>
+  } @empty {
+    <li>Not enrolled in any courses yet.</li>
+  }
+</ul>

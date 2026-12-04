@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "guards-lab": {
+    "route-guards-lab": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:class": {
@@ -49,9 +49,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.css"
-            ]
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": {
@@ -81,10 +79,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "guards-lab:build:production"
+              "buildTarget": "route-guards-lab:build:production"
             },
             "development": {
-              "buildTarget": "guards-lab:build:development"
+              "buildTarget": "route-guards-lab:build:development"
             }
           },
           "defaultConfiguration": "development"

@@ -1,0 +1,15 @@
+<section>
+  <p class="instance">Panel using SearchState #{{ search.id }}</p>
+  <app-search-box />
+
+  @if (search.term()) {
+    <p>Matches for "{{ search.term() }}":</p>
+    <ul>
+      @for (course of matches(); track course.id) {
+        <li>{{ course.title }}</li>
+      } @empty {
+        <li>No matching courses.</li>
+      }
+    </ul>
+  }
+</section>

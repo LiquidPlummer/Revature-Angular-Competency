@@ -1,0 +1,17 @@
+@if (course(); as course) {
+  <h2>{{ course.title }}</h2>
+  <p>
+    Taught by {{ course.instructor }}, starting {{ course.startDate | date }}. Tuition:
+    {{ course.tuition | currency }}
+  </p>
+  <p>Seats left: {{ course.seatsLeft }}</p>
+  <button (click)="enroll(course)">Enroll</button>
+} @else {
+  <h2>No course {{ id() }}</h2>
+  <p>There's no course with that id.</p>
+}
+
+<p>
+  <a routerLink="/courses">Back to all courses</a> |
+  <a [routerLink]="['/courses', nextId()]">Next course</a>
+</p>

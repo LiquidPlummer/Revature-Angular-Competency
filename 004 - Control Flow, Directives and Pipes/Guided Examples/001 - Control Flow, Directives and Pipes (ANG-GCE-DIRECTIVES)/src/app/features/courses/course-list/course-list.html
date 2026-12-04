@@ -1,0 +1,54 @@
+<div class="toolbar">
+  <button (click)="sortBySeats()">Sort by seats</button>
+  <button (click)="clearCatalog()">Clear catalog</button>
+  <button (click)="restoreCatalog()">Restore catalog</button>
+</div>
+
+<ul>
+  @for (course of courses(); track course.id) {
+    <li appHighlight class="course" [class.full]="course.seatsLeft === 0">
+      <p class="position">{{ $index + 1 }} of {{ $count }}</p>
+      <p class="date-badge">{{ course.startDate | date: 'MMM d' | uppercase }}</p>
+      <h2>{{ course.title }}</h2>
+
+      <p>
+        @switch (course.level) {
+          @case ('beginner') {
+            <span>No experience needed</span>
+          }
+          @case ('intermediate') {
+            <span>Some Angular experience</span>
+          }
+          @case ('advanced') {
+            <span>For experienced developers</span>
+          }
+          @default {
+            <span>Level not set</span>
+          }
+        }
+      </p>
+
+      <p>Starts {{ course.startDate | date: 'fullDate' }}</p>
+      <p>Tuition: {{ course.tuition | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+
+      <p>Seats left: {{ course.seatsLeft }} ({{ course.seatsLeft | seatStatus }})</p>
+      <div
+        class="seats-bar"
+        [class]="{ low: course.seatsLeft <= 3, plenty: course.seatsLeft >= 10 }"
+        [style.width.px]="course.seatsLeft * 10"
+      ></div>
+
+      @if (course.seatsLeft === 0) {
+        <p class="waitlist">Waitlist only</p>
+      } @else if (course.seatsLeft <= 3) {
+        <button (click)="takeSeat(course.id)">Take one of the last seats</button>
+      } @else {
+        <button (click)="takeSeat(course.id)">Take a seat</button>
+      }
+
+      <label><input type="checkbox" /> Interested</label>
+    </li>
+  } @empty {
+    <li class="empty">No courses are scheduled yet.</li>
+  }
+</ul>

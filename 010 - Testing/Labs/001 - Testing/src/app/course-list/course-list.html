@@ -1,0 +1,18 @@
+<p class="count">Courses: {{ courses().length }}</p>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table>
+  <tbody>
+    @for (course of courses(); track course.id) {
+      <tr>
+        <td>{{ course.startDate }}</td>
+        <td>{{ course.title }}</td>
+        <td>{{ course.instructor }}</td>
+        <td><button type="button" (click)="remove(course)">Remove</button></td>
+      </tr>
+    }
+  </tbody>
+</table>

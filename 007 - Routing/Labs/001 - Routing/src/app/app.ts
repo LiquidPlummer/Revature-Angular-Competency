@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
+import { CourseDetail } from './course-detail/course-detail';
 import { CourseList } from './course-list/course-list';
-import { Home } from './home/home';
 
 @Component({
+  imports: [CourseDetail, CourseList],
   selector: 'app-root',
-  imports: [CourseList, Home],
-  templateUrl: './app.html',
   styleUrl: './app.css',
+  templateUrl: './app.html',
 })
 export class App {}

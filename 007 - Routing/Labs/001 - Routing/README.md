@@ -1,53 +1,36 @@
-# Lab 10 — Navigation & Routing
+# Routing
 
-## Objective
+In this lab we'll turn a single-page course catalog into an app with real pages and URLs. We'll cover `provideRouter()`, the routes array, `<router-outlet>`, `routerLink` and `routerLinkActive`, a route with an `:id` parameter, navigating from code with `Router.navigate()`, and redirect and wildcard routes.
 
-So far every app we've built has been a single screen. Real applications have pages, and the URL says
-which one you're looking at. Angular's **router** maps URLs to components.
-
-We'll cover:
-
-- The **routes array** in `app.routes.ts`, and `provideRouter()` in the app config
-- **`<router-outlet />`** — the placeholder where the matched component gets rendered
-- **`routerLink`** — navigating without reloading the page
-- A route with a **`:id` parameter**, read with **`ActivatedRoute`**
-- A **wildcard route** for URLs that match nothing else
-
-### Where we're starting from
-
-This project ships with three components and no routing at all:
-
-- `home` — a static welcome message
-- `course-list` — fetches `public/courses.json` with `HttpClient` and lists the courses
-- `course-detail` — a placeholder; nothing renders it and there is no way to reach it
-
-`App` stacks the first two on one page. `provideHttpClient()` is already wired up from Lab 9, and
-`provideRouter(routes)` is already in `app.config.ts` — the CLI puts it there for every new app — but
-`app.routes.ts` holds an empty array, so it currently does nothing.
+By the end, the course list and each course's details will be separate pages, with a nav bar that highlights where we are and a not-found page for addresses that don't exist.
 
 ## Prerequisites
 
 | Software | Required Version |
 |---|---|
-| Node.js | ^20.19.0 \|\| ^22.12.0 \|\| ^24.0.0 |
-| Angular CLI | 21.1.x |
-| TypeScript | >=5.9.0 <6.0.0 |
+| Node.js | ^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0 |
+| Angular CLI | 22.3.x |
+| TypeScript | >=6.0.0 <6.1.0 |
 | RxJS | ^6.5.3 \|\| ^7.4.0 |
 
-Check what you have installed:
+Check what's installed:
 
 ```bash
 node --version
 ng version
 ```
 
-If you don't have the Angular CLI, install it globally:
+*Confirming the Node.js version and the Angular CLI version.*
+
+If the Angular CLI isn't installed, or `ng version` reports an older major version, install the current one globally:
 
 ```bash
 npm install -g @angular/cli
 ```
 
-### Getting the project running
+*Installing (or upgrading) the Angular CLI globally.*
+
+### Getting the Project Running
 
 From this lab's folder:
 
@@ -56,245 +39,270 @@ npm install
 ng serve
 ```
 
-Then open <http://localhost:4200>. Watch the address bar as you work — it's the thing we're actually
-changing.
+*Installing the project's dependencies, then starting the development server.*
 
-## Guided walkthrough
+Open <http://localhost:4200>, and open the browser's dev tools (**F12**) on the **Console** tab. Keep an eye on the address bar as we work: it's what we're changing.
 
-### Step 1 — Look at the two files that already exist
+## Where We're Starting From
+
+The page shows a **Course Catalog** heading, a box listing four courses, and below it a box with the details of Angular Foundations. Everything is on one page, and the address bar never changes.
+
+- **`Catalog`** (`src/app/catalog.ts`) is a service holding the courses in a signal, with a `find(courseId)` method.
+- **`CourseList`** (`src/app/course-list/`) lists the course titles.
+- **`CourseDetail`** (`src/app/course-detail/`) shows one course. It has a required `id` input, a string, and looks the course up with a `computed()`. If no course has that id, it says so.
+- **`App`** stacks the two, passing the detail a fixed id with `<app-course-detail id="101" />`.
+
+The detail can only ever show course 101. To show any course, the id needs to come from somewhere the user controls. That's what routing gives us: the URL.
+
+## Guided Walkthrough
+
+### Step 1: Find the Router's Setup
 
 Open `src/app/app.config.ts`:
 
-```ts
-    provideRouter(routes)
+```typescript
+providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes)],
 ```
 
-That's the router being switched on for the whole app, exactly like `provideHttpClient()` next to it.
-It's already there because `ng new` adds it by default.
+*The router, switched on for the whole application.*
 
-Now open `src/app/app.routes.ts`:
+`ng new` adds **`provideRouter()`** to every new project, along with `src/app/app.routes.ts`:
 
-```ts
+```typescript
 export const routes: Routes = [];
 ```
 
-An empty array. This is the file we'll spend most of the lab in — it's the map from URLs to
-components, and it's the first place to look when navigation misbehaves.
+*An empty list of routes.*
 
-One more thing to notice, in `src/index.html`:
+The router is running, but with no routes it has nothing to do. Most of this lab happens in this file.
 
-```html
-<base href="/">
-```
+### Step 2: Define the Routes
 
-That tag tells the router what the application's root URL is. Delete it and routing breaks in
-confusing ways, so leave it alone — just know it's there and what it's for.
+A **route** maps a URL path to the component that should render for it. Replace the contents of `app.routes.ts`:
 
-### Step 2 — Define the first two routes
-
-In `src/app/app.routes.ts`, import the components and describe two routes:
-
-```ts
+```typescript
 import { Routes } from '@angular/router';
+import { CourseDetail } from './course-detail/course-detail';
 import { CourseList } from './course-list/course-list';
-import { Home } from './home/home';
 
 export const routes: Routes = [
-  { path: '', component: Home },
   { path: 'courses', component: CourseList },
+  { path: 'courses/:id', component: CourseDetail },
 ];
 ```
 
-Each entry is an object saying "when the URL path is *this*, render *that* component."
+*Two routes: the list at `/courses`, and a detail page for any course.*
 
-Note that `path` has **no leading slash**. `path: '/courses'` is wrong and Angular will tell you so.
-The empty string `''` is the root URL — the home page.
+Paths have **no leading slash**: `'courses'` matches `/courses`. The colon in `'courses/:id'` makes `:id` a **route parameter**. It matches any single segment, so `/courses/101` and `/courses/abc` both match, and the router remembers the value under the name `id`.
 
-Save. Nothing changes on screen yet, because nothing is rendering the matched component.
+Save. Nothing changes on screen yet, because nothing shows the router's choice.
 
-### Step 3 — Add the router outlet
+### Step 3: Add the Router Outlet
 
-`<router-outlet />` is the slot where the router puts whichever component matched. Rewrite
-`src/app/app.ts` to import it and drop the two components we're no longer placing by hand:
+**`<router-outlet>`** marks where the router renders the component for the current URL. `App` will stop placing the two components itself.
 
-```ts
+Replace `src/app/app.ts`:
+
+```typescript
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
-  selector: 'app-root',
   imports: [RouterOutlet],
-  templateUrl: './app.html',
+  selector: 'app-root',
   styleUrl: './app.css',
+  templateUrl: './app.html',
 })
 export class App {}
 ```
 
-And `src/app/app.html`:
+*`App` now imports the outlet instead of the two components.*
+
+And replace `src/app/app.html`:
 
 ```html
-<h1>Riverbend Course Catalog</h1>
+<h1>Course Catalog</h1>
 
 <router-outlet />
 ```
 
-Save. The home page's welcome message appears on its own. Now type <http://localhost:4200/courses> in
-the address bar — the catalog replaces it.
+*A heading that's always shown, and a slot for the current page.*
 
-That's the whole idea. `App` is now a shell: a heading that's always there, plus an outlet whose
-contents depend on the URL. Anything you want on every page goes in `app.html` around the outlet.
+Save. The page shows only the heading: we're at `/`, and no route matches the empty path. Change the address bar to <http://localhost:4200/courses> and press Enter. The course list appears below the heading.
 
-### Step 4 — Navigate with `routerLink`
+`App` is now a **shell**: whatever surrounds the outlet appears on every page, and the outlet's contents depend on the URL.
 
-Typing URLs by hand gets old. Add a nav bar.
+### Step 4: Redirect the Empty Path
 
-Import `RouterLink` in `src/app/app.ts`:
+Nobody should land on an empty page. A **redirect route** sends `/` to `/courses`. Add it as the first entry in the routes array:
 
-```ts
-import { RouterLink, RouterOutlet } from '@angular/router';
+```typescript
+{ path: '', redirectTo: 'courses', pathMatch: 'full' },
 ```
 
-```ts
-  imports: [RouterLink, RouterOutlet],
+*Sending the app's root to the course list.*
+
+Save and open <http://localhost:4200>. The address bar changes to `/courses` on its own.
+
+`pathMatch: 'full'` means "only when the whole URL is empty". Let's see why it's needed: remove it and save. The page goes blank, and the console shows:
+
+```
+NG04014: Invalid configuration of route '{path: "", redirectTo: "courses"}': please provide 'pathMatch'.
 ```
 
-And add the nav to `src/app/app.html`, above the outlet:
+*Every URL starts with the empty string, so without `pathMatch: 'full'` this redirect would match everything.*
 
-```html
-<nav>
-  <a routerLink="/">Home</a>
-  <a routerLink="/courses">Catalog</a>
-</nav>
+Put `pathMatch: 'full'` back.
 
-<router-outlet />
-```
+### Step 5: Link to Each Course
 
-Save and click the links. The content swaps, the URL changes, and — this is the part that matters —
-**the page never reloads**. Watch the browser's reload spinner: it doesn't spin. The router swaps
-components in place, so component state survives and there's no round trip to a server.
+Users shouldn't have to type URLs. In `src/app/course-list/course-list.ts`, import `RouterLink`:
 
-Use `routerLink`, not `href`. An `href="/courses"` would work in the sense that you'd land on the right
-page, but it would throw the whole application away and boot it again from scratch.
-
-### Step 5 — A route with a parameter
-
-We want a page per course, and we don't want to write six routes. A **route parameter** handles that:
-
-```ts
-  { path: 'courses/:id', component: CourseDetail },
-```
-
-Add that to `app.routes.ts`, below the `courses` route, and import `CourseDetail` at the top.
-
-The `:id` part is a wildcard for a single path segment. `/courses/101`, `/courses/104`, and
-`/courses/anything` all match it, and the router remembers what was in that position under the name
-`id`.
-
-Order matters here, though not for these two: the router matches **top to bottom and stops at the first
-match**. Keep more specific paths above more general ones.
-
-Now link to it from the catalog. In `src/app/course-list/course-list.ts`, add `RouterLink`:
-
-```ts
+```typescript
 import { RouterLink } from '@angular/router';
 ```
 
-```ts
-  imports: [AsyncPipe, CurrencyPipe, RouterLink],
+```typescript
+imports: [RouterLink],
 ```
 
-And wrap each course title in a link, in `src/app/course-list/course-list.html`:
+Then turn each title into a link, in `course-list.html`:
 
 ```html
-      <h3><a [routerLink]="['/courses', course.id]">{{ course.title }}</a></h3>
+<li>
+  <a [routerLink]="['/courses', course.id]">{{ course.title }}</a>
+</li>
 ```
 
-Note the **square brackets** and the array. In Step 4 we wrote `routerLink="/courses"` — a fixed
-string, no brackets. Here we need to build a URL out of a value, so it's a property binding, and the
-array form lets the router join the segments for us. `['/courses', 101]` becomes `/courses/101`.
+*Building each course's URL from its id. For course 102, the array becomes `/courses/102`.*
 
-You *could* write `[routerLink]="'/courses/' + course.id"` instead, but the array form handles URL
-encoding and is what you'll see in real code.
+**`routerLink`** tells the router to handle the click itself, without reloading the page. Bound with square brackets to an array, it builds the URL from segments, encoding each one. On an `<a>`, it also writes a real `href`: hover over a title and the browser shows the URL, and middle-clicking opens it in a new tab. A plain `href="/courses/102"` would reach the page too, but by reloading the entire app.
 
-Save and click a course title. The URL becomes `/courses/101` and the placeholder detail component
-renders. It doesn't know which course yet — that's next.
+Save and click **TypeScript Deep Dive**. The URL changes to `/courses/102`, but the page is empty below the heading, and the console shows:
 
-### Step 6 — Read the parameter with `ActivatedRoute`
+```
+NG0950: Input "id" is required but no value is available yet.
+```
 
-`ActivatedRoute` is an injectable service describing the route that's currently active, including its
-parameters.
+*The detail page needs an `id`, and nothing is providing one.*
 
-Rewrite `src/app/course-detail/course-detail.ts`:
+In the starter, `App` passed `id="101"`. Now the router creates `CourseDetail`, and it doesn't pass the route parameter on yet.
 
-```ts
-import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
-import { Course } from '../course';
+### Step 6: Receive the Parameter as an Input
 
-@Component({
-  selector: 'app-course-detail',
-  imports: [AsyncPipe, CurrencyPipe, DatePipe, RouterLink],
-  templateUrl: './course-detail.html',
-  styleUrl: './course-detail.css',
-})
-export class CourseDetail {
-  private route = inject(ActivatedRoute);
-  private http = inject(HttpClient);
+The router can set route parameters as component inputs. In `app.config.ts`, add `withComponentInputBinding` to the import from `@angular/router`, and pass it to `provideRouter()`:
 
-  courseId = Number(this.route.snapshot.paramMap.get('id'));
+```typescript
+provideRouter(routes, withComponentInputBinding()),
+```
 
-  course$ = this.http
-    .get<Course[]>('/courses.json')
-    .pipe(map((courses) => courses.find((course) => course.id === this.courseId)));
+*Letting the router set any input whose name matches a route parameter.*
+
+Save and click a title again. The detail page shows the right course. `CourseDetail` didn't change at all: its `id` input is now set by the router from the `:id` segment, instead of by `App`.
+
+Look at how the component uses it:
+
+```typescript
+id = input.required<string>();
+
+protected course = computed(() => this.catalog.find(Number(this.id())));
+```
+
+*From `course-detail.ts`.*
+
+- **`id` is a `string`.** Everything in a URL is text, so it's converted with `Number()` before comparing with the numeric ids. Without the conversion, `'102' === 102` would be false and no course would ever match.
+- **`course` is a `computed()`.** When only the parameter changes, for example going from one course's page straight to another's, the router keeps the same component and updates its input. A `computed()` follows the input wherever it goes.
+
+Now try <http://localhost:4200/courses/999>. The route matches, since `:id` accepts any segment, but no course has that id, and the page says "No course 999".
+
+A detail page needs a way back. Add `RouterLink` to `CourseDetail`'s imports as we did in Step 5, and add a link just before `</section>` in `course-detail.html`:
+
+```html
+<a routerLink="/courses">Back to all courses</a>
+```
+
+*A fixed link needs no brackets: `routerLink` takes the path as a plain string.*
+
+### Step 7: A Nav Bar That Shows Where We Are
+
+Let's give every page a nav bar. In `app.ts`, import `RouterLink` and `RouterLinkActive` as well:
+
+```typescript
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+```
+
+```typescript
+imports: [RouterLink, RouterLinkActive, RouterOutlet],
+```
+
+In `app.html`, add the nav between the heading and the outlet:
+
+```html
+<nav>
+  <a routerLink="/courses" routerLinkActive="active">All courses</a> |
+  <a routerLink="/courses/101" routerLinkActive="active">Featured course</a>
+</nav>
+```
+
+*Two links, each getting the `active` class while its route is active.*
+
+And make the active link stand out, in `app.css`:
+
+```css
+.active {
+  font-weight: bold;
 }
 ```
 
-Three things worth slowing down for:
+Save. On the course list, **All courses** is bold. Click **Featured course**: now *both* links are bold.
 
-- **`this.route.snapshot.paramMap.get('id')`** — `snapshot` is the route's state right now, and
-  `paramMap.get('id')` pulls out the `:id` segment. The name in `get('id')` has to match the name in
-  the route's `path`.
-- **`Number(...)`** — URL parameters are **always strings**. `'101' === 101` is false, so without the
-  conversion the `find` below would never match anything. This is the classic first bug with route
-  params.
-- **`map(...)`** — a new RxJS operator, and a simple one: it transforms each value the observable
-  emits. Here the request emits an array of courses and `map` turns it into the single course we want.
-  `catchError` from Lab 9 was an operator too; they all go inside `.pipe()`.
-
-Now the template, `src/app/course-detail/course-detail.html`:
+**`routerLinkActive`** adds its class when the current URL **starts with** the link's path, and `/courses/101` starts with `/courses`. Often that's what we want: a section's link stays highlighted on its sub-pages. Here it's confusing, so let's make **All courses** match only its exact URL:
 
 ```html
-<h2>Course detail</h2>
-
-@if (course$ | async; as course) {
-  <h3>{{ course.title }}</h3>
-  <p>Taught by {{ course.instructor }}</p>
-  <p>Starts {{ course.startDate | date: 'fullDate' }}</p>
-  <p>Tuition: {{ course.tuition | currency }}</p>
-  <p>{{ course.seatsLeft }} seats left</p>
-} @else {
-  <p>No course found with id {{ courseId }}.</p>
-}
-
-<a routerLink="/courses">Back to the catalog</a>
+<a routerLink="/courses" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+  All courses
+</a>
 ```
 
-Save and click through from the catalog. Each course gets its own page at its own URL.
+*Highlighting this link only when the URL is exactly `/courses`.*
 
-Try `/courses/999` in the address bar. The `find` returns `undefined`, the `@if` fails, and the `@else`
-tells you so. (It also flashes that message for an instant before the data arrives, since the `async`
-pipe emits `null` first — a rough edge worth noticing, and something you'd smooth over in a real app.)
+Save and click **Featured course**. Only that link is bold. Click another course's title: no link is bold, which is accurate, since we're on a page neither link points to.
 
-Then try reloading the browser on `/courses/104`. It works — the URL alone is enough to reconstruct the
-page, which is exactly what you want from routing.
+### Step 8: Navigate from Code
 
-### Step 7 — A wildcard route for everything else
+Links cover anything the user clicks to go somewhere. Sometimes, though, the destination is decided by code. Let's add a **Surprise me** button that opens a random course.
 
-Type <http://localhost:4200/nonsense> and look at the console. The router matched nothing and logged
-an error, leaving the outlet empty.
+In `course-list.ts`, add `Router` to the import from `@angular/router`, and inject it below `catalog`:
+
+```typescript
+private router = inject(Router);
+```
+
+Add a method to the class:
+
+```typescript
+protected surpriseMe() {
+  const courses = this.catalog.courses();
+  const course = courses[Math.floor(Math.random() * courses.length)];
+  this.router.navigate(['/courses', course.id]);
+}
+```
+
+*Picking a course at random, then navigating to its page.*
+
+And a button in `course-list.html`, just after `</ul>`:
+
+```html
+<button (click)="surpriseMe()">Surprise me</button>
+```
+
+Save and click **Surprise me** a few times, using **All courses** to get back. Each click lands on a course's page, chosen at random.
+
+**`Router.navigate()`** takes the same array of segments as `[routerLink]`. Use it when navigation follows logic: after saving, after logging in, or, as here, when code picks the destination. Anything the user simply clicks to go to a known page should stay a link, so it keeps working as a link.
+
+### Step 9: A Not-Found Page
+
+Try <http://localhost:4200/nonsense>. The page is blank below the nav, and the console shows `NG04002: Cannot match any routes. URL Segment: 'nonsense'`. To a user, the app just looks broken.
 
 Generate a component for that case:
 
@@ -302,120 +310,57 @@ Generate a component for that case:
 ng generate component not-found
 ```
 
-Give it something useful, in `src/app/not-found/not-found.ts`:
+*Generating the not-found page.*
 
-```ts
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-
-@Component({
-  selector: 'app-not-found',
-  imports: [RouterLink],
-  templateUrl: './not-found.html',
-  styleUrl: './not-found.css',
-})
-export class NotFound {}
-```
-
-And `src/app/not-found/not-found.html`:
+Give it a message and a way out. In `src/app/not-found/not-found.ts`, add `RouterLink` to the imports, then replace `not-found.html`:
 
 ```html
-<h2>Page not found</h2>
-
-<p>We could not find that page.</p>
-
-<a routerLink="/">Back to the home page</a>
+<section>
+  <h2>Page not found</h2>
+  <p>There's no page at this address.</p>
+  <a routerLink="/courses">Browse the courses</a>
+</section>
 ```
 
-Then add the wildcard route to `app.routes.ts`, importing `NotFound` at the top:
+*A not-found page that sends the user somewhere useful.*
 
-```ts
+Now add a **wildcard route** as the **last** entry in `app.routes.ts`, importing `NotFound` at the top:
+
+```typescript
+{ path: '**', component: NotFound },
+```
+
+*Matching any URL that no earlier route matched.*
+
+Save and try `/nonsense` again, then `/some/deeper/path`. Both show the not-found page, and **Browse the courses** takes us back.
+
+The router checks routes **in order and stops at the first match**. `**` matches everything, so it must be last. Move it to the top of the array and save: every page, including the course list, now says "Page not found". Move it back to the end.
+
+The finished routes:
+
+```typescript
 export const routes: Routes = [
-  { path: '', component: Home },
+  { path: '', redirectTo: 'courses', pathMatch: 'full' },
   { path: 'courses', component: CourseList },
   { path: 'courses/:id', component: CourseDetail },
   { path: '**', component: NotFound },
 ];
 ```
 
-`'**'` matches any URL of any depth. Because the router stops at the first match, this entry **must be
-last** — put it first and every single URL renders the 404 page, including the home page.
+*A redirect first, the pages in the middle, the wildcard last.*
 
-Save and try `/nonsense` again. Add a broken link to the nav so it's easy to test:
+## Optional Exercises
 
-```html
-  <a routerLink="/nowhere">Broken link</a>
-```
+These are extra practice, not part of the lab's core path. Each uses only what we've covered here.
 
-## Exercises
+### Exercise 1: Previous and Next
 
-### Exercise 1 — An instructor section
+Add **Previous** and **Next** links to the course detail page, going to the course whose id is one lower or one higher. Add a constructor to `CourseDetail` that logs a message, then click **Next** a few times and watch the console. Work out from what you see why `course` had to be a `computed()` rather than a value looked up once.
 
-Add a second area of the site with its own routes:
+### Exercise 2: An Instructors Page
 
-1. Create `public/instructors.json` with four instructor objects — `id`, `name`, `email`, `specialty`.
-2. Generate `instructor-list` and `instructor-detail` components.
-3. Route them at `/instructors` and `/instructors/:id`.
-4. Add a **Faculty** link to the nav bar, and link each name in the list to its detail page.
-5. On the instructor detail page, add a link back to the list.
+Add an `/instructors` page listing each instructor's name, where each name links to `/instructors/:name`. That page shows the instructor's name and the titles of the courses they teach, found through the `Catalog` service. Add an **Instructors** link to the nav bar that stays highlighted on any instructor's page. An instructor with no courses, or a name that doesn't exist, should get a sensible message rather than an empty page.
 
-Everything you need is in Steps 2 through 6. Do it without re-reading them if you can.
+### Exercise 3: Route Order
 
-### Exercise 2 — The snapshot trap
-
-On the course detail page, add **Previous** and **Next** links that navigate to `courseId - 1` and
-`courseId + 1`.
-
-Click Next and watch what happens. The URL changes, but the page content doesn't.
-
-The reason is in Step 6: `snapshot` is read **once**, when the component is created — and navigating
-from one detail page to another reuses the same component instance rather than making a new one, so
-the code never runs again.
-
-Fix it by reading the parameter as an observable instead. `this.route.paramMap` is an observable that
-emits every time the parameter changes; combine it with `map` and the `switchMap` operator so the
-request re-runs on each change. You'll need to look `switchMap` up.
-
-Once it works, write yourself a one-line comment on when `snapshot` is safe to use and when it isn't.
-
-### Exercise 3 — Route matching order
-
-This one is about reading errors, not writing features.
-
-1. Move the `'**'` route to the **top** of the routes array. Reload and note what every URL now shows.
-2. Put it back at the bottom, then add `{ path: 'courses/new', component: Home }` **below** the
-   `courses/:id` route. Navigate to `/courses/new` and note which component renders and why.
-3. Move it above `courses/:id` and try again.
-
-Write a short comment in `app.routes.ts` stating the rule you just demonstrated.
-
-## Check your work
-
-### After the guided walkthrough
-
-With `ng serve` running:
-
-- <http://localhost:4200/> shows the **Welcome** message and the nav bar, and the address bar shows
-  just `/`.
-- Clicking **Catalog** shows six courses and changes the URL to `/courses` **without the browser
-  reloading**.
-- Clicking a course title navigates to `/courses/101` (or whichever id) and shows that course's title,
-  instructor, full start date, tuition, and seat count.
-- **Back to the catalog** returns to the list.
-- Reloading the browser directly on `/courses/104` shows Database Design, not an error.
-- `/courses/999` shows **No course found with id 999.**
-- `/nonsense` and the **Broken link** both show the **Page not found** component, and the console shows
-  no router error.
-- `/` still shows the home page — if it shows the 404 instead, the wildcard route isn't last.
-
-The `<h1>` heading and nav bar should be visible on **every** one of those pages, since they live in
-`app.html` outside the outlet.
-
-### After the exercises
-
-- The faculty section works end to end: nav link, list, per-instructor detail pages with working URLs,
-  and a link back.
-- Previous/Next on the course detail page changes both the URL **and** the content. If only the URL
-  changes, you're still on `snapshot`.
-- With the wildcard first, every URL showed the 404 page. With `courses/new` below `courses/:id`, the
-  detail component rendered and tried to look up a course with the id `NaN`; moving it above fixed it.
+Add a `courses/featured` route that redirects to `/courses/101`, and point the nav's **Featured course** link at `/courses/featured`, so the featured course can be changed in one place. Place the new route *after* `courses/:id` first, click **Featured course**, and explain what you see. Then fix it by changing only the order of the routes, and write a one-line comment in `app.routes.ts` stating the rule.

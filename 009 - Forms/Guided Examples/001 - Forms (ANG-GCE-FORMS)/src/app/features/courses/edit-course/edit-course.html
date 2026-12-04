@@ -1,0 +1,48 @@
+@if (course(); as course) {
+  <h2>Edit {{ course.title }}</h2>
+
+  <form [formGroup]="courseForm" (ngSubmit)="save()">
+    <label>Title <input formControlName="title" /></label>
+    @if (courseForm.controls.title.touched && courseForm.controls.title.errors; as errors) {
+      @if (errors['required']) {
+        <p class="error">A title is required.</p>
+      }
+      @if (errors['minlength']) {
+        <p class="error">The title needs at least {{ errors['minlength'].requiredLength }} characters.</p>
+      }
+      @if (errors['allCaps']) {
+        <p class="error">Please don't write the title in capitals.</p>
+      }
+    }
+
+    <label>Instructor <input formControlName="instructor" /></label>
+    @if (courseForm.controls.instructor.touched && courseForm.controls.instructor.invalid) {
+      <p class="error">An instructor is required.</p>
+    }
+
+    <label>Tuition <input formControlName="tuition" type="number" /></label>
+    @if (courseForm.controls.tuition.touched && courseForm.controls.tuition.invalid) {
+      <p class="error">Tuition must be zero or more.</p>
+    }
+
+    <label>Seats left <input formControlName="seatsLeft" type="number" /></label>
+    @if (courseForm.controls.seatsLeft.touched && courseForm.controls.seatsLeft.invalid) {
+      <p class="error">Seats must be zero or more.</p>
+    }
+
+    <p class="state">
+      {{ courseForm.dirty ? 'Unsaved changes.' : 'No changes since loading.' }}
+    </p>
+
+    <button type="submit">Save</button>
+    <button type="button" (click)="undo()" [disabled]="courseForm.pristine">Undo changes</button>
+  </form>
+} @else if (!message()) {
+  <p>Loading course…</p>
+}
+
+@if (message()) {
+  <p>{{ message() }}</p>
+}
+
+<p><a routerLink="/courses">Back to all courses</a></p>

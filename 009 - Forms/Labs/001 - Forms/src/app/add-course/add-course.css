@@ -1,0 +1,9 @@
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.error {
+  color: #b00020;
+  margin: 0 0 0.5rem;
+}

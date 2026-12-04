@@ -29,6 +29,7 @@ These change what gets written, so settle them before Phase 2.
 | D6 | **Legacy syntax** (`@Input()`, `*ngIf`, NgModules, `ngOnChanges`) | ✅ **Decided: one short "In older code" callout** in the topic that teaches the replacement; no labs, no code beyond a single snippet | Associates placed on client projects will meet legacy code, but the course has no time to teach two ways. A paragraph next to the modern form is enough for recognition. |
 | D7 | **Time budget** | ✅ **Decided: about 40 hours for the whole subject**, roughly 3–4 hours per unit (§10) | Units are lessons and aren't tied to calendar days. Delivery is usually one workweek, sometimes four days, and trainers can run over where they need to. The budget is what keeps scope in check. |
 | D8 | **Folder layout** | ✅ **Decided: no topic folders.** Each unit is one folder holding its content directly (layout below). | One unit is one lesson, so the unit folder is the lesson. A topic is a numbered notes file, not a folder. The `notes` and `labs` skills assume `<Unit>/<Topic>/`, so for this subject, write to the unit-level folders instead. `reading-questions` already writes to unit-level `Review/` and `Instructor/`. |
+| D9 | **Service decorator** | ✅ **Decided: teach `@Service()`** as the primary form; `@Injectable({ providedIn: 'root' })` gets an "In older code" callout | Angular 22 added `@Service()`, and `ng generate service` now generates it. It's the same as `@Injectable({ providedIn: 'root' })`. `@Service({ autoProvided: false })` opts out of root, and a `providers` entry on a component still gives that component its own copy (verified on 22.3). |
 
 **Unit layout (D8):**
 
@@ -66,25 +67,25 @@ Folders appear as a unit needs them; keep this flexible rather than enforcing it
 
 Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals/0xx`. Section names refer to the `##`/`###` headings in each source note. A reference such as `005/003` means unit 005, `Notes/003 - …md`.
 
-### 001 - CLI & Hello World
+### 001 - CLI and Hello World
 
 | New topic | Source | Action | Notes |
 |---|---|---|---|
 | 000 - TypeScript for Angular *(pre-read)* | I-003 | **Trim** | Shorten *Constructor Parameter Properties*, because `inject()` replaces most constructor injection. |
 | 001 - What Angular Is | I-001 | **Trim** | Keep the SPA model and framework vs. library. Cut version history. Keep *Reading Version-Specific Docs* as one paragraph. |
 | 002 - The Angular CLI | I-002 | **Split** | Keep install, `ng new` prompts, `ng serve`, `ng generate`, `ng build`. Add the `ng test` bullet. *What a Component Folder Contains* and *Inline Templates* move to 002/001. |
-| 003 - Project Anatomy & Bootstrapping | I-002 *Project Anatomy* + F-001 | **Merge + Trim** | Startup sequence, `app.config.ts`, the `provide*()` pattern. Reduce the NgModule history to an "In older code" callout. Keep a short *Organizing an Application as It Grows*. |
+| 003 - Project Anatomy and Bootstrapping | I-002 *Project Anatomy* + F-001 | **Merge + Trim** | Startup sequence, `app.config.ts`, the `provide*()` pattern. Reduce the NgModule history to an "In older code" callout. Keep a short *Organizing an Application as It Grows*. |
 | 004 - Building the App | I-005 | **Trim** | Keep what's in `dist/`, serve vs. build, AOT (one paragraph), reading chunk names (unit 007's lazy loading points back here), and static hosting. Cut budgets, source maps, and minification detail. |
 
-### 002 - Components & Dependency Injection
+### 002 - Components and Dependency Injection
 
 | New topic | Source | Action | Notes |
 |---|---|---|---|
 | 001 - Components | F-002 + I-002 *component folder / inline templates* | **Move + Merge** | Already matches the outline, including encapsulation. Lab: Components (§5). |
 | 002 - Content Projection | F-004 *Content Projection* | **Move** | Moved here from unit 005 (§2 item 3). Already covers multi-slot projection with `select`. |
-| 003 - Dependency Injection | F-006 *@Injectable*, *inject()*, *Where inject() Is Allowed*, *How Angular Resolves a Dependency*; F-001 providers | **Split + New** | **New:** why a class receives dependencies instead of creating them, shown with a stateless service such as a logger. Shared-state services wait for unit 005. |
+| 003 - Dependency Injection | F-006 *@Injectable*, *inject()*, *Where inject() Is Allowed*, *How Angular Resolves a Dependency*; F-001 providers | **Split + New** | **New:** why a class receives dependencies instead of creating them, shown with a stateless service such as a logger. **Rewrite** to `@Service()` (D9); `@Injectable({ providedIn: 'root' })` and constructor injection become one "In older code" callout. Shared-state services wait for unit 005. |
 
-### 003 - Signals & Data Binding
+### 003 - Signals and Data Binding
 
 | New topic | Source | Action | Notes |
 |---|---|---|---|
@@ -92,7 +93,7 @@ Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals
 | 002 - Signals | F-005 sections `signal()`, `computed()`, `effect()`, *Signals vs. Plain Properties* | **Split** | `input()`/`output()`/`model()` move to 005/001. The change-detection, zoneless, OnPush and DevTools sections move to 006/002. |
 | 003 - Data Binding | F-003 | **Rewrite** | Examples bind signals instead of plain properties, including `[(ngModel)]` on a `WritableSignal`. *Class and Style Bindings* moves to 004/002. Keep *Key Modifiers* and *Attribute Binding* from the old notes. |
 
-### 004 - Control Flow, Directives & Pipes
+### 004 - Control Flow, Directives and Pipes
 
 | New topic | Source | Action | Notes |
 |---|---|---|---|
@@ -100,15 +101,15 @@ Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals
 | 002 - Attribute Directives | F-003 *Class and Style Bindings* + F-008 | **Merge + Trim** | Class and style bindings first, then a custom attribute directive using `host`. Keep *Components Are Directives With a Template*. Cut `ngClass`/`ngStyle`, the structural-directive sections, and `ElementRef` as the main approach. Mention `@HostBinding`/`@HostListener` in one line. |
 | 003 - Pipes | F-010 | **Trim** | Cut impure pipes. Keep one paragraph on pure pipes (why mutating an array doesn't re-run a pipe). The `async` section moves to 008/001. |
 
-### 005 - Component Communication & Services
+### 005 - Component Communication and Services
 
 | New topic | Source | Action | Notes |
 |---|---|---|---|
-| 001 - Inputs, Outputs & Models | F-004 + F-005 `input()`/`output()`/`model()` | **Rewrite** | Signal-first. Keep *Unidirectional Data Flow* and *Why a Child Shouldn't Mutate a Parent's Object* (strong existing material). `@Input()`/`@Output()` become an "In older code" callout. |
-| 002 - Services & Shared State | F-006 *Separation of Concerns*, *Services as the Home for Shared State* | **Split + New** | **New:** an opening that shows passing data through several layers becoming burdensome, before the service solves it. |
-| 003 - The Injector Hierarchy | F-006 *Other Provider Scopes* | **Expand + New** | Root vs. component-level providers. **New:** injection tokens. Salvage the "each component gets its own instance" trap from the Services guided example (ANG-GCE-SERVICES). |
+| 001 - Inputs, Outputs and Models | F-004 + F-005 `input()`/`output()`/`model()` | **Rewrite** | Signal-first. Keep *Unidirectional Data Flow* and *Why a Child Shouldn't Mutate a Parent's Object* (strong existing material). `@Input()`/`@Output()` become an "In older code" callout. |
+| 002 - Services and Shared State | F-006 *Separation of Concerns*, *Services as the Home for Shared State* | **Split + New** | **New:** an opening that shows passing data through several layers becoming burdensome, before the service solves it. |
+| 003 - The Injector Hierarchy | F-006 *Other Provider Scopes* | **Expand + New** | Root vs. component-level providers. **New:** `@Service({ autoProvided: false })` (D9) and injection tokens. Salvage the "each component gets its own instance" trap from the Services guided example (ANG-GCE-SERVICES). |
 
-### 006 - Lifecycle & Change Detection
+### 006 - Lifecycle and Change Detection
 
 | New topic | Source | Action | Notes |
 |---|---|---|---|
@@ -119,7 +120,7 @@ Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals
 
 | New topic | Source | Action | Notes |
 |---|---|---|---|
-| 001 - Routes & Navigation | F-013 | **Move** | Covers everything the outline lists. Keep *Query Parameters* and *Child Routes*, kept short. |
+| 001 - Routes and Navigation | F-013 | **Move** | Covers everything the outline lists. Keep *Query Parameters* and *Child Routes*, kept short. |
 | 002 - Lazy Loading | F-013 line 386 (one sentence) | **New** | `loadComponent`, plus `loadChildren` by name. Show the new chunk in `ng build` output, pointing back to 001/004. |
 | 003 - Route Guards | F-014 | **Move** | Keep *Guards Are UX, Not Security*. Add the routing guided example's "three guard styles, only the `CanActivateFn` signature matters" point, if it isn't there already. |
 
@@ -129,7 +130,7 @@ Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals
 |---|---|---|---|
 | 001 - Observables for HTTP | F-012 *Observables vs. Promises*, *Lazy Is the Part That Surprises People*, *subscribe() vs. the async Pipe*, *toSignal()*; F-010 `async`; F-011 `takeUntilDestroyed` | **Merge + New** | Only what HTTP code needs: what an observable is, lazy until subscribed, `subscribe()` / `async` / `toSignal()`, `pipe()` with `map` and `catchError`, and one line on `takeUntilDestroyed`. **New:** a short `pipe()`/`map` section. A `BehaviorSubject`-in-a-service "In older code" callout. |
 | 002 - Making Requests | F-012 `provideHttpClient()`, `get<T>()`, *The Other Verbs*, *post() Is Lazy Too* | **Split + Expand** | Add starting the Course API (§11). Expand PUT and DELETE beyond one-liners. |
-| 003 - Errors & Async State | F-012 *Basic Error Handling*, *Why Async Data Changes How Templates Render*, *resource()* | **Split + Rewrite** | Errors use `catchError` from 008/001. Moving data into signals uses `toSignal()`, plus `httpResource()`. |
+| 003 - Errors and Async State | F-012 *Basic Error Handling*, *Why Async Data Changes How Templates Render*, *resource()* | **Split + Rewrite** | Errors use `catchError` from 008/001. Moving data into signals uses `toSignal()`, plus `httpResource()`. |
 | 004 - Interceptors | none | **New** | `withInterceptors()`, a functional `HttpInterceptorFn`, an auth-header example. Notes and GCE only; no lab step. |
 
 ### 009 - Forms
@@ -146,7 +147,7 @@ Source abbreviations: `I-0xx` = `001 - Intro/0xx`, `F-0xx` = `002 - Fundamentals
 |---|---|---|---|
 | 001 - Running Tests with Vitest | none | **New** | `ng test`, spec anatomy, `describe`/`it`/`expect`. |
 | 002 - Testing Components | none | **New** | `TestBed`, `ComponentFixture`, querying the DOM, triggering events, waiting for stability in a zoneless app. |
-| 003 - Testing Services & HTTP | none | **New** | Service specs, test doubles via providers, `provideHttpClientTesting()` + `HttpTestingController`. |
+| 003 - Testing Services and HTTP | none | **New** | Service specs, test doubles via providers, `provideHttpClientTesting()` + `HttpTestingController`. |
 
 ---
 
@@ -174,21 +175,26 @@ Labs live in the unit's `Labs/` folder (D8). In the table below, "New home" give
 
 | Existing lab | New home | Action |
 |---|---|---|
-| Components | 002/001 | **Keep.** Plain properties are correct here because signals come in unit 003. Edit cross-references only. |
-| Data Binding | 003/003 | **Rewrite** signal-first. Absorb the `signal()`, `.set()`, `.update()` and `computed()` steps from the Signals lab. |
+| Components | 002/001 | **Keep.** Plain properties are correct here because signals come in unit 003. Edit cross-references only. ✅ Done: regenerated on Angular 22, and a scoped-styles step added because the outline lists component-scoped styles in scope. |
+| Data Binding | 003/003 | **Rewrite** signal-first. Absorb the `signal()`, `.set()`, `.update()` and `computed()` steps from the Signals lab. ✅ Done: regenerated on Angular 22 around a `CourseCard` starter (seat count, computed total, reserve, a name field the long way then with `[(ngModel)]`, a promo code via `#ref`); every step verified in a browser. |
 | Signals | none | **Retire.** It converts decorator code to signals, which has no purpose once signals come first. Its steps are split between the Data Binding and Parent-Child labs. |
-| Parent-Child Communication | 005/001 | **Rewrite** with `input()`/`output()`/`model()` from the start. The Signals lab's finished state is roughly the target. |
-| Services | 005/002 | **Keep.** It already uses signals. Edit cross-references. |
-| Built-in Control Flow | 004/001 | **Keep.** Small edit: hold the list in a signal. |
-| Pipes | 004/003 | **Extend into "Pipes & Directives".** Add a short custom attribute directive at the end, in place of a separate Directives lab. The outline pairs a custom pipe with a custom directive, and three labs would push unit 004 well past its budget (§10). Edit cross-references. |
-| Lifecycle Hooks | 006/001 | **Edit.** Replace the `@Input()` with `input()`. Replace the `ngOnChanges` section with its signal alternative. Add a `DestroyRef` variant of the cleanup step. |
-| HttpClient | 008/001–003 | **Rework for D4.** Replace `public/courses.json` with calls to the Course API (§11). Add PUT and DELETE. Practice `subscribe()`, `toSignal()`, and `pipe()` with `map` and `catchError`, since there's no separate RxJS lab. No interceptor step. |
-| Navigation and Routing | 007/001 | **Rework the starter.** It currently ships with `provideHttpClient()` and a `catchError` reference, but HTTP now comes in the next unit. Replace that with a service that holds hardcoded data in a signal. No lazy-loading step. |
-| Route Guards | 007/003 | **Rework the starter.** It currently ships with the Routing lab's finished state, which breaks the rule that labs stand alone, and it brings the same HTTP problem with it. Give it its own small routed starter (see the outline). |
+| Parent-Child Communication | 005/001 | **Rewrite** with `input()`/`output()`/`model()` from the start. The Signals lab's finished state is roughly the target. ✅ Done: rebuilt on Angular 22 in the course domain. A `CourseList` parent passes each course to a `CourseCard` (`input.required()`, an optional `featured` input set from `$first`, a `computed()` from the input), the card hosts a generated `SeatPicker` bound with `model()`, and an `enrollRequested` output lets the parent update its catalog with new objects. Every step verified in a browser. |
+| Services | 005/002 | **Keep.** It already uses signals. Edit cross-references. ✅ Done: rebuilt on Angular 22 in the course domain (the old study-room version used `@Injectable`). A `CourseList` and an `EnrollmentSummary` start with separate `enrolled` signals; the lab moves them into an `Enrollments` `@Service()` with a private signal, `asReadonly()`, a `computed()` total and `enroll()`/`drop()` methods, proves one instance with a constructor log, then splits it with a component-level `providers` entry. Every step verified in a browser. |
+| Built-in Control Flow | 004/001 | **Keep.** Small edit: hold the list in a signal. ✅ Done: regenerated on Angular 22; the starter renders only the first course (`courses()[0]`), and the `*ngFor` aside is gone. Steps (`@for` with `track`, `@if`/`@else`, `@else if`, `@switch`, `@empty`) verified in a browser. |
+| Pipes | 004/003 | **Extend into "Pipes and Directives".** Add a short custom attribute directive at the end, in place of a separate Directives lab. The outline pairs a custom pipe with a custom directive, and three labs would push unit 004 well past its budget (§10). Edit cross-references. ✅ Done: regenerated on Angular 22 as "Pipes and Directives". The custom pipe is now `seatStatus` (the old `initials` pipe moved to an exercise), followed by a class and style bindings step and a `Highlight` directive using `host`. `json` was dropped (the outline allows one other built-in pipe; the GCE covers it). Every step verified in a browser. |
+| Lifecycle Hooks | 006/001 | **Edit.** Replace the `@Input()` with `input()`. Replace the `ngOnChanges` section with its signal alternative. Add a `DestroyRef` variant of the cleanup step. ✅ Done: rebuilt on Angular 22 in the course domain, following the outline's Starter (an `App` that shows and hides a `CourseDetail` with an `@if`). The detail loads its course from a `Catalog` service in `ngOnInit`, leaks a ticking timer, stops it in `ngOnDestroy`, then moves the cleanup to `DestroyRef`, logs the rendered heading from `ngAfterViewInit`, and compares parent and child hook order. `ngOnChanges` and the decorator input are gone (outline: out of scope). Every step verified in a browser. |
+| HttpClient | 008/001–003 | **Rework for D4.** Replace `public/courses.json` with calls to the Course API (§11). Add PUT and DELETE. Practice `subscribe()`, `toSignal()`, and `pipe()` with `map` and `catchError`, since there's no separate RxJS lab. No interceptor step. ✅ Done: rebuilt on Angular 22 with a new starter (an in-memory `CourseService`, a `CourseList` table with **Take a seat** and **Delete**, and a `CourseForm` that emits a `NewCourse`). Steps: meet the API, `provideHttpClient()`, GET (hitting `TS2345` until `load()` subscribes), POST (the unsubscribed-`post()` trap, seen in the Network tab), PUT and DELETE, sorting with `map`, a seats summary with `toSignal()` that visibly loads only once, then failures: `catchError` for the summary, an `error` handler for the list, and the server's `400` field errors read from `HttpErrorResponse.error`. The old "Lab 5/7/8" references are gone with the rewrite. Every step verified in a browser against the Course API. |
+| Navigation and Routing | 007/001 | **Rework the starter.** It currently ships with `provideHttpClient()` and a `catchError` reference, but HTTP now comes in the next unit. Replace that with a service that holds hardcoded data in a signal. No lazy-loading step. ✅ Done: rebuilt on Angular 22 from the outline's Starter (a `CourseList` and a `CourseDetail` with an `id` input, stacked, over a `Catalog` service). Steps: routes, outlet, empty-path redirect (with the `NG04014` error when `pathMatch` is removed), links (hitting `NG0950` until `withComponentInputBinding()`), a nav bar with `routerLinkActive` and `exact`, a **Surprise me** button using `Router.navigate()`, and a not-found page with the wildcard route. Every step verified in a browser. |
+| Route Guards | 007/003 | **Rework the starter.** It currently ships with the Routing lab's finished state, which breaks the rule that labs stand alone, and it brings the same HTTP problem with it. Give it its own small routed starter (see the outline). ✅ Done: rebuilt on Angular 22 with its own starter (catalog, admin and login pages, and a `Session` service with a signal and a toggle). Steps: find the hole (including a typed URL), `ng generate guard`, attach with `canActivate` and watch it log, return the session flag (a silent block), redirect with `createUrlTree()`, navigate to `/admin` after logging in, and see that logging out doesn't re-run the guard. Every step verified in a browser. |
 
 **New labs needed** (scoped in the outline): Forms (009, template-driven) and Testing (010). Each new lab is about 60–75 minutes (10–12 steps).
 
-**All labs:** bump to the D1 version pin; remove "Lab N" headings and references (D5); confirm `npm install && ng build` succeeds.
+| Lab | Unit | Status |
+|---|---|---|
+| Forms | 009/001 | ✅ Done: new on Angular 22 (`forms-lab`). The starter has a `CourseService` (`getAll`, `create`) on the Course API, a `CourseList` table that reloads on an `added` output, and an empty `AddCourse` panel. Seven steps: signals for the fields, `FormsModule` and the form with `name`s (seeing `NG01352` without one), validation attributes with a live `courseForm.valid` line, a `#titleField="ngModel"` state line (valid, touched, dirty), touched-gated title errors, errors for the other fields, then submit with `[disabled]`, `create()`, the `added` output and `resetForm()` (hitting the `null` trap before passing starting values). Optional exercises: the server's `400` for a whitespace-only title, a `submitted`-based reveal, and more rules. Every step verified in a browser against the Course API. |
+| Testing | 010/001–003 | ✅ Done: new on Angular 22 (`testing-lab`, scaffolded with tests on). The starter is a finished app: a `CourseService` with `getAll()` (GET, sorted by start date through `sortByStartDate()`), `remove()` (DELETE) and `sortByStartDate()`, and a `CourseList` with a count line and a **Remove** button per row. Its two generated specs are emptied to a bare `describe`, and `app.spec.ts` is removed. Eleven steps: run the empty specs (`No test found in suite`), test `sortByStartDate()` with `TestBed.inject()` (trying `toBe` to see identity fail), a second test with `beforeEach` (an in-place sort breaks it), HTTP setup, the GET and the DELETE with `HttpTestingController` (dropping the `subscribe` gives `found none`), render the list without a double (`expected 5 to be 2` from the live API), add a `vi.fn()` double through `providers` (dropping `whenStable()` gives `expected +0 to be 2`), DOM checks, the **Remove** click with `toHaveBeenCalledWith` (dropping the second `whenStable()` gives `expected 2 to be 1`), and the full suite with `--reporters verbose` (8 tests, passing with the API stopped). Optional exercises: the load-failure path with `throwError`, a `500` from the server, removing the second course, and an `app.spec.ts` with a double. Every step verified. |
+
+**All labs:** bump to the D1 version pin; remove "Lab N" headings and references (D5); confirm `npm install && ng build` succeeds. Regenerate each project with `npx @angular/cli@22 new <name> --directory=. --defaults --skip-git --skip-tests` (not `--minimal`, which inlines every template in Angular 22, and not a bare `ng new`, which uses whatever CLI is installed globally), delete the leftover `test` script and `tsconfig.spec.json`, then restore the starter. The Components lab (002) is the first done this way.
 
 ---
 
@@ -205,7 +211,7 @@ GCEs are the **asynchronous lecture modality**: when a unit isn't lectured and d
 | Data Binding (ANG-GCE-DATABINDING, Angular 17) | Nothing beyond the topic. Rebuilt signal-first for unit 003. |
 | Services (ANG-GCE-SERVICES, Angular 17) | The demonstration that a component-level provider gets its own instance, using `providers`, **not** `imports` as the old README wrongly says. It goes into the unit 005 GCE and into 005/003's notes. |
 | Directives (ANG-GCE-DIRECTIVES, Angular 17) | Nothing. It's an empty scaffold. |
-| Routing & Guards (ANG-GCE-ROUTING, Angular 17) | The point that there are three guard styles but only the `CanActivateFn` signature matters. It goes into the unit 007 GCE and into 007/003's notes. |
+| Routing and Guards (ANG-GCE-ROUTING, Angular 17) | The point that there are three guard styles but only the `CanActivateFn` signature matters. It goes into the unit 007 GCE and into 007/003's notes. |
 | Signals (ANG-GCE-SIGNALS, Angular 21, incomplete) | Nothing. It was never finished. |
 
 **New GCEs.** One per unit (D3a), each about 30–45 minutes to work through. Each one:
@@ -239,17 +245,31 @@ Keeping this phase free of content edits means every later change can be reviewe
 - Where a topic merges a second source (§3 "Merge"), that source sits beside it as `<NNN> - <Topic> (merge from <old note>).md`. Phase 3 merges what the topic needs and deletes the file. There are five of these, in 001/003, 002/001, 002/003, 004/002 and 005/001.
 - Lab folders are renamed to the outline's lab names. Their contents are unchanged.
 - The old GCEs are in `_archive/Guided Examples (Angular 17)/`. The retired Signals lab is in `_archive/Retired Labs/Signals/`, kept as a reference for the Data Binding and Parent-Child rewrites.
-- The root `README.md` still describes the old structure, and its links are broken. It gets replaced later (§8).
+- ~~The root `README.md` still describes the old structure, and its links are broken. It gets replaced later (§8).~~ ✅ Replaced in Phase 3: it now introduces the course, the unit layout and setup (including the Course API), and links every unit, GCE and lab. The old "Material Notes" described the retired structure and were superseded by this plan, so nothing from them moved into the outline.
 
 ### Phase 3 — Unit by unit, in teaching order
 Bring each unit to a teachable state (notes, GCE and labs) before starting the next. That way a cohort can start on the finished units while later ones are still in progress. For each unit:
 
-1. Trim, merge or rewrite the moved notes per §3 (`notes` skill style). Merge in any `(merge from …)` file, then delete it.
+1. Trim, merge or rewrite the moved notes per §3, using the `notes` skill. Merge in any `(merge from …)` file, then delete it. **Keep each unit's notes to about 2,500–4,000 words in total** (§10). The skill sets no length, so this plan does. If a unit runs over, cut whole sections and note what was dropped.
 2. Write the **New** sections and topics.
 3. Add the D6 callouts where §3 calls for them.
 4. Build the unit's GCE from the finished notes, per §6 (`gce` skill).
 5. Rework or create labs per §5 (`labs` skill).
-6. Fix the cross-references in §8 that belong to this unit.
+6. Write the unit's review set: `Review/Reading Questions.md` and `Instructor/Answer Key.md` (`reading-questions` skill).
+7. Fix the cross-references in §8 that belong to this unit.
+
+**Progress:**
+- ✅ **001 - CLI and Hello World** — notes, GCE (ANG-GCE-HELLO) and review set done. Notes run about 4,500 words for 001–004 (about 4,150 without code), slightly over budget; every remaining section maps to an outline bullet.
+- ✅ **002 - Components and Dependency Injection** — notes (about 3,300 words), GCE (ANG-GCE-COMPONENTS), Components lab and review set done. DI is taught with `@Service()` (D9). In Angular 22 a missing provider reports `NG0201: No provider found for …`; the old "NullInjectorError" wording no longer exists, so later units should use the new form.
+- ✅ **003 - Signals and Data Binding** — notes (about 3,900 words), GCE (ANG-GCE-SIGNALS), Data Binding lab and review set done. Verified in Angular 22: a plain property changed in a template event handler still updates the screen, but one changed from a timer doesn't; a signal update refreshes its whole component, so a plain-vs-signal demo needs separate components; and an array mutated with `push()` inside a click handler still shows in the template while a `computed()` over it stays stale.
+- ✅ **004 - Control Flow, Directives and Pipes** — notes (about 3,550 words), GCE (ANG-GCE-DIRECTIVES, reusing the empty scaffold's ID), Control Flow and Pipes and Directives labs, and review set done. Verified in Angular 22: built-in pipes must be imported (`NG8004: No pipe found with name …`); `*ngIf`/`*ngFor`/`*ngSwitch` are deprecated since 20; `@else` may start on a new line; a duplicate `track` key is a dev warning (`NG0955`), a missing one a build error (`NG5002`); a directive missing from `imports` fails silently. The 008 HttpClient lab still refers to "the pipes from Lab 7".
+- ✅ **005 - Component Communication and Services** — notes (about 4,050 words with code), GCE (ANG-GCE-SERVICES, built new around a catalog page with two search panels), Parent-Child Communication and Services labs (both rebuilt in the course domain), and review set done. Verified in Angular 22: a missing required input is `NG8008`; a service in `imports` is `NG2012`; binding `[(x)]` to `signal()` instead of `signal` is `NG5002`; an `autoProvided: false` service injected without a provider is `NG0201`; arrow functions are allowed in template event bindings; a child mutating its input's object leaves the parent's `computed()` values and its own stale. The 008 HttpClient lab still refers to "Lab 5".
+- ✅ **006 - Lifecycle and Change Detection** — notes (about 2,650 words), GCE (ANG-GCE-LIFECYCLE, built new: a course list whose detail panel logs its hooks, runs a timer cleaned up with `DestroyRef`, and passes each course to an OnPush `SeatStatus` child), Lifecycle Hooks lab (rebuilt) and review set done. Verified in Angular 22: reading a required input in the constructor is a build error (`NG8118: … does not have a value in this context`); hooks run constructor, `ngOnInit`, `ngAfterViewInit`, then `ngOnDestroy` followed by `DestroyRef` callbacks; a parent's `ngAfterViewInit` runs after its child's; a parent mutating an object it passed down updates its own template but leaves an OnPush child (and its `computed()`) stale, while a `ChangeDetectionStrategy.Eager` child updates; a plain property set in `ngAfterViewInit` doesn't appear, and a signal set there re-renders without error; `@if (x())` doesn't narrow a signal's type, so the notes now teach `@if (x(); as x)`. The 008 HttpClient lab still refers to "Lab 8's leak".
+- ✅ **007 - Routing** — notes (about 3,750 words: 001 trimmed and rewritten in the course domain without HTTP or RxJS, a new 002 Lazy Loading, 003 trimmed), GCE (ANG-GCE-ROUTING, rebuilt on Angular 22 around a routed catalog with a guarded, lazily loaded admin section and a lazy help page), Routing and Route Guards labs (both rebuilt with their own starters) and review set done. Route parameters are taught with `withComponentInputBinding()` and signal inputs; `ActivatedRoute` gets one paragraph, with its observables pointed forward to 008. Verified in Angular 22: an empty-path redirect without `pathMatch` is refused at startup (`NG04014`), not a redirect of everything, as the old notes said; an unknown URL with no wildcard throws `NG04002`; a missing `RouterLink` import renders an `<a>` with no `href`, silently; a routed component with a required input and no input binding throws `NG0950`; the router reuses the component when only `:id` changes, so a `snapshot` read goes stale while a `computed()` follows; `navigate()` resolves `false` when a guard returns `false`; a guard's `state.url` already includes a child redirect (`/admin/courses`); and lazy chunks are named after the imported file (`admin-routes`, `help`).
+- ✅ **Course API** — built at `Course API/` with Spring Boot 4.2.0 on Java 21 (the JDK installed here and an LTS release; Java 25 is the newest LTS, and the README asks for 21 or later). All six endpoints plus `?delay=` are implemented, along with CORS for `http://localhost:4200` and a README. It's seeded with the five-course catalog the rebuilt labs and GCEs already use (101 Angular Foundations to 105 State Management Patterns), not the old `public/courses.json`, so data stays consistent across units; new ids start at 106. Verified with curl: `200`/`201` with `Location`/`204`; `404` with a message; `400` with a field-error map; a `401` on `/api/me` without `Authorization`; `?delay=1500` taking about 1.5 s; and a preflight from `localhost:4200` allowed while one from other origins gets `403`. Notes: Initializr wrote the parent version as `4.2.0.RELEASE`, which doesn't exist on Maven Central (fixed to `4.2.0`), and Boot 4 needs `spring.web.error.include-message` instead of `server.error.include-message`.
+- ✅ **008 - HttpClient** — notes (about 4,100 words with code: 001–003 split and rewritten from the old *HTTP & Async Data*, and a new 004 Interceptors), GCE (ANG-GCE-HTTP, new: a catalog that lists, adds, deletes and takes seats through the Course API, with an `httpResource()` list and detail page, a one-time `toSignal()` summary, an `async`-pipe account page and an auth interceptor), HttpClient lab (rebuilt) and review set done. Verified in Angular 22 against the Course API: **`HttpClient` and `Router` are both root-provided (`@Service()`), so `inject()` works with no `provideHttpClient()` or `provideRouter()`; the `provide*()` calls configure them**. `withFetch()` is deprecated (Fetch is the default backend). `httpResource` is stable (`@publicApi 22.0`); its `value()` throws in the error state even with a `defaultValue`; a URL function returning `undefined` leaves it `idle` with no request; it re-fetches when a signal in the URL function changes; and it goes through interceptors. A failed observable behind `toSignal()` throws on every read, which stops rendering of unrelated parts of the page. An unsubscribed `post()` sends nothing. A `204` DELETE emits `null`, then completes. A server that can't be reached gives status `0`. `toSignal()` outside an injection context throws `NG0203`. Interceptors run in array order, and `req.clone({ setHeaders })` leaves the original untouched. **Knock-on fixes:** units 001 and 002 (notes, GCEs, and one question and answer each) said `provide*()` calls make features injectable and that "No provider found for `HttpClient`" means a missing `provideHttpClient()`; both are now reworded around configuration. Two outline bullets were reworded to match: 001's "features are opt-in" and 008's "Making `HttpClient` available with `provideHttpClient()`".
+- ✅ **009 - Forms** — notes (about 4,050 words with code; the three files were identical copies of the old notes, now split into template-driven, reactive with new custom validators, and signal forms with the choosing guide), GCE (ANG-GCE-FORMS, new: a routed catalog with a template-driven add page, a reactive edit page with a `notAllCaps` validator, and a signal-forms suggestion page, all against the Course API), Forms lab (new, template-driven) and review set done. Verified in Angular 22: **signal forms are stable (`@publicApi 22.0`) and the API is `form()`, `FormField` (`[formField]`) and `FormRoot` (`form[formRoot]`) from `@angular/forms/signals`; the old notes' `Control`/`[control]` is outdated**. A signal form's `submission.action` runs only when valid; an invalid submit marks every field touched and calls `onInvalid`; `reset()` clears state but keeps the values. Signal-forms error kinds follow the validator names (`minLength`), while the other two systems use `minlength`; `minLength` doesn't report an empty field. `ngModel` without `name` in a form throws `NG01352`. `resetForm()` with no argument writes `null` into the `ngModel`-bound signals; `resetForm(values)` restores them. A misspelled `formControlName` builds but throws `NG01055` on render. `fb.nonNullable` makes `reset()` return to the starting values. `@let` isn't taught, so the notes avoid it.
+- ✅ **010 - Testing** — notes (about 4,300 words with code, all new: 001 `ng test`, Vitest and spec anatomy; 002 `TestBed`, `ComponentFixture`, DOM queries, events and `whenStable()`; 003 service specs, test doubles through `providers` with `vi.fn()`, and `HttpTestingController`), GCE (ANG-GCE-TESTING, new: a course catalog with an **Enroll** button whose function, signal service, HTTP service, component and root component all have specs, 16 tests), Testing lab (new) and review set done. Verified in Angular 22.3 with Vitest 5.1 (jsdom, the `@angular/build:unit-test` builder): `describe`/`it`/`expect`/`vi` are globals through `vitest/globals`; a spec file with no tests fails (`No test suite found in file`, or `No test found in suite X` for an empty `describe`); the builder hides `console.log` from passing tests; `--reporters verbose` lists every test; `--watch` defaults to true only in a TTY. After `createComponent()` the template's plain elements exist but no bindings, `@for` or `ngOnInit` have run until `whenStable()`; after a click the handler has run but the DOM is stale until `whenStable()` (or `detectChanges()`); an unset required input throws `NG0950`. `new` on a service that calls `inject()` throws `NG0203`. A component test with no double sends real requests through the default backend and `whenStable()` waits for them. `provideHttpClientTesting()` listed before `provideHttpClient()` lets the real backend win; on its own it also works in 22 (HttpClient is root-provided), but the notes teach the documented pair. `flush()` delivers synchronously; an unsubscribed call gives `found none`; `verify()` reports `Expected no open requests, found 1: …`, and a failing `verify()` can leave `TestBed` unreset for the next test. A double missing a method gives an unhandled `TypeError` that fails the run while its test is listed as passed. `useValue` doubles aren't type-checked; `Mock` from `vitest` types them.
 
 Write the `gce` skill (§6) before starting unit 001. **Build the Course API (§11) before starting unit 008**; it can be done any time before that, in parallel with the earlier units. Unit 010 (Testing) is the largest piece of new writing. Unit 003 and the Parent-Child lab are the largest rewrites.
 
@@ -261,17 +281,17 @@ See the checklist in §9.
 ## 8. Known Cross-References to Fix
 
 **"Advanced topic" pointers.** These now point at units that exist:
-- Building & the Bundle, line 202
+- ~~Building & the Bundle, line 202~~ ✅ fixed in 001/004 (now points to the Routing unit)
 - Services & DI, line 263 → 005/003
-- Forms, line 212 → 009/002 (custom validators)
-- HTTP & Async Data, lines 34 and 348 → 008/004 (interceptors)
-- Routing & Navigation, line 386 → 007/002 (lazy loading)
+- ~~Forms, line 212 → 009/002 (custom validators)~~ ✅ fixed in the 009 rewrite
+- ~~HTTP & Async Data, lines 34 and 348 → 008/004 (interceptors)~~ ✅ fixed in the 008 rewrite
+- ~~Routing & Navigation, line 386 → 007/002 (lazy loading)~~ ✅ fixed in the 007 rewrite
 
 **Lab-to-lab references.** About 30 "Lab N" references across the lab READMEs (D5). The ones that also embed outdated assumptions:
 - Signals lab: built entirely on "Lab 3's finished state" (retired).
-- Lifecycle lab, line 34: explains `ngOnChanges` as "decorator-era", relative to Lab 4.
-- Routing lab, lines 24 and 265: rely on HttpClient and `catchError`.
-- Route Guards lab, line 23: ships with the Routing lab's finished state.
+- ~~Lifecycle lab, line 34: explains `ngOnChanges` as "decorator-era", relative to Lab 4~~ ✅ fixed in the 006 rebuild
+- ~~Routing lab, lines 24 and 265: rely on HttpClient and `catchError`~~ ✅ fixed in the 007 rebuild
+- ~~Route Guards lab, line 23: ships with the Routing lab's finished state~~ ✅ fixed in the 007 rebuild
 
 **Root README.** Its coverage table, lab summaries and gaps list move into the outline (§2, item 10) before the README is replaced.
 
@@ -279,16 +299,16 @@ See the checklist in §9.
 
 ## 9. Verification Checklist
 
-- [ ] Every bullet in the revised outline maps to a section heading in some topic's notes
-- [ ] No notes or lab uses a concept before the unit that teaches it (watch for HTTP, RxJS and `input()` appearing early)
-- [ ] No "Advanced topic" or "Lab N" strings remain
-- [ ] Every legacy form appears only inside an "In older code" callout
-- [ ] Every lab: `npm install && ng build` succeeds on the D1 version pin, and each README step produces what it says it will
-- [ ] The Course API starts from a fresh clone with one command, and every lab and GCE that calls it works against it
-- [ ] Re-estimate each unit from its finished notes, GCE and labs. The subject total stays at or under about 40 hours (§10).
-- [ ] Every unit has exactly one GCE (D3a). Each one builds on Angular 22, follows its unit's notes, and uses nothing taught later.
-- [ ] `_archive/` is deleted
-- [ ] Version-dependent claims (zoneless default, signal forms and `httpResource` stability, Vitest default) checked against angular.dev. The OnPush default is already verified.
+- [x] Every bullet in the revised outline maps to a section heading in some topic's notes. Checked topic by topic; every "In older code" bullet has its callout.
+- [x] No notes or lab uses a concept before the unit that teaches it (watch for HTTP, RxJS and `input()` appearing early). No HTTP, RxJS or routing code before its unit and no `input()`/`output()`/`model()` before 005; earlier notes only point forward.
+- [x] No "Advanced topic" or "Lab N" strings remain
+- [x] Every legacy form appears only inside an "In older code" callout. The one prose mention (`BehaviorSubject` in the 008 GCE) was turned into a callout. Answer-key discussion points and 001's "tells of older material" bullet name legacy forms on purpose.
+- [x] Every lab: `npm install && ng build` succeeds on the D1 version pin, and each README step produces what it says it will. All 12 labs build on `@angular/core ^22.3.0` with no warnings. Each lab's steps were walked through when the lab was reworked in Phase 3. The Testing lab's `ng test` reports "no tests", as its emptied-spec starter intends (Step 1).
+- [x] The Course API starts from a fresh clone with one command, and every lab and GCE that calls it works against it. A copy of only the files git would include passed `./mvnw package` and ran with `./mvnw spring-boot:run` (five courses; `/api/me` returns 401 without a token). The 008–010 labs and GCEs were checked against it in Phase 3. **When committing:** stage `mvnw` with its exec bit (`git add --chmod=+x "Course API/mvnw"`), or `./mvnw` fails on macOS and Linux.
+- [x] Re-estimate each unit from its finished notes, GCE and labs. The subject total stays at or under about 40 hours (§10). Applying §10's rates to the finished material gives about 26 hours (notes 2,600–4,300 words per unit, plus the pre-read; GCE READMEs 1,700–3,200 words; labs of 6–11 steps). The §10 estimates (34.5 hours) stay as the planning figure, leaving margin for live delivery.
+- [x] Every unit has exactly one GCE (D3a). Each one builds on Angular 22, follows its unit's notes, and uses nothing taught later. All ten build on `@angular/core ^22.3.0` with no warnings, and their specs pass (82 tests in all; 16 in the Testing GCE).
+- [x] `_archive/` is deleted. It was removed from the index with `git rm -r` and from disk, along with its ignored node_modules.
+- [x] Version-dependent claims (zoneless default, signal forms and `httpResource` stability, Vitest default) checked against angular.dev. The OnPush default is already verified. The angular.dev guides (v22.3.2) confirm zoneless as the default, OnPush as the default since v22, Vitest for new projects, `HttpClient` injectable without `provideHttpClient()` with fetch as the default backend, and `@Service()`. The signal forms and `httpResource` guides carry no stability label; the installed 22.3 packages mark both `@publicApi 22.0`, and `withFetch()` is `@deprecated` there. The guide says "Karma is still supported", so the outline's "Karma is deprecated" was corrected (no course material mentions Karma).
 
 ---
 
@@ -302,7 +322,7 @@ The whole subject is sized to about **40 hours** (D7). Units are lessons, not da
 |---|---|
 | Notes | about 20 minutes per 3,000 words (technical reading with code) |
 | GCE | 30–45 minutes |
-| Lab | 60–90 minutes for the existing 12–16-step labs; new labs aim for 60–75 |
+| Lab | 60–90 minutes for the existing 12–16-step labs; new labs aim for 60–75. Optional exercises aren't counted. |
 | Review | 15–20 minutes |
 
 **Estimate after the changes in §2–§6:**
@@ -310,12 +330,12 @@ The whole subject is sized to about **40 hours** (D7). Units are lessons, not da
 | Unit | Labs | Estimate |
 |---|---|---|
 | Pre-read: TypeScript for Angular | — | ~1 h |
-| 001 - CLI & Hello World | none (the GCE is the hands-on part) | ~2 h |
-| 002 - Components & DI | Components | ~3 h |
-| 003 - Signals & Data Binding | Data Binding | ~3.5 h |
-| 004 - Control Flow, Directives & Pipes | Control Flow; Pipes & Directives | ~4 h |
-| 005 - Component Communication & Services | Parent-Child; Services | ~4 h |
-| 006 - Lifecycle & Change Detection | Lifecycle | ~2.5 h |
+| 001 - CLI and Hello World | none (the GCE is the hands-on part) | ~2 h |
+| 002 - Components and DI | Components | ~3 h |
+| 003 - Signals and Data Binding | Data Binding | ~3.5 h |
+| 004 - Control Flow, Directives and Pipes | Control Flow; Pipes and Directives | ~4 h |
+| 005 - Component Communication and Services | Parent-Child; Services | ~4 h |
+| 006 - Lifecycle and Change Detection | Lifecycle | ~2.5 h |
 | 007 - Routing | Routing; Route Guards | ~4 h |
 | 008 - HttpClient | HttpClient | ~4 h |
 | 009 - Forms | Forms | ~3 h |

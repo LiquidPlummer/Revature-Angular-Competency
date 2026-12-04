@@ -1,0 +1,7 @@
+<h2>Account</h2>
+
+@if (status$ | async; as status) {
+  <p>{{ status }}</p>
+} @else {
+  <p>Checking with the server…</p>
+}

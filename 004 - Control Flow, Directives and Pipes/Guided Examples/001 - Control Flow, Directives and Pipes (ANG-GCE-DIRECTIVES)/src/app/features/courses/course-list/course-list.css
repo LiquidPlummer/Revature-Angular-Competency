@@ -1,0 +1,46 @@
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+.course {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0 1rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.full {
+  color: gray;
+}
+
+.highlighted {
+  background-color: lightyellow;
+}
+
+.position {
+  font-size: 0.8rem;
+  color: gray;
+}
+
+.date-badge {
+  font-weight: bold;
+}
+
+.seats-bar {
+  height: 0.5rem;
+  margin-bottom: 1rem;
+  background-color: steelblue;
+}
+
+.seats-bar.low {
+  background-color: firebrick;
+}
+
+.seats-bar.plenty {
+  background-color: seagreen;
+}
+
+.waitlist {
+  font-style: italic;
+}

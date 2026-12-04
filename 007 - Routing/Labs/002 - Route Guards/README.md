@@ -1,58 +1,36 @@
-# Lab 11 — Route Guards
+# Route Guards
 
-## Objective
+In this lab we'll protect a course catalog's admin page so that only logged-in users reach it, and everyone else is sent to the login page. We'll cover a functional guard typed as `CanActivateFn`, `inject()` inside a guard, returning a `UrlTree` from `router.createUrlTree()`, and attaching the guard to a route with `canActivate`.
 
-Lab 10 gave every page a URL. That's convenient, and it's also a problem: anyone who types the URL
-gets the page. A **route guard** is a function the router runs *before* activating a route, which
-decides whether the navigation is allowed to happen.
-
-We'll cover:
-
-- A **functional `CanActivate` guard** — what it receives, and what it's allowed to return
-- `inject()` inside a guard, including `inject(Router)` for redirecting
-- Wiring the guard into the routes array with `canActivate`
-
-A word on scope before we start. The `isLoggedIn` flag in this project is a boolean somebody flips
-with a button. There is no password, no server, no token, and nothing stopping a determined user. That
-is fine for learning what a guard *is*, but be clear-eyed about it: **a route guard is not security.**
-It controls what the UI offers, and the real enforcement always lives on the server. Guards improve the
-experience; they don't protect anything.
-
-### Where we're starting from
-
-This project ships with the finished state of Lab 10 — four routed components, a nav bar, a `:id`
-route, and a wildcard 404 — plus two additions:
-
-- `src/app/session-service.ts` — a service holding an `isLoggedIn` signal and `signIn()` / `signOut()`
-  methods.
-- A signed-in / signed-out indicator in `app.html` with a button to flip it.
-
-Run it and click the button a few times. Nothing else responds to it yet. That's what we're about to
-change.
+The "login" here is a button that flips a signal. There's no password and no server, on purpose: a guard controls what the app shows, not what anyone can access, and we'll see why along the way.
 
 ## Prerequisites
 
 | Software | Required Version |
 |---|---|
-| Node.js | ^20.19.0 \|\| ^22.12.0 \|\| ^24.0.0 |
-| Angular CLI | 21.1.x |
-| TypeScript | >=5.9.0 <6.0.0 |
+| Node.js | ^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0 |
+| Angular CLI | 22.3.x |
+| TypeScript | >=6.0.0 <6.1.0 |
 | RxJS | ^6.5.3 \|\| ^7.4.0 |
 
-Check what you have installed:
+Check what's installed:
 
 ```bash
 node --version
 ng version
 ```
 
-If you don't have the Angular CLI, install it globally:
+*Confirming the Node.js version and the Angular CLI version.*
+
+If the Angular CLI isn't installed, or `ng version` reports an older major version, install the current one globally:
 
 ```bash
 npm install -g @angular/cli
 ```
 
-### Getting the project running
+*Installing (or upgrading) the Angular CLI globally.*
+
+### Getting the Project Running
 
 From this lab's folder:
 
@@ -61,248 +39,190 @@ npm install
 ng serve
 ```
 
-Then open <http://localhost:4200> with the developer console visible.
+*Installing the project's dependencies, then starting the development server.*
 
-## Guided walkthrough
+Open <http://localhost:4200>, and open the browser's dev tools (**F12**) on the **Console** tab.
 
-### Step 1 — Confirm the hole
+## Where We're Starting From
 
-Click **Catalog**, then click any course. You get the detail page.
+The app already has routing. Under the **Course Catalog** heading are a nav bar (**Catalog**, **Admin**, **Login**), a line saying whether we're logged in with a button to change it, and the current page.
 
-Now click **Sign out** if you aren't already signed out, and click a course again. You still get the
-detail page — the flag makes no difference to anything.
+- **`Session`** (`src/app/session.ts`) is a service holding a private `loggedIn` signal, exposed read-only as `isLoggedIn`, with `logIn()` and `logOut()` methods.
+- **`App`** shows the nav, the logged-in line and its button, and the `<router-outlet>`.
+- **`CatalogPage`** (`/catalog`) lists three courses. Anyone may see it.
+- **`Admin`** (`/admin`) is the staff-only page.
+- **`Login`** (`/login`) has a **Log in** button that calls `session.logIn()`.
 
-Copy the URL, say `http://localhost:4200/courses/103`, open a new tab, and paste it. Straight in.
+The routes are in `src/app/app.routes.ts`.
 
-That direct-URL case is the one people forget. Hiding a link is not the same as protecting a route,
-because the URL is still there and the router will happily honour it.
+## Guided Walkthrough
 
-### Step 2 — Generate the guard
+### Step 1: Find the Hole
+
+Make sure the page says "Logged out", then click **Admin**. The staff-only page appears. The logged-in flag makes no difference to anything.
+
+Hiding the **Admin** link from logged-out users wouldn't fix that, either. Type <http://localhost:4200/admin> into the address bar and press Enter: straight in. The URL is all anyone needs, and the router will render whatever the URL matches. Deciding whether a navigation may happen is a job for the router itself, and that's what a guard does.
+
+### Step 2: Generate the Guard
+
+In a second terminal, from the lab's folder:
 
 ```bash
-ng generate guard auth --implements CanActivate
+ng generate guard admin --implements CanActivate
 ```
 
-Without the `--implements` flag the CLI stops and asks you which interfaces you want; passing it keeps
-the command non-interactive.
+*Generating a guard that decides whether a route can be entered. Without `--implements`, the CLI asks which type we want.*
 
-That creates `src/app/auth-guard.ts`:
+The CLI creates `src/app/admin-guard.ts`:
 
-```ts
+```typescript
 import { CanActivateFn } from '@angular/router';
 
-export const authGuard: CanActivateFn = (route, state) => {
+export const adminGuard: CanActivateFn = (route, state) => {
   return true;
 };
 ```
 
-Take a moment with what that is, because it's smaller than people expect. A guard is not a class and
-not a component — it's an **exported function**, typed as `CanActivateFn`. Returning `true` allows the
-navigation; returning `false` blocks it. Right now it always allows.
+*A guard that always allows the navigation.*
 
-Its two parameters:
+A guard isn't a class or a component. It's an exported **function** whose type is **`CanActivateFn`**: the router calls it before entering a route, and what it returns decides what happens next. Any function with this signature is a guard, wherever it lives.
 
-- **`route`** — details of the route being activated, including its parameters
-- **`state`** — the router state being navigated to, whose `url` property is the full URL the user
-  asked for
+Its two parameters describe the navigation:
 
-### Step 3 — Read the session inside the guard
+- **`route`** holds details of the route being entered, such as its parameters.
+- **`state`** holds the router's target state; `state.url` is the full URL the user asked for.
 
-The guard needs to know whether the user is signed in, which means it needs `SessionService`.
+### Step 3: Attach It to the Admin Route
 
-Guards run inside Angular's **injection context**, which means `inject()` works in the body of the
-function just as it does in a component's field initialiser. That's the main reason functional guards
-replaced the old class-based ones — no constructor, no boilerplate.
+A guard does nothing until a route uses it. Let's first make it announce itself. Add a line at the top of the function body:
 
-```ts
+```typescript
+console.log(`adminGuard: checking ${state.url}`);
+```
+
+*Logging each time the router consults the guard.*
+
+In `app.routes.ts`, import the guard:
+
+```typescript
+import { adminGuard } from './admin-guard';
+```
+
+And add **`canActivate`** to the admin route:
+
+```typescript
+{ path: 'admin', component: Admin, canActivate: [adminGuard] },
+```
+
+*Asking the router to run `adminGuard` before entering `/admin`.*
+
+`canActivate` takes an array because a route can have several guards; all of them must allow the navigation.
+
+Save. Click **Catalog**, then **Admin**: the console shows `adminGuard: checking /admin`, and the page still appears, because the guard returns `true`. Click **Catalog** and **Login**: no log. The guard runs only for the route that lists it, and it runs **before** the `Admin` component is created.
+
+### Step 4: Make It Decide
+
+The guard needs to know whether the user is logged in, which means it needs the `Session` service. A guard is a function, so it has no constructor, but Angular calls guards in an **injection context**, so `inject()` works inside them just as it does in a component's field initializer.
+
+Replace the guard:
+
+```typescript
 import { inject } from '@angular/core';
 import { CanActivateFn } from '@angular/router';
-import { SessionService } from './session-service';
+import { Session } from './session';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const session = inject(SessionService);
+export const adminGuard: CanActivateFn = (route, state) => {
+  console.log(`adminGuard: checking ${state.url}`);
+  const session = inject(Session);
 
   return session.isLoggedIn();
 };
 ```
 
-Because `providedIn: 'root'` means one shared instance, this is the *same* `SessionService` the nav bar
-is using. The button and the guard are looking at the same signal.
+*Allowing the navigation only when the user is logged in.*
 
-Note that `isLoggedIn()` is called with parentheses — it's a signal, and reading it means calling it.
+`Session` is a `@Service()`, so this is the same instance the nav bar's button uses: the guard and the button read the same signal.
 
-### Step 4 — Wire it into the route
+Save, make sure we're logged out, and click **Catalog**, then **Admin**. The guard logs its check, and then... nothing. We stay on the catalog, the URL doesn't change, and no message appears. Returning **`false`** cancels the navigation, and as far as the user can tell, the link is broken.
 
-A guard does nothing until a route names it. In `src/app/app.routes.ts`, import it and add a
-`canActivate` array to the detail route:
+Click the **Log in** button in the logged-in line, then **Admin** again. Now the guard returns `true` and the page appears.
 
-```ts
-import { authGuard } from './auth-guard';
-```
+### Step 5: Redirect Instead of Blocking
 
-```ts
-  { path: 'courses/:id', component: CourseDetail, canActivate: [authGuard] },
-```
+A blocked user should be sent somewhere that explains what's going on. A guard can return a **`UrlTree`**, a description of another URL, and the router navigates there instead.
 
-`canActivate` takes an **array**, because a route can have several guards. They all have to pass.
+Update the guard:
 
-Save, make sure you're signed out, and click a course.
-
-Nothing happens. The URL doesn't change, the page doesn't change, and the click appears to do nothing
-at all.
-
-That's `false` doing its job: the navigation was cancelled. Now click **Sign in** and try again — the
-detail page opens. The guard works.
-
-But "nothing happens" is a terrible experience. The user clicked a link and got silence. Let's fix that.
-
-### Step 5 — Redirect instead of blocking
-
-A guard can return a third thing besides `true` and `false`: a **`UrlTree`**, which tells the router
-"don't go there, go *here* instead."
-
-```ts
+```typescript
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { SessionService } from './session-service';
+import { Session } from './session';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const session = inject(SessionService);
+export const adminGuard: CanActivateFn = (route, state) => {
+  console.log(`adminGuard: checking ${state.url}`);
+  const session = inject(Session);
   const router = inject(Router);
 
   if (session.isLoggedIn()) {
     return true;
   }
-
-  console.warn(`Blocked navigation to ${state.url} — not signed in.`);
-  return router.createUrlTree(['/']);
+  return router.createUrlTree(['/login']);
 };
 ```
 
-`inject(Router)` gets the router — the same service that powers `routerLink`, available anywhere
-`inject()` works. `createUrlTree(['/'])` builds a destination from path segments, the same array form
-we used for `[routerLink]="['/courses', course.id]"` in Lab 10.
+*Letting logged-in users through, and redirecting everyone else to the login page.*
 
-Save, sign out, and click a course. You land on the home page, and the console explains why.
+**`router.createUrlTree()`** takes the same array of segments as `router.navigate()`, but instead of navigating, it builds the URL for the router to go to.
 
-You'll also see this written a different way in older code:
+Save, log out, and click **Admin**. We land on `/login`, which says "Staff pages need you to log in." Now type <http://localhost:4200/admin> into the address bar: the guard runs for that navigation too, and we end up on `/login` again. The hole from Step 1 is closed for typed URLs as well as clicked links.
 
-```ts
-  router.navigate(['/']);
-  return false;
+### Step 6: Send the User Back After Logging In
+
+The login page logs us in, but leaves us on the login page. Since it's where blocked admin visits end up, it should continue to the admin page.
+
+In `src/app/login/login.ts`, import `Router` and add a method:
+
+```typescript
+import { Router } from '@angular/router';
 ```
 
-It usually works, but it starts a second navigation while the first is still being cancelled, and the
-two can race. Returning a `UrlTree` hands the router a single decision to act on. Prefer it.
+```typescript
+private router = inject(Router);
 
-### Step 6 — Check every way in
-
-A guard protects the *route*, not the link, and that's the whole point. Verify it properly:
-
-1. Signed out, click a course from the catalog → redirected home.
-2. Signed out, paste `http://localhost:4200/courses/103` into the address bar → redirected home.
-3. Sign in, then repeat both → the detail page opens.
-4. On a detail page while signed in, click **Sign out** → note that you **stay** on the page.
-
-That last one surprises people, and it's correct. `CanActivate` runs when a route is *entered*.
-Nothing re-runs it because some state changed later. Guards are gates, not alarms — this is exactly
-the kind of gap that makes the point from the top of this lab worth repeating: real enforcement lives
-on the server.
-
-### Step 7 — Confirm the guard runs before the component
-
-Add a log to the top of the guard:
-
-```ts
-  console.log('authGuard running for', state.url);
+protected logIn() {
+  this.session.logIn();
+  this.router.navigate(['/admin']);
+}
 ```
 
-And one to `CourseDetail`'s class body in `src/app/course-detail/course-detail.ts`:
+*Logging in, then navigating to the page the guard protected.*
 
-```ts
-  constructor() {
-    console.log('CourseDetail constructed');
-  }
+In `login.html`, make the button call the new method:
+
+```html
+<button (click)="logIn()">Log in</button>
 ```
 
-Sign out and click a course. You'll see the guard's log and **no** component log — the component was
-never created. Sign in and try again: guard first, then component.
+Save. Log out, click **Admin**, and on the login page click **Log in**. We land on `/admin`, and the console shows the guard checking again: navigating there in code goes through the guard like any other navigation, and this time it allows it.
 
-That ordering matters in practice. Because a blocked route never constructs its component, a guard is
-also what keeps a page from running expensive setup — an HTTP request, a timer — that the user was
-never going to be allowed to see.
+### Step 7: See What a Guard Doesn't Do
 
-Remove both logs when you've seen it.
+While on the admin page, click **Log out**. We're still looking at the admin page. A guard runs when the router **navigates**; it doesn't watch the session afterward. Click **Catalog**, then **Admin**, and the guard sends us to the login page again.
 
-## Exercises
+That's a small sign of a bigger point: **a route guard is not security.** Everything it does happens in the browser, in JavaScript we sent to the user, who can read and change it with the dev tools we've been using all along. What the guard really does is give logged-in users a coherent app and send everyone else somewhere useful. Protecting real data is the server's job: it has to check every request, because anyone can call it directly without going through our routes at all.
 
-### Exercise 1 — Guard a second route, with the opposite logic
+## Optional Exercises
 
-Add a route at `/welcome` pointing at a component you generate, and guard it so it's reachable **only
-when signed out** — a signed-in user visiting it should be redirected to `/courses`.
+These are extra practice, not part of the lab's core path. Each uses only what we've covered here.
 
-You'll need a second guard function. Write it in its own file. Notice how little there is to it once
-you know the shape: inject, check, return `true` or a `UrlTree`.
+### Exercise 1: A Guard for the Login Page
 
-### Exercise 2 — Two guards on one route
+A logged-in user has no reason to see the login page. Write a second guard that lets logged-out users onto `/login` but redirects logged-in users to `/admin`. Attach it to the login route, and check both cases, including typing `/login` into the address bar while logged in.
 
-`canActivate` takes an array because routes can have more than one guard, and all of them must pass.
+### Exercise 2: Two Guards on One Route
 
-Add a `termOpenGuard` that checks a second flag on `SessionService` — `registrationOpen`, which you'll
-add as a signal with its own toggle button in the nav. Put **both** guards on the `courses/:id` route.
+Not every logged-in user is staff. Add an `isStaff` flag to `Session`, with its own button in `App` to switch it, and a new `/not-permitted` page explaining that the admin area is for staff. Write a `staffGuard` that redirects non-staff users there, and protect `/admin` with both guards: `canActivate: [adminGuard, staffGuard]`. Give each guard a log line, try every combination of the two flags, and note which guards run in each case.
 
-Then work out, by testing, what happens when the first guard fails: does the second one still run? Add
-a `console.log` to each and find out. Write down what you observe.
+### Exercise 3: What the Guard Can't Hide
 
-### Exercise 3 — Use what the guard knows
-
-Right now the guard throws away where the user was trying to go. Improve it.
-
-`state.url` holds the URL that was blocked. Store it on `SessionService` before redirecting. Then, on
-the home page, show a message like "Sign in to view /courses/103" whenever that value is set, with a
-button that signs the user in and sends them where they were originally headed.
-
-Two things to think about while you build it:
-
-- The `route` parameter also carries the matched parameters. Try logging
-  `route.paramMap.get('id')` from inside the guard and confirm you can see which course was requested
-  — without the component ever being created.
-- Should the stored URL be cleared once it's used? Decide, and make your code do what you decided.
-
-## Check your work
-
-### After the guided walkthrough
-
-With `ng serve` running and the console open:
-
-**Signed out:**
-
-- Clicking a course title from the catalog lands you on the **home page**, not the detail page, and the
-  console logs `Blocked navigation to /courses/101 — not signed in.`
-- Pasting `http://localhost:4200/courses/103` directly into the address bar does the same thing.
-- The catalog and home pages themselves still work normally — only the detail route is guarded.
-- `/nonsense` still shows the 404 page.
-
-**Signed in:**
-
-- Clicking a course opens its detail page at `/courses/101`, with the title, instructor, date, tuition,
-  and seat count.
-- Reloading the browser on that URL keeps you there.
-
-**Then:**
-
-- While on a detail page and signed in, clicking **Sign out** leaves you on the page. That's expected —
-  `CanActivate` only runs on entry.
-- With the Step 7 logs in place, a blocked navigation logs the guard and **never** logs
-  `CourseDetail constructed`.
-
-Also check the code: `auth-guard.ts` exports a `const` typed as `CanActivateFn`, not a class, and
-`app.routes.ts` lists it as `canActivate: [authGuard]` on exactly one route.
-
-### After the exercises
-
-- `/welcome` is reachable only when signed out, and redirects to `/courses` when signed in.
-- With two guards on the detail route, you can state from your own logs whether the second guard runs
-  after the first one fails.
-- The home page names the URL the user was blocked from, and signing in from there takes them straight
-  to it.
+Log out, so the guard keeps you away from the admin page. Now open the dev tools' **Sources** tab, press **Ctrl+Shift+F** (**Cmd+Option+F** on a Mac) to search all files, and search for "Staff only". Find the admin page's text in the app's JavaScript, then write a short comment in `admin-guard.ts` explaining what that means for anything a guarded page displays, and where real protection has to happen.

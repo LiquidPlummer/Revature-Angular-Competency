@@ -1,261 +1,148 @@
 # Route Guards
 
-A **route guard** is a function the router calls before completing a navigation. It returns `true` to allow the navigation, `false` to block it, or a `UrlTree` to redirect somewhere else.
-
-Guards are how we keep a login page from being bypassed, warn about unsaved changes, or send unauthorized users to a "not permitted" page — all without scattering those checks through every component.
+A **route guard** is a function the router calls before completing a navigation. It decides whether the navigation goes ahead, is blocked, or is redirected somewhere else. Guards keep a logged-out user from landing on an admin page they can't use, and they do it in one place rather than in every component that needs the check.
 
 ---
 
 ## Where a Guard Runs
 
-The order matters, because it explains what guards can and can't accomplish.
+When a navigation starts, the router matches the URL against the routes, **runs the guards for the matched route**, and only if they all allow it, destroys the current page's component, creates the new one and updates the URL.
 
-When a navigation starts, the router:
-
-1. Matches the URL against the route configuration
-2. **Runs the guards for the matched route**
-3. If every guard allows it, resolves any route data
-4. Destroys the current component and creates the new one
-5. Updates the URL
-
-Guards run at step 2 — **before the target component is created**. A blocked navigation means the component is never constructed, its `ngOnInit` never runs, and its data is never requested.
-
-That's the value over a check inside the component. Checking in `ngOnInit` means the component already exists, its template may have flashed on screen, and its data fetches may already be in flight. The guard prevents all of it.
-
-It also means the check lives in one place. Twelve protected routes share one guard rather than twelve copies of the same `ngOnInit` check, and adding a thirteenth is a line of configuration.
+Because guards run first, a blocked navigation means the target component is never created: its template never flashes on screen and its `ngOnInit` never runs. A check inside the component would be too late for that. It also keeps the rule in one place: ten protected routes share one guard instead of ten copies of the same check, and protecting an eleventh is one line of configuration.
 
 ---
 
-## Functional `CanActivate`
+## Functional Guards with `CanActivateFn`
 
-A guard is a plain function:
+A guard that decides whether a route can be entered has the type **`CanActivateFn`**. The CLI generates one:
+
+```bash
+ng generate guard admin
+```
+
+*Generating a guard. When the CLI asks which type, choose `CanActivate`.*
+
+It creates `admin-guard.ts`, which we fill in:
 
 ```typescript
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthService } from './auth.service';
+import { Session } from './session';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const auth = inject(AuthService);
+export const adminGuard: CanActivateFn = (route, state) => {
+  const session = inject(Session);
   const router = inject(Router);
 
-  if (auth.isLoggedIn()) {
+  if (session.isLoggedIn()) {
     return true;
   }
-
   return router.createUrlTree(['/login']);
 };
 ```
 
-*A guard allowing the navigation for signed-in users and redirecting everyone else to the login page.*
+*Allowing logged-in users through, and sending everyone else to the login page.*
 
-Attach it to routes with the `canActivate` array:
+A guard is attached to a route with **`canActivate`**:
 
 ```typescript
 export const routes: Routes = [
+  { path: 'courses', component: CourseList },
+  { path: 'admin', component: Admin, canActivate: [adminGuard] },
   { path: 'login', component: Login },
-  { path: 'products', component: ProductList },
-  { path: 'account', component: Account, canActivate: [authGuard] },
-  { path: 'orders', component: OrderList, canActivate: [authGuard] },
-  {
-    path: 'admin',
-    component: AdminLayout,
-    canActivate: [authGuard, adminGuard],
-    children: [
-      { path: 'users', component: UserList }
-    ]
-  }
 ];
 ```
 
-*Applying guards to routes — a parent's guards protect all of its children.*
+*Protecting `/admin`. The other routes are unaffected.*
 
-Guards on a parent route protect every child, so the whole `/admin` section is covered by one declaration.
+A few rules apply:
 
-Multiple guards run in order, and **all must pass**. The first one to return anything other than `true` stops the navigation, and the rest don't run.
+- **A guard is just a function with that signature.** It can live in its own file, as the CLI generates it, or next to the service it uses; it can be an arrow function or a `function` declaration. The router only cares that it matches `CanActivateFn`.
+- **Guards use `inject()`.** A function has no constructor to receive dependencies, but Angular calls guards in an **injection context**, the same kind of place a field initializer is, so `inject()` works inside them.
+- **A parent's guards protect its children.** `canActivate` on a route with `children` covers every child route under it.
+- **Several guards can protect one route**, as in `canActivate: [loggedInGuard, adminGuard]`. They all must allow the navigation.
 
-### Why `inject()` Rather Than Parameters
-
-A guard is a function, not a class, so there's no constructor to inject into. Angular calls guards within an **injection context**, which is what makes `inject()` work inside them.
-
-This is why functional guards replaced the older class-based ones. A class-based guard required a class implementing `CanActivate`, decorated with `@Injectable`, and registered as a provider — a lot of ceremony for what is fundamentally one function. Class-based guards are deprecated but still present in older codebases.
-
-### The Guard Arguments
-
-```typescript
-export const authGuard: CanActivateFn = (route, state) => {
-  const requiredRole = route.data['role'];
-  const attemptedUrl = state.url;
-  const id = route.paramMap.get('id');
-  // …
-};
-```
-
-*The arguments a guard receives — route metadata and parameters, plus the URL being navigated to.*
-
-- **`route`** is an `ActivatedRouteSnapshot` — the matched route's parameters, query parameters, and static `data`.
-- **`state`** is a `RouterStateSnapshot`, whose `url` is the full URL being attempted.
-
-Route `data` allows one guard to serve several roles:
-
-```typescript
-{ path: 'admin', component: Admin, canActivate: [roleGuard], data: { role: 'admin' } },
-{ path: 'reports', component: Reports, canActivate: [roleGuard], data: { role: 'manager' } }
-```
-
-*Passing configuration to a guard through route data, so one guard handles several different requirements.*
-
-### Async Guards
-
-A guard may return an Observable or Promise, and the router waits:
-
-```typescript
-export const authGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-
-  return auth.checkSession().pipe(
-    map(isValid => isValid ? true : router.createUrlTree(['/login'])),
-    catchError(() => of(router.createUrlTree(['/login'])))
-  );
-};
-```
-
-*An asynchronous guard that verifies a session with the server before deciding.*
-
-Navigation pauses until the Observable emits. Worth keeping fast — the user is looking at the old page while it runs, and a slow guard reads as an unresponsive application. The `catchError` matters too: a guard that throws leaves the navigation stuck.
-
-### Other Guard Types
-
-| Guard | Runs when |
-|---|---|
-| `CanActivateFn` | Entering a route |
-| `CanActivateChildFn` | Entering any child of a route |
-| `CanDeactivateFn` | Leaving a route |
-| `CanMatchFn` | Deciding whether a route matches at all |
-
-`CanDeactivate` is the unsaved-changes warning:
-
-```typescript
-export const unsavedChangesGuard: CanDeactivateFn<ProductForm> = (component) => {
-  if (component.form.dirty) {
-    return confirm('You have unsaved changes. Leave this page?');
-  }
-  return true;
-};
-```
-
-*A guard preventing accidental navigation away from a form with unsaved edits.*
-
-`CanMatch` is subtler and useful: rather than blocking a matched route, it decides whether the route matches. A failed `CanMatch` lets the router continue to later routes, which allows two routes on the same path resolving to different components for different users.
+The two parameters describe the navigation: `route` holds the matched route's parameters, and `state.url` is the full URL being attempted.
 
 ---
 
-## Redirecting a Blocked Navigation
+## Allow, Block or Redirect
 
-Returning `false` blocks the navigation and leaves the user where they were — with no explanation. The URL doesn't change, nothing visibly happens, and to the user the link appears broken.
+A guard returns one of three things:
 
-Returning a `UrlTree` redirects instead:
+| Returns | Result |
+|---|---|
+| `true` | The navigation continues. |
+| `false` | The navigation is cancelled. The user stays on the current page. |
+| A `UrlTree` | The navigation is cancelled and replaced by one to the given URL. |
 
-```typescript
-return router.createUrlTree(['/login']);
-```
+*The three outcomes of a guard.*
 
-*Redirecting rather than silently blocking — the router navigates here instead.*
-
-Prefer this. Almost always, a blocked navigation should send the user somewhere that explains the situation and offers a way forward.
+`false` looks reasonable but makes a poor experience: the URL doesn't change, nothing happens on screen, and to the user the link simply looks broken. (`router.navigate()` resolves to `false` in this case, which is how code can tell.) Almost always, a blocked user should be sent somewhere that explains the situation, which is what a **`UrlTree`** does. `router.createUrlTree()` takes the same segments as `router.navigate()`, but instead of navigating, it describes a URL for the router to go to.
 
 ### Returning to the Attempted Page
 
-Better still, remember where they were going:
+A redirect is better still if the login page can send the user back where they were going. The guard passes the attempted URL as a query parameter:
 
 ```typescript
-export const authGuard: CanActivateFn = (route, state) => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-
-  if (auth.isLoggedIn()) {
-    return true;
-  }
-
-  return router.createUrlTree(['/login'], {
-    queryParams: { returnUrl: state.url }
-  });
-};
+return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 ```
 
-*Capturing the attempted URL as a query parameter so the login page can return the user there.*
+*Redirecting to `/login?returnUrl=%2Fadmin`.*
+
+With component input binding, the login page receives it as an input, and after logging in, navigates there with `navigateByUrl()`, which takes a complete URL string:
 
 ```typescript
 export class Login {
-  private route = inject(ActivatedRoute);
+  returnUrl = input<string>();
+
+  private session = inject(Session);
   private router = inject(Router);
 
-  onLoginSuccess() {
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/';
-    this.router.navigateByUrl(returnUrl);
+  protected logIn() {
+    this.session.logIn();
+    this.router.navigateByUrl(this.returnUrl() ?? '/');
   }
 }
 ```
 
-*Reading the return URL after a successful login and sending the user to their original destination.*
+*Sending the user back to the page they originally asked for.*
 
-Small detail, and it's the difference between a session timeout that costs a user their place and one they barely notice. Without it, someone deep-linked into a report signs in and lands on the home page, then has to find their way back.
+Without it, someone following a link to a page that needs a login signs in and lands on the home page, then has to find their way back.
 
-One caution: `returnUrl` comes from the URL, so a crafted link could point it at an external site. Validating that it's a relative path before navigating is worth doing.
+> **In older code:** guards are classes decorated with `@Injectable()` that implement the `CanActivate` interface, with a `canActivate(route, state)` method, and the class itself goes in the route's `canActivate` array. They're deprecated; a functional guard does the same job in a single function.
+
+Angular has other guard types for other moments, such as leaving a page, but `CanActivateFn` is the one most apps need. A guard can also return an observable or a Promise when its decision needs data from a server; we'll meet observables in the HttpClient unit.
 
 ---
 
 ## Guards Are UX, Not Security
 
-This is the most important thing in these notes.
+This is the most important point about guards: **a route guard doesn't protect anything.** It improves the experience of users who are allowed in, and stops nobody who's determined to get past it.
 
-**A route guard does not protect anything.** It improves the experience of an authorized user and stops nobody who is determined.
+Everything a guard does happens in the browser, in JavaScript we shipped to the user. That code can be read, changed and skipped:
 
-Everything a guard does happens in the browser, in JavaScript we shipped to the user. That code can be read, modified, and bypassed:
+- The bundle can be read, revealing every route, admin ones included.
+- The guard's logic, or the service it reads, can be changed from the browser's dev tools.
+- Most decisively, a request can be sent straight to the server with a tool like `curl`, bypassing the app entirely.
 
-- The bundle can be read, revealing every route including admin ones.
-- The browser console can call `router.navigate(['/admin'])` directly.
-- The guard's logic can be modified in DevTools, or `AuthService.isLoggedIn()` overridden to return `true`.
-- A request can be sent to the API with `curl`, skipping the application entirely.
+So the real protection has to be **the server refusing the request.** If someone bypasses the admin guard and the admin page asks the server for data, a server that checks permissions responds with `403 Forbidden`, and they've gained an empty page. A server that assumes "only admins can reach that page" hands over the data. **The guard hides the door; the server has to lock it.**
 
-That last point is the decisive one. **The real defence is the server refusing the request.** Everything else is presentation.
+That doesn't make guards useless. They're the right tool for a different job:
 
-Consider what a bypassed guard actually gets someone. They reach `/admin` and the component loads. It calls `GET /api/admin/users`. If the server checks the token and returns `403 Forbidden`, they see an empty page with an error — they've gained nothing. If the server trusts the request because "only admins can reach that page," they now have the full user list.
+- **Not showing pages that can't work.** A page whose requests will all be rejected is a page full of errors; a redirect is coherent.
+- **Sending users somewhere useful**, such as the login page with a way back.
+- **Not wasting requests** that would only be refused.
+- **Documenting intent.** `canActivate: [adminGuard]` states the requirement right in the route configuration.
 
-**The guard hid the door. The server has to lock it.**
-
-### What Guards Are Genuinely For
-
-None of which makes guards useless — it makes them the right tool for a different job:
-
-- **Not showing broken pages.** Loading a component that immediately 403s produces a page full of errors. A guard redirects to something coherent.
-- **Sending users somewhere useful.** Redirecting to login with a return URL is real, valuable behavior.
-- **Not wasting requests.** A blocked navigation makes no API calls that would only be rejected.
-- **Making intent visible.** `canActivate: [adminGuard]` documents the requirement in the route configuration where anyone reading it will see it.
-
-### The Division of Responsibility
-
-| Layer | Responsibility |
-|---|---|
-| Route guard | Don't show the user a page they can't use |
-| Component | Don't render actions the user can't perform |
-| **Server API** | **Verify identity and permissions on every request** |
-
-The server layer is the only one that provides security. The other two provide a coherent experience for legitimate users.
-
-A useful test when writing a guard: **if someone removed this guard entirely, what could they access?** If the answer is "a page that shows errors because the API rejects everything," the design is right. If it's "real data," the vulnerability is on the server, and no amount of guard code will fix it.
+A useful test when writing a guard: **if someone removed it entirely, what could they reach?** If the answer is a page of errors because the server rejects everything, the design is right. If it's real data, the vulnerability is on the server, and no guard can fix it.
 
 ---
 
 ## Key Takeaways
 
-- Guards run before the target component is created — nothing renders, no `ngOnInit`, no data fetching for a blocked route.
-- A functional guard is a plain function returning `true`, `false`, or a `UrlTree`, attached via `canActivate: [guardFn]`.
-- Guards use `inject()` because Angular calls them in an injection context. Class-based guards are the deprecated older form.
-- A parent route's guards protect all its children. Multiple guards run in order and all must pass.
-- Route `data` lets one guard serve several routes with different requirements.
-- Guards may return Observables or Promises; keep them fast and handle errors, or navigation hangs.
-- Return a `UrlTree` rather than `false` — a silent block looks like a broken link. Carry the attempted URL as `returnUrl` so users land where they intended.
-- **Guards are UX, not security.** They run in code the user controls and can be bypassed from the console.
-- The server must verify permissions on every request. If removing a guard would expose real data, the vulnerability is on the server.
+- Guards run before the target component is created, so a blocked route never renders.
+- A functional guard is any function matching `CanActivateFn`, attached with `canActivate: [guard]`. It uses `inject()`, because Angular calls it in an injection context.
+- A parent's guards protect its children; when several guards protect a route, all must allow it.
+- Return `true` to allow, `false` to block silently, or a `UrlTree` from `router.createUrlTree()` to redirect. Prefer the redirect, and carry the attempted URL along as `returnUrl`.
+- Class-based guards are the deprecated older form.
+- **Guards are UX, not security.** The server must check permissions on every request.

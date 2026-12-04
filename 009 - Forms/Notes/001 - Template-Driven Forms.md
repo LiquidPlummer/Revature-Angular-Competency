@@ -1,369 +1,189 @@
-# Forms
+# Template-Driven Forms
 
-Angular ships three form systems. That sounds like an embarrassment of choice, and the first useful thing to understand is why more than one exists and what each is for.
+We already know how to get a value out of an input with `[(ngModel)]`. For a search box, that's the whole job. A real form needs more, and all of it is work we'd otherwise write by hand:
 
----
+- **Validity.** Is this field's value acceptable? Can the form as a whole be submitted?
+- **Error messages.** What's wrong with which field, and when should we say so?
+- **Interaction state.** Has the user visited this field yet? Changed it?
+- **Submitting.** Blocking an invalid submission, collecting the values, and starting over afterward.
 
-## What a Form System Gives Us
-
-We already know how to get a value out of an input:
-
-```html
-<input [(ngModel)]="email">
-```
-
-*Two-way binding on a single input — this syncs the value and does nothing else.*
-
-For a search box, that's the whole job. For an actual form, we need considerably more, and every item on this list is work we'd otherwise write by hand:
-
-- **Validity.** Is this field's value acceptable? Is the form as a whole submittable?
-- **Error messages.** What's wrong, specifically, and where do we display it?
-- **Interaction state.** Has the user visited this field yet? Have they changed it? We need this to avoid showing "required" on a field nobody has touched.
-- **Submit gating.** Disable submit while the form is invalid; prevent double submission.
-- **Grouping.** Treat a set of fields as one unit with its own combined validity.
-- **Cross-field rules.** "Confirm password must match password" belongs to neither field alone.
-- **Programmatic control.** Reset the form, patch in values from a server, disable a field conditionally.
-
-A form system provides all of it. What differs between Angular's three is *where the form is defined* and *what shape the state takes*.
+A **form system** provides all of that. Angular has three: template-driven forms, reactive forms and signal forms. They track the same things and differ in where the form is defined. The Signal Forms topic compares them. We start with **template-driven forms**, where the form is defined entirely in the template, because they build directly on the `[(ngModel)]` we already use.
 
 ---
 
-## The Three Systems
+## A Form Made of `ngModel` Fields
 
-| | Template-driven | Reactive | Signal forms |
-|---|---|---|---|
-| Form defined in | The template | The class | The class |
-| Built on | `ngModel` directives | `FormControl` objects | Signals |
-| State exposed as | Directive properties | Observables and properties | Signals |
-| Requires | `FormsModule` | `ReactiveFormsModule` | `@angular/forms/signals` |
-| Status | Stable, mature | Stable, mature | Experimental (Angular 21+) |
-
-They arrived in that order, and each was a response to the previous one's limits.
-
-**Template-driven** came first, and it optimizes for simplicity. The form lives in the template, Angular infers the structure from the markup, and there's little to set up. It gets awkward for complex forms — the structure is implicit, dynamic fields are hard, and the logic can't be unit tested without rendering.
-
-**Reactive forms** moved the definition into the class. The form is an explicit object graph we build and hold a reference to, which makes it testable, inspectable, and straightforwardly dynamic. The cost is verbosity, and its state is exposed through RxJS observables — powerful, and one more thing to learn.
-
-**Signal forms** are the newest, built on the signal primitives from earlier. They aim to keep reactive forms' explicitness while replacing observables with signals and reducing the boilerplate. As of Angular 21 they're **experimental**: usable and documented, with an API that may change before stabilizing.
-
-We'll cover all three. Being able to read the older two is not optional — they're in every existing Angular codebase.
-
----
-
-## Signal Forms
-
-> **Experimental.** Signal forms shipped in Angular 21 under `@angular/forms/signals`. The concepts below are stable enough to learn from, but check the current documentation before using specifics in production — details may shift between releases.
-
-A signal form starts with a **signal holding the data model**, and wraps it with `form()`:
+Template-driven forms come from `FormsModule`, the same import that provides `ngModel`:
 
 ```typescript
 import { Component, signal } from '@angular/core';
-import { form, Control, required, minLength, email } from '@angular/forms/signals';
-
-@Component({
-  selector: 'app-signup',
-  imports: [Control],
-  templateUrl: './signup.html'
-})
-export class Signup {
-  private model = signal({ name: '', email: '', password: '' });
-
-  protected signupForm = form(this.model, (path) => {
-    required(path.name, { message: 'Name is required' });
-    required(path.email, { message: 'Email is required' });
-    email(path.email, { message: 'Enter a valid email address' });
-    required(path.password, { message: 'Password is required' });
-    minLength(path.password, 8, { message: 'At least 8 characters' });
-  });
-
-  onSubmit() {
-    if (this.signupForm().valid()) {
-      console.log(this.model());
-    }
-  }
-}
-```
-
-*A signal form — a signal holds the data, and `form()` attaches a validation schema describing the rules for each field.*
-
-Two things distinguish this. First, **the data model comes first**: it's a plain signal holding a plain object, and the form wraps it rather than replacing it. Reading `model()` gives the current values directly, in the shape we declared. Second, **validation is a schema** — a block of rules referencing fields by path, kept together and separate from both the markup and the data.
-
-The template binds fields with the `Control` directive:
-
-```html
-<form (submit)="onSubmit()">
-  <label>Name</label>
-  <input [control]="signupForm.name">
-  @if (signupForm.name().touched() && signupForm.name().invalid()) {
-    <p class="error">{{ signupForm.name().errors()[0]?.message }}</p>
-  }
-
-  <label>Email</label>
-  <input [control]="signupForm.email">
-  @if (signupForm.email().touched() && signupForm.email().invalid()) {
-    <p class="error">{{ signupForm.email().errors()[0]?.message }}</p>
-  }
-
-  <button type="submit" [disabled]="signupForm().invalid()">Sign up</button>
-</form>
-```
-
-*Binding inputs to form fields and reading field state — every piece of state is a signal, so it's read by calling it.*
-
-Field state is signals all the way down: `.value()`, `.valid()`, `.invalid()`, `.touched()`, `.dirty()`, `.errors()`. That means it composes with `computed()` like any other signal, and updates are fine-grained.
-
-**Why this is appealing:** the data model is a plain object we own; validation rules live in one readable block; there's no separate control-object graph to keep in sync with the data; and everything is signals, consistent with the rest of modern Angular.
-
-**Why to be cautious:** it's experimental, the ecosystem hasn't caught up, and the vast majority of existing Angular code and documentation uses reactive forms.
-
----
-
-## Reactive Forms
-
-The current mainstream choice, and what most professional Angular code uses.
-
-The form is an explicit object built in the class. A **`FormControl`** represents one field; a **`FormGroup`** collects controls into a unit:
-
-```typescript
-import { Component } from '@angular/core';
-import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-
-@Component({
-  selector: 'app-signup',
-  imports: [ReactiveFormsModule],
-  templateUrl: './signup.html'
-})
-export class Signup {
-  signupForm = new FormGroup({
-    name: new FormControl('', [Validators.required]),
-    email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required, Validators.minLength(8)])
-  });
-
-  onSubmit() {
-    if (this.signupForm.valid) {
-      console.log(this.signupForm.value);
-    }
-  }
-}
-```
-
-*A reactive form built explicitly in the class — each control declares its initial value and its validators.*
-
-`FormBuilder` reduces the ceremony:
-
-```typescript
-import { inject } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
-
-export class Signup {
-  private fb = inject(FormBuilder);
-
-  signupForm = this.fb.group({
-    name: ['', [Validators.required]],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
-  });
-}
-```
-
-*The same form using `FormBuilder` — each field is an array of `[initialValue, validators]`, which is the form most real code uses.*
-
-The template connects to the existing object rather than defining anything:
-
-```html
-<form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
-  <label>Name</label>
-  <input formControlName="name">
-  @if (signupForm.controls.name.touched && signupForm.controls.name.invalid) {
-    <p class="error">Name is required</p>
-  }
-
-  <label>Email</label>
-  <input formControlName="email" type="email">
-  @if (signupForm.controls.email.touched && signupForm.controls.email.errors) {
-    @if (signupForm.controls.email.errors['required']) {
-      <p class="error">Email is required</p>
-    }
-    @if (signupForm.controls.email.errors['email']) {
-      <p class="error">Enter a valid email address</p>
-    }
-  }
-
-  <button type="submit" [disabled]="signupForm.invalid">Sign up</button>
-</form>
-```
-
-*The template binding to the form defined in the class — `[formGroup]` connects the form, and `formControlName` connects each input by key.*
-
-The pieces: `[formGroup]` on the `<form>` points at the object; `formControlName="name"` matches an input to a control by its key; `(ngSubmit)` fires on submit. Note the template *declares nothing* about the form — the entire structure is in the class, and the template only wires up.
-
-### Built-in Validators
-
-| Validator | Checks |
-|---|---|
-| `Validators.required` | A value is present |
-| `Validators.email` | Looks like an email address |
-| `Validators.minLength(n)` / `maxLength(n)` | String length |
-| `Validators.min(n)` / `max(n)` | Numeric range |
-| `Validators.pattern(regex)` | Matches a regular expression |
-| `Validators.requiredTrue` | Is `true` — for checkboxes like terms acceptance |
-
-Custom validators and cross-field validation are an Advanced topic; the built-ins cover a great deal.
-
-### Working With the Form Object
-
-Because the form is a real object we hold, it's fully programmable:
-
-```typescript
-this.signupForm.value;                         // { name: '…', email: '…', password: '…' }
-this.signupForm.valid;                         // boolean
-this.signupForm.reset();                       // back to initial state
-this.signupForm.patchValue({ name: 'Ada' });   // update some fields
-this.signupForm.setValue({ … });               // update all fields (must be complete)
-this.signupForm.controls.email.disable();      // disable one control
-
-this.signupForm.valueChanges.subscribe(v => console.log(v));
-this.signupForm.statusChanges.subscribe(s => console.log(s));
-```
-
-*The reactive form API — reading state, updating values, and observing changes as they happen.*
-
-`valueChanges` is a genuine advantage. It's an Observable that emits on every change, which makes live search, autosave, and dependent fields straightforward. It's also where RxJS knowledge starts to pay off.
-
-`patchValue` versus `setValue` catches people: `setValue` requires every control and throws if one is missing, while `patchValue` updates whatever is provided. Loading a record from a server usually wants `patchValue`.
-
----
-
-## Template-Driven Forms
-
-The oldest system, and the simplest for small forms. The form is defined by the markup:
-
-```typescript
-import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'app-signup',
+  selector: 'app-add-course',
   imports: [FormsModule],
-  templateUrl: './signup.html'
+  templateUrl: './add-course.html',
 })
-export class Signup {
-  model = { name: '', email: '' };
-
-  onSubmit() {
-    console.log(this.model);
-  }
+export class AddCourse {
+  protected title = signal('');
+  protected instructor = signal('');
+  protected tuition = signal(1000);
 }
 ```
 
-*The class for a template-driven form — just a plain object to hold the data, with no form structure at all.*
+*The class holds only the values, in signals. Nothing in it describes a form.*
 
 ```html
-<form #signupForm="ngForm" (ngSubmit)="onSubmit()">
-  <label>Name</label>
-  <input name="name" [(ngModel)]="model.name" required #name="ngModel">
-  @if (name.touched && name.invalid) {
-    <p class="error">Name is required</p>
-  }
-
-  <label>Email</label>
-  <input name="email" type="email" [(ngModel)]="model.email" required email #email="ngModel">
-  @if (email.touched && email.invalid) {
-    <p class="error">A valid email is required</p>
-  }
-
-  <button type="submit" [disabled]="signupForm.invalid">Sign up</button>
+<form #courseForm="ngForm" (ngSubmit)="save(courseForm)">
+  <label>Title <input name="title" [(ngModel)]="title" required minlength="3" /></label>
+  <label>Instructor <input name="instructor" [(ngModel)]="instructor" required /></label>
+  <label>Tuition <input name="tuition" type="number" [(ngModel)]="tuition" required min="0" /></label>
+  <button type="submit">Add course</button>
 </form>
 ```
 
-*A template-driven form — validation comes from HTML attributes, and template reference variables expose the state Angular tracks.*
+*A template-driven form. Angular builds the form's structure from this markup.*
 
-Three details make this work, and all three are easy to get wrong:
+Inside a `<form>`, `FormsModule` does more than sync values. It attaches an **`NgForm`** directive to the `<form>` element, and each `ngModel` registers itself with that form as a **control**, under the key given by its **`name`** attribute. The result is a form object with three controls, `title`, `instructor` and `tuition`, that we never wrote in TypeScript.
 
-**`name` is mandatory.** Angular uses the `name` attribute as the control's key. An `ngModel` input without a `name` inside a `<form>` throws an error.
+That's why **`name` is mandatory** for an `ngModel` inside a `<form>`. Without it, the control has no key, and Angular throws `NG01352: If ngModel is used within a form tag, either the name attribute must be set or the form control must be defined as 'standalone'`.
 
-**`#ref="ngModel"`** creates a template variable pointing at the `NgModel` directive, not the element. That's what exposes `.valid`, `.touched`, `.errors`. Plain `#name` would give us the `<input>` element instead, which knows nothing about Angular's validation.
-
-**`#form="ngForm"`** does the same at the form level, exposing the aggregate validity used to gate the submit button.
-
-Validation uses HTML attributes — `required`, `email`, `minlength`, `maxlength`, `pattern` — which Angular's directives intercept and turn into real validation rather than leaving to the browser.
-
-### Where It Falls Short
-
-Template-driven forms are fine for a login form or a small filter panel. They strain when:
-
-- The form structure is dynamic — fields added and removed at runtime
-- Validation depends on multiple fields
-- The logic needs unit testing without rendering the component
-- The form is large enough that the structure gets lost in the markup
-
-The core limitation is that the form's shape is implicit. To know what fields exist, we read the HTML, and there's no object to inspect or test.
+`type="number"` matters too: with it, `ngModel` hands the signal a number rather than the string the input holds.
 
 ---
 
-## The Shared Vocabulary
+## Validation Attributes
 
-All three systems track the same four things per field. Learning these once transfers everywhere.
+Validation rules are written as attributes on the inputs:
 
-| State | Meaning |
+| Attribute | Checks |
 |---|---|
-| **value** | The field's current value |
-| **valid** / **invalid** | Whether it passes its validators |
-| **touched** / **untouched** | Whether the user has focused and then left the field |
-| **dirty** / **pristine** | Whether the value has been changed from its initial value |
+| `required` | A value is present |
+| `minlength="3"` / `maxlength="80"` | Text length |
+| `min="0"` / `max="5000"` | Numeric range, on `type="number"` inputs |
+| `email` | Looks like an email address |
+| `pattern="[A-Z]{3}-[0-9]+"` | Matches a regular expression |
 
-**touched** and **dirty** are different and both useful. *Touched* is about attention — the user visited this field. *Dirty* is about modification — the value differs from where it started. Clicking into a field and tabbing away makes it touched but not dirty.
+*Validation attributes `FormsModule` recognizes.*
 
-A form group aggregates these: a group is invalid if any control is invalid, dirty if any control is dirty, touched if any control is touched.
+These look like the browser's own HTML validation, but `FormsModule` takes them over. It adds `novalidate` to the `<form>`, which turns off the browser's validation bubbles, and turns each attribute into an Angular **validator**: a check that runs whenever the value changes and records an **error** if the value fails. The rules are now ours to display, in our own words and at the moment we choose.
 
 ---
 
-## Showing Errors Only After Touched
+## Form State: Valid, Dirty and Touched
 
-Every example above guards its error message the same way:
+Each control tracks the same state, and it's the vocabulary for all three form systems:
+
+| State | Opposite | Meaning |
+|---|---|---|
+| `valid` | `invalid` | The value passes every validator. |
+| `dirty` | `pristine` | The user has changed the value. |
+| `touched` | `untouched` | The user has focused the field and then left it. |
+
+*The state every control tracks.*
+
+`touched` and `dirty` answer different questions. Touched is about **attention**: the user visited the field. Dirty is about **change**: they typed something. Clicking into a field and tabbing straight out makes it touched but still pristine.
+
+The form aggregates its controls: it's invalid if any control is invalid, dirty if any is dirty, and touched if any is touched.
+
+To read this state in the template, we need a reference to the directive, not the element. A **template reference variable** assigned the directive's export name does that:
 
 ```html
-@if (name.touched && name.invalid) {
-  <p class="error">Name is required</p>
+<form #courseForm="ngForm" (ngSubmit)="save(courseForm)">
+  <input name="title" [(ngModel)]="title" required minlength="3" #titleField="ngModel" />
+```
+
+*`#courseForm="ngForm"` refers to the form's `NgForm` directive, and `#titleField="ngModel"` to the field's `NgModel` directive.*
+
+A bare `#titleField` would refer to the `<input>` element, which knows nothing about Angular's validators. With `="ngModel"`, `titleField.valid`, `titleField.touched`, `titleField.dirty` and `titleField.errors` are all available, and `courseForm.valid` gives the whole form's validity.
+
+**`errors`** is `null` for a valid control. Otherwise it's an object with a key for each failed validator: `{ required: true }` for an empty title, or `{ minlength: { requiredLength: 3, actualLength: 2 } }` for a two-letter one.
+
+---
+
+## Showing Errors Only After a Field Is Touched
+
+An empty required field is invalid the moment the form renders. A template that shows an error whenever a field is invalid greets the user with a form covered in red before they've typed anything, telling them they've done something wrong when they've done nothing at all.
+
+Gating each message on `touched` fixes that. The error appears once the user has visited the field and left it incomplete, when the feedback is about something they actually did:
+
+```html
+@if (titleField.touched && titleField.invalid) {
+  @if (titleField.errors?.['required']) {
+    <p class="error">A title is required.</p>
+  }
+  @if (titleField.errors?.['minlength']) {
+    <p class="error">The title needs at least 3 characters.</p>
+  }
 }
 ```
 
-*Gating an error message on `touched` so it appears only after the user has interacted with the field.*
+*Showing a specific message for each failed rule, but only after the user has left the field.*
 
-This small detail is the difference between a form that feels helpful and one that feels hostile.
+The `?.` matters: `errors` is `null` when the field is valid, and `['required']` reads a key from the errors object.
 
-An empty required field is invalid the moment the form renders. Without the `touched` check, a new user is greeted by a form covered in red errors before typing a single character. The form is telling them they've done something wrong when they've done nothing at all.
-
-Gating on `touched` means errors appear when the user leaves a field they didn't complete — at the moment the feedback is relevant, and about a field they've actually engaged with.
-
-Two refinements worth knowing:
-
-- **On submit, show everything.** If someone clicks submit without touching a field, they still need to see what's missing. Reactive forms handle this with `this.signupForm.markAllAsTouched()` in the submit handler.
-- **`dirty` for a different feel.** Gating on `dirty` shows errors as the user types rather than when they leave. Better for a password strength rule, worse for a required field, since it fires while they're mid-word.
+Gating on `dirty` instead shows errors as the user types, rather than when they leave. That suits a rule the user is actively working toward, like a minimum length. It never catches a field the user skipped, though: clicking into a required field and tabbing away leaves it empty and pristine, which only `touched` reports.
 
 ---
 
-## Which to Choose
+## Submitting a Form
 
-**On a new project today: reactive forms.** They're stable, they're what the ecosystem documents and answers questions about, they handle everything from a login box to a dynamic multi-step wizard, and every Angular developer knows them. The verbosity is a real cost and a smaller one than being the only project on an unusual choice.
+**`(ngSubmit)`** on the `<form>` runs when the form is submitted, by clicking a `type="submit"` button or pressing Enter in a field. Using it rather than the plain `(submit)` event lets `NgForm` handle the event, including stopping the browser from reloading the page.
 
-**Template-driven forms** are reasonable for genuinely simple, static forms — a login page, a contact form, a filter panel. They're also what we'll find in older codebases, so we need to read them regardless.
+The simplest guard against submitting bad data is to disable the button while the form is invalid:
 
-**Signal forms** are worth learning now and adopting carefully. If a project is already fully signal-based, is comfortable tracking an experimental API, and the team can absorb a migration when it stabilizes, they're a good fit. For a team shipping a product on a deadline, reactive forms remain the safer call — and the concepts transfer, since validity, touched, and dirty mean the same thing in all three.
+```html
+<button type="submit" [disabled]="courseForm.invalid">Add course</button>
+```
 
-The honest summary: **learn reactive forms properly, be able to read template-driven, and follow signal forms as they mature.**
+*The button can only be clicked when every field passes its validators.*
+
+The handler receives the `NgForm` if the template passes it, as in `save(courseForm)`. The values are already in the component's signals, because `[(ngModel)]` kept them in sync:
+
+```typescript
+protected save(form: NgForm) {
+  const course: NewCourse = {
+    title: this.title(),
+    instructor: this.instructor(),
+    startDate: '2027-09-06',
+    tuition: this.tuition(),
+    seatsLeft: 20,
+  };
+  this.courseService.create(course).subscribe(() => {
+    form.resetForm({ title: '', instructor: '', tuition: 1000 });
+  });
+}
+```
+
+*Creating the course, then clearing the form once the server has accepted it.*
+
+**`resetForm()`** sets every control back to untouched and pristine, and sets its values. The argument matters: called with no argument, `resetForm()` sets every value to `null`, which `[(ngModel)]` then writes into our signals. Passing the starting values, keyed by each field's `name`, puts the form back the way it began.
+
+A disabled button has one weakness: a user staring at a greyed-out button doesn't know which field is the problem, if they never touched it. The alternative is to leave the button enabled and use **`courseForm.submitted`**, which becomes `true` once a submit is attempted, to reveal every error at that point:
+
+```html
+@if (titleField.invalid && (titleField.touched || courseForm.submitted)) {
+  <p class="error">A title is required.</p>
+}
+```
+
+*Showing an error after the field is touched, or after any attempt to submit.*
+
+The handler then checks `form.invalid` and returns early instead of saving.
+
+---
+
+## Where Template-Driven Forms Fit
+
+Template-driven forms suit small, fixed forms: a login, a contact form, an "Add course" panel. The form's structure is implied by the markup, which keeps simple forms short. That's also the limit. There's no form object in the class to inspect or test, a rule that depends on two fields has nowhere natural to live, and a form that adds or removes fields at runtime gets awkward. The other two form systems define the form in the class to solve that.
 
 ---
 
 ## Key Takeaways
 
-- A form system provides validity, error messages, interaction state, submit gating, grouping, and programmatic control — everything `[(ngModel)]` alone doesn't.
-- Three systems exist because each answered the previous one's limits: template-driven (simple, implicit), reactive (explicit, testable), signal forms (explicit, signal-based, experimental).
-- Signal forms wrap a data signal with `form()` and a validation schema; field state is signals, read by calling them. Experimental as of Angular 21.
-- Reactive forms build `FormControl` and `FormGroup` objects in the class; `FormBuilder` trims the boilerplate. `[formGroup]` and `formControlName` connect the template. Requires `ReactiveFormsModule`.
-- `valueChanges` and `statusChanges` make live search, autosave, and dependent fields straightforward. `patchValue` updates some fields; `setValue` requires all of them.
-- Template-driven forms use `[(ngModel)]` with a mandatory `name` inside `<form>`, HTML validation attributes, and `#ref="ngModel"` to expose state. Requires `FormsModule`.
-- All three share the same vocabulary: value, valid, touched, dirty. Touched means visited; dirty means changed.
-- Gate error messages on `touched` so a fresh form isn't covered in errors, and call `markAllAsTouched()` on submit so nothing stays hidden.
-- Default to reactive forms on new projects; read template-driven forms in older code; watch signal forms as they stabilize.
+- A form system adds validity, error messages, interaction state and submission handling to plain `[(ngModel)]` bindings.
+- Template-driven forms come from `FormsModule`. Inside a `<form>`, each `ngModel` becomes a control named by its mandatory `name` attribute.
+- Validation attributes (`required`, `minlength`, `min`, `email`, `pattern`) become Angular validators, and the browser's own validation is turned off.
+- Every control tracks valid, dirty and touched. Touched means visited; dirty means changed. `#field="ngModel"` and `#form="ngForm"` expose the state in the template.
+- Show errors only after a field is touched (or after a submit attempt), so a fresh form isn't covered in errors.
+- Submit with `(ngSubmit)`, disable the button with `[disabled]="form.invalid"`, and reset with `resetForm(startingValues)`, since `resetForm()` alone sets every value to `null`.

@@ -1,0 +1,9 @@
+<section>
+  <h2>Log In</h2>
+  @if (session.isLoggedIn()) {
+    <p>You're logged in.</p>
+  } @else {
+    <p>Staff pages need you to log in.</p>
+    <button (click)="session.logIn()">Log in</button>
+  }
+</section>

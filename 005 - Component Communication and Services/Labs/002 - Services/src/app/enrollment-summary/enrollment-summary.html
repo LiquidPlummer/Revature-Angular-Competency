@@ -1,0 +1,11 @@
+<section>
+  <h2>My Enrollments</h2>
+  <ul>
+    @for (course of enrolled(); track course.id) {
+      <li>{{ course.title }}</li>
+    } @empty {
+      <li>Not enrolled in any courses yet.</li>
+    }
+  </ul>
+  <p>Total tuition: {{ totalTuition() }}</p>
+</section>

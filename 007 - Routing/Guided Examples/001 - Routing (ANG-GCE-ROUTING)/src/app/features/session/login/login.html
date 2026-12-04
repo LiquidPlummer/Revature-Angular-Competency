@@ -1,0 +1,6 @@
+<h2>Log In</h2>
+
+@if (returnUrl()) {
+  <p>Log in to continue to {{ returnUrl() }}.</p>
+}
+<button (click)="logIn()">Log in</button>

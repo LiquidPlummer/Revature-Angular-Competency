@@ -1,0 +1,20 @@
+<h2>Courses</h2>
+
+@if (courses.error()) {
+  <p>Could not load courses. Is the Course API running?</p>
+  <button (click)="courses.reload()">Try again</button>
+} @else if (courses.isLoading()) {
+  <p>Loading courses…</p>
+} @else {
+  <ul>
+    @for (course of courses.value(); track course.id) {
+      <li>
+        {{ course.title }} ({{ course.instructor }}), {{ course.tuition | currency }},
+        {{ course.seatsLeft }} seats left
+        <a [routerLink]="['/courses', course.id, 'edit']">Edit</a>
+      </li>
+    } @empty {
+      <li>No courses yet.</li>
+    }
+  </ul>
+}

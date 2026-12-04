@@ -1,0 +1,15 @@
+<h1>Course Catalog</h1>
+
+@if (showDetail()) {
+  <button (click)="showDetail.set(false)">Back to the list</button>
+  <app-course-detail [courseId]="selectedId()" />
+} @else {
+  <ul>
+    @for (course of catalog.courses; track course.id) {
+      <li>
+        {{ course.title }}
+        <button (click)="view(course.id)">View</button>
+      </li>
+    }
+  </ul>
+}

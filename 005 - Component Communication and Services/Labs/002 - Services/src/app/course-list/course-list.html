@@ -1,0 +1,10 @@
+<h2>Spring 2027</h2>
+<p>Courses enrolled: {{ enrolled().length }}</p>
+
+@for (course of courses; track course.id) {
+  <section>
+    <h3>{{ course.title }}</h3>
+    <p>Taught by {{ course.instructor }}. Tuition: {{ course.tuition }}</p>
+    <button (click)="enroll(course)">Enroll</button>
+  </section>
+}

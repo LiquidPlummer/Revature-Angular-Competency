@@ -1,0 +1,3 @@
+<button (click)="decrease()" [disabled]="seats() <= 1">-</button>
+<span class="seats">{{ seats() }}</span>
+<button (click)="increase()" [disabled]="seats() >= max()">+</button>

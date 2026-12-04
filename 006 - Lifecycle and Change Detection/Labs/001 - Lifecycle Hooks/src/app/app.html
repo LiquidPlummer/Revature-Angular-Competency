@@ -1,0 +1,7 @@
+<h1>Course Catalog</h1>
+
+<button (click)="toggleDetail()">Show / hide details</button>
+
+@if (detailVisible()) {
+  <app-course-detail [courseId]="courseId" />
+}

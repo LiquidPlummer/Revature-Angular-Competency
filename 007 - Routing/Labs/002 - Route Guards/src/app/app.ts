@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-import { SessionService } from './session-service';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Session } from './session';
 
 @Component({
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
-  imports: [RouterLink, RouterOutlet],
-  templateUrl: './app.html',
   styleUrl: './app.css',
+  templateUrl: './app.html',
 })
 export class App {
-  session = inject(SessionService);
+  protected session = inject(Session);
 }

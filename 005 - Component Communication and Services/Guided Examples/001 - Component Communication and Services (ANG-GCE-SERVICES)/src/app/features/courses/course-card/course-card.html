@@ -1,0 +1,15 @@
+<section>
+  <h3>{{ course().title }}</h3>
+  <p>
+    Taught by {{ course().instructor }}, starting {{ course().startDate | date }}. Tuition:
+    {{ course().tuition | currency }}
+  </p>
+  <p>Seats left: {{ course().seatsLeft }}</p>
+
+  @if (isFull()) {
+    <p class="full">Full</p>
+  } @else {
+    <app-seat-picker [(seats)]="seats" [max]="maxSeats()" />
+    <button (click)="requestEnroll()">Enroll in {{ seats() }}</button>
+  }
+</section>

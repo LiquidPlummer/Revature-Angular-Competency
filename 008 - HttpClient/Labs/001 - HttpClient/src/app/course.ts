@@ -6,3 +6,5 @@ export interface Course {
   tuition: number;
   seatsLeft: number;
 }
+
+export type NewCourse = Omit<Course, 'id'>;

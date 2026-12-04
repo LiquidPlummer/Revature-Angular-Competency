@@ -1,0 +1,25 @@
+@if (course.error()) {
+  @if (notFound()) {
+    <h2>No course {{ id() }}</h2>
+    <p>There's no course with that id.</p>
+  } @else {
+    <h2>Something went wrong</h2>
+    <p>Could not load this course.</p>
+    <button (click)="course.reload()">Try again</button>
+  }
+} @else if (course.isLoading()) {
+  <p>Loading course…</p>
+} @else if (course.value(); as course) {
+  <h2>{{ course.title }}</h2>
+  <p>
+    Taught by {{ course.instructor }}, starting {{ course.startDate | date }}. Tuition:
+    {{ course.tuition | currency }}
+  </p>
+  <p>Seats left: {{ course.seatsLeft }}</p>
+  <button (click)="takeSeat(course)" [disabled]="course.seatsLeft === 0">Take a seat</button>
+}
+
+<p>
+  <a routerLink="/courses">Back to all courses</a> |
+  <a [routerLink]="['/courses', nextId()]">Next course</a>
+</p>

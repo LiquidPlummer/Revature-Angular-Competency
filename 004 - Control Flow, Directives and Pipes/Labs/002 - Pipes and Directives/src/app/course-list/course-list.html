@@ -1,0 +1,11 @@
+<h2>Spring 2027</h2>
+
+@for (course of courses(); track course.id) {
+  <article>
+    <h3>{{ course.title }}</h3>
+    <p>Taught by {{ course.instructor }}</p>
+    <p>Starts {{ course.startDate }}</p>
+    <p>Tuition: {{ course.tuition }}</p>
+    <p>Seats left: {{ course.seatsLeft }}</p>
+  </article>
+}

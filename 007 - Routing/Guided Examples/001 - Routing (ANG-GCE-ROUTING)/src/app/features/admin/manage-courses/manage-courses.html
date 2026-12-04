@@ -1,0 +1,7 @@
+<h3>Manage Courses</h3>
+
+<ul>
+  @for (course of catalog.courses(); track course.id) {
+    <li>{{ course.id }}: {{ course.title }}, seats left: {{ course.seatsLeft }}</li>
+  }
+</ul>

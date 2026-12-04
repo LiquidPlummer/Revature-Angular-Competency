@@ -1,0 +1,25 @@
+<section>
+  <h2>Enroll</h2>
+
+  <label>
+    Your name
+    <input [(ngModel)]="studentName" (keyup.enter)="submit()" />
+  </label>
+  <p>Enrolling: {{ studentName() }}</p>
+
+  <label>
+    Promo code
+    <input #promo />
+  </label>
+  <button (click)="applyPromo(promo.value)">Apply</button>
+
+  <label>
+    Note to the instructor
+    <textarea (input)="onNoteInput($event)"></textarea>
+  </label>
+  <p>{{ note().length }} characters</p>
+
+  <p>Total: ${{ total() }}</p>
+  <button (click)="submit()" [disabled]="studentName().trim() === ''">Enroll</button>
+  <p>{{ confirmation() }}</p>
+</section>

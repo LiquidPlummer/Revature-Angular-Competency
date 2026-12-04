@@ -1,0 +1,5 @@
+.seats {
+  display: inline-block;
+  min-width: 2rem;
+  text-align: center;
+}

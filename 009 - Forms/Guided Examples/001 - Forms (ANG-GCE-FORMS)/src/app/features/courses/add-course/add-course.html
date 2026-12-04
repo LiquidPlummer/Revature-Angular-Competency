@@ -1,0 +1,63 @@
+<h2>Add a Course</h2>
+
+<form #courseForm="ngForm" (ngSubmit)="save(courseForm)">
+  <label>
+    Title
+    <input name="title" [(ngModel)]="title" required minlength="3" #titleField="ngModel" />
+  </label>
+  @if (titleField.touched && titleField.invalid) {
+    @if (titleField.errors?.['required']) {
+      <p class="error">A title is required.</p>
+    }
+    @if (titleField.errors?.['minlength']) {
+      <p class="error">The title needs at least 3 characters.</p>
+    }
+  }
+
+  <label>
+    Instructor
+    <input name="instructor" [(ngModel)]="instructor" required #instructorField="ngModel" />
+  </label>
+  @if (instructorField.touched && instructorField.invalid) {
+    <p class="error">An instructor is required.</p>
+  }
+
+  <label>
+    Start date
+    <input name="startDate" type="date" [(ngModel)]="startDate" required #dateField="ngModel" />
+  </label>
+  @if (dateField.touched && dateField.invalid) {
+    <p class="error">A start date is required.</p>
+  }
+
+  <label>
+    Tuition
+    <input name="tuition" type="number" [(ngModel)]="tuition" required min="0" #tuitionField="ngModel" />
+  </label>
+  @if (tuitionField.touched && tuitionField.invalid) {
+    <p class="error">Tuition must be zero or more.</p>
+  }
+
+  <label>
+    Seats
+    <input name="seatsLeft" type="number" [(ngModel)]="seatsLeft" required min="0" #seatsField="ngModel" />
+  </label>
+  @if (seatsField.touched && seatsField.invalid) {
+    <p class="error">Seats must be zero or more.</p>
+  }
+
+  <p class="state">
+    The form is {{ courseForm.valid ? 'valid' : 'invalid' }},
+    {{ courseForm.dirty ? 'dirty' : 'pristine' }} and
+    {{ courseForm.touched ? 'touched' : 'untouched' }}.
+  </p>
+
+  <button type="submit" [disabled]="courseForm.invalid">Add course</button>
+</form>
+
+@if (added()) {
+  <p>Added "{{ added() }}". <a routerLink="/courses">See all courses</a></p>
+}
+@if (failed()) {
+  <p class="error">The course could not be saved. Is the Course API running?</p>
+}

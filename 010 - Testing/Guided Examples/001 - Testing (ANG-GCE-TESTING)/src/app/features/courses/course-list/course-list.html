@@ -1,0 +1,26 @@
+<p class="summary">Enrolled in {{ enrollments.count() }} of {{ courses().length }} courses</p>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table>
+  <tbody>
+    @for (course of courses(); track course.id) {
+      <tr>
+        <td>{{ course.title }}</td>
+        <td>{{ course.instructor }}</td>
+        <td class="seats">{{ seatLabel(course.seatsLeft) }}</td>
+        <td>
+          <button
+            type="button"
+            [disabled]="course.seatsLeft === 0 || enrollments.isEnrolled(course.id)"
+            (click)="enroll(course)"
+          >
+            Enroll
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

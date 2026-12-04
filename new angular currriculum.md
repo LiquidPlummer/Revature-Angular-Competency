@@ -31,7 +31,19 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 
 ---
 
-## 001 - CLI & Hello World
+## Notes Conventions
+
+- **"In older code" callouts.** The notes teach only the current form. Where a topic's bullets list an "In older code" item, add one short callout directly after the section that teaches its replacement:
+
+  ```markdown
+  > **In older code:** components declared inputs with the `@Input()` decorator instead of `input()`. It does the same job; when you see it, read it as an input.
+  ```
+
+  A callout is one short paragraph with at most one snippet. It helps associates recognize the old form: it names it, says what it matches today, and stops. No comparisons, no migration guide. Legacy forms that aren't listed get no callout.
+
+---
+
+## 001 - CLI and Hello World
 
 ### 000 - TypeScript for Angular *(pre-read)*
 - Classes, constructors and access modifiers
@@ -52,10 +64,10 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - `ng generate` for components, services, and other building blocks
 - `ng test` running the spec files `ng generate` creates, as a first look ahead of unit 010
 
-### 003 - Project Anatomy & Bootstrapping
+### 003 - Project Anatomy and Bootstrapping
 - Anatomy of the generated project: `main.ts`, `app.config.ts`, the root component, `angular.json`, `public/`
 - The startup sequence: `index.html` → `main.ts` → `bootstrapApplication()` → root component
-- `app.config.ts` and the `provide*()` pattern: features are opt-in
+- `app.config.ts` and the `provide*()` pattern: configuring framework features for the app
 - Organizing an application as it grows: feature folders and naming
 - In older code: NgModules and `bootstrapModule()`
 
@@ -70,7 +82,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 
 ---
 
-## 002 - Components & Dependency Injection
+## 002 - Components and Dependency Injection
 
 ### 001 - Components
 - What a component is: a class, a template, styles, and a selector
@@ -86,11 +98,11 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 
 ### 003 - Dependency Injection
 - Why a class receives its dependencies instead of creating them
-- `@Injectable` and `providedIn: 'root'`
+- `@Service()`: a class Angular creates once and shares across the app
 - `inject()`, and where it can be called
 - How Angular resolves a dependency
 - The `providers` array in `app.config.ts`, revisited from unit 001
-- In older code: constructor injection
+- In older code: `@Injectable({ providedIn: 'root' })`, and constructor injection
 
 **Lab: Components**
 - **Starter:** a new CLI project whose root component renders a single heading.
@@ -100,7 +112,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 
 ---
 
-## 003 - Signals & Data Binding
+## 003 - Signals and Data Binding
 
 ### 001 - How Angular Updates the Screen
 - The problem: a value changes but the screen doesn't
@@ -129,7 +141,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 
 ---
 
-## 004 - Control Flow, Directives & Pipes
+## 004 - Control Flow, Directives and Pipes
 
 ### 001 - Built-in Control Flow
 - `@if` and `@else`
@@ -154,7 +166,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - **In scope:** `@if`/`@else`; `@for` with `track` and `@empty`; `@switch`; reading signals in a template.
 - **Out of scope:** pipes; directives; class and style bindings; inputs and outputs; services; `*ngIf` and `*ngFor`.
 
-**Lab: Pipes & Directives**
+**Lab: Pipes and Directives**
 - **Starter:** a course list already rendered with `@for`, showing raw dates and numbers.
 - **Build:** format the list with built-in pipes, write a custom pipe that turns `seatsLeft` into a status label, then add a custom attribute directive that highlights a course on hover.
 - **In scope:** `date`, `currency` and one other built-in pipe; pipe parameters and chaining; a custom pipe with `transform()`; class and style bindings; a custom attribute directive using `host`.
@@ -162,9 +174,9 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 
 ---
 
-## 005 - Component Communication & Services
+## 005 - Component Communication and Services
 
-### 001 - Inputs, Outputs & Models
+### 001 - Inputs, Outputs and Models
 - Unidirectional data flow: data down, events up
 - `input()` for passing data from parent to child, including required inputs
 - `output()` for emitting events from child to parent
@@ -172,15 +184,16 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - Why a child shouldn't mutate a parent's object
 - In older code: `@Input()`, and `@Output()` with `EventEmitter`
 
-### 002 - Services & Shared State
+### 002 - Services and Shared State
 - When passing data up and down the tree becomes too burdensome
 - Separation of concerns: what belongs in a component and what belongs in a service
 - Services that hold shared state in signals, exposed read-only
-- `providedIn: 'root'` and singleton services
+- `@Service()` services as app-wide singletons
 
 ### 003 - The Injector Hierarchy
 - The injector hierarchy following the component tree: root vs. component-level providers
 - A component-level provider gives each component instance its own copy
+- `@Service({ autoProvided: false })` for a service that exists only where it's provided
 - Injection tokens for values that aren't classes
 
 **Lab: Parent-Child Communication**
@@ -192,12 +205,12 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 **Lab: Services**
 - **Starter:** two sibling components, a course list and an enrollment summary, each keeping its own copy of the enrolled courses, so they disagree on screen.
 - **Build:** move the enrolled courses into a root service so both components agree, then provide the service at component level once to see each component get its own instance.
-- **In scope:** `ng generate service`; `providedIn: 'root'`; `inject()`; a private writable signal exposed with `asReadonly()`; `computed()` in a service; a component-level `providers` entry.
-- **Out of scope:** HTTP; RxJS and `BehaviorSubject`; injection tokens; state management libraries; `effect()`.
+- **In scope:** `ng generate service`; `@Service()`; `inject()`; a private writable signal exposed with `asReadonly()`; `computed()` in a service; a component-level `providers` entry.
+- **Out of scope:** HTTP; RxJS and `BehaviorSubject`; injection tokens; `@Injectable`; `autoProvided: false`; state management libraries; `effect()`.
 
 ---
 
-## 006 - Lifecycle & Change Detection
+## 006 - Lifecycle and Change Detection
 
 ### 001 - Lifecycle Hooks
 - `ngOnInit`, and what belongs there rather than in the constructor
@@ -224,7 +237,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 
 ## 007 - Routing
 
-### 001 - Routes & Navigation
+### 001 - Routes and Navigation
 - Defining routes and `provideRouter()`
 - `<router-outlet>`, `routerLink`, and `routerLinkActive`
 - Route parameters and reading them in a component
@@ -269,12 +282,12 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - In older code: a `BehaviorSubject` holding state in a service
 
 ### 002 - Making Requests
-- Making `HttpClient` available with `provideHttpClient()`
+- Configuring `HttpClient` with `provideHttpClient()`
 - The Course API: starting it, and its endpoints
 - GET, POST, PUT, and DELETE requests
 - Typing responses with `get<T>()`, and what the type parameter doesn't check
 
-### 003 - Errors & Async State
+### 003 - Errors and Async State
 - Handling request errors with `catchError`
 - Moving response data into signals with `toSignal()`
 - `httpResource()` for value, loading and error state
@@ -331,7 +344,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - Rendering a component, querying the DOM, and triggering events
 - Waiting for the view to update in a zoneless app
 
-### 003 - Testing Services & HTTP
+### 003 - Testing Services and HTTP
 - Testing a service
 - Replacing dependencies with test doubles through providers
 - Testing HTTP calls with `provideHttpClientTesting()` and `HttpTestingController`
@@ -360,16 +373,17 @@ Not yet scoped. These are outside the foundations course:
 ## Sequencing Notes
 
 - **The TypeScript pre-read is an optional refresher.** TypeScript is covered elsewhere in the program, but associates who come from Java benefit from a reminder about decorators, generics and strict null checks. It's numbered `000` so unit 001's topics keep their numbers.
-- **Unit 002 teaches only the basics of DI**: `inject()`, `providedIn: 'root'`, and a stateless service. The injector hierarchy and injection tokens wait for unit 005, where there's a stateful service worth scoping.
+- **Unit 002 teaches only the basics of DI**: `@Service()`, `inject()`, and a stateless service. The injector hierarchy and injection tokens wait for unit 005, where there's a stateful service worth scoping.
 - **Content projection sits with Components** because it's a way of composing components and needs neither inputs nor services.
 - **Signals and Data Binding are one unit**, because signals hold the state and binding is how it reaches the template. The unit opens with how Angular updates the screen, so signals arrive as the answer to a problem.
-- **Pipes join Control Flow & Directives** as template tools. A custom pipe and a custom directive share a lab.
+- **Pipes join Control Flow and Directives** as template tools. A custom pipe and a custom directive share a lab.
 - **Services follow Component Communication**, so shared-state services arrive as the answer to passing data through too many layers.
-- **Lifecycle & Change Detection follows Communication**, so there's a real component tree to reason about. The OnPush default links back to why a child shouldn't mutate a parent's object.
+- **Lifecycle and Change Detection follows Communication**, so there's a real component tree to reason about. The OnPush default links back to why a child shouldn't mutate a parent's object.
 - **RxJS is folded into HttpClient** as its first topic, trimmed to what HTTP code needs: what an observable is, three ways to consume one, and `map` and `catchError`. Subjects appear only as an "In older code" callout, because signals now do their job in services. There's no separate RxJS lab; associates practice these in the HttpClient lab. This cut the outline from eleven units to ten.
 - **Forms follows HttpClient**, so a form can submit to the Course API. The notes cover all three form systems; signal forms are stable as of Angular 22. The lab uses template-driven forms, the simplest of the three, because they build directly on `[(ngModel)]` from unit 003.
 - **Lazy loading and interceptors have no lab steps.** Each is close to a one-line change, so the notes and the GCE cover them.
-- **Testing comes last** so it can test components, services and HTTP calls. It uses Vitest, the CLI default for new projects since Angular 21; Karma is deprecated.
+- **Testing comes last** so it can test components, services and HTTP calls. It uses Vitest, the CLI default for new projects since Angular 21. Karma is still supported for existing projects, but nothing in the course uses it.
+- **Services use `@Service()`**, the decorator Angular 22 introduced and `ng generate service` produces. `@Injectable({ providedIn: 'root' })` gets an "In older code" callout in 002/003.
 - **Legacy syntax gets one short "In older code" callout**, placed in the topic that teaches its replacement. There are no legacy labs and no legacy code beyond a single snippet. This is a deliberate choice: associates placed on client projects will meet legacy code, but the course has no time to teach two ways.
 - **Labs stand alone** and don't build on each other (see Lab Guardrails).
 - **Cut:** NgModules as a topic, dynamic components, Webpack, Angular version history, bundle internals (budgets, source maps, minification), structural directives, and impure pipes.

@@ -1,0 +1,13 @@
+<section>
+  <h2>{{ title() }}</h2>
+  <p>Taught by {{ instructor() }}</p>
+  <p>{{ seatsLeft() }} of {{ capacity() }} seats left{{ isFull() ? ' (full)' : '' }}</p>
+
+  <button (click)="enroll()" [disabled]="isFull()" [attr.aria-label]="'Enroll in ' + title()">
+    Enroll
+  </button>
+  <button (click)="withdraw()" [disabled]="seatsTaken() === 0">Withdraw</button>
+  <button (click)="toggleFavorite()">
+    {{ favorite() ? '★ Favorite' : '☆ Add to favorites' }}
+  </button>
+</section>

@@ -1,0 +1,9 @@
+<h2>Add a Course</h2>
+
+<p><label>Title <input [(ngModel)]="title" /></label></p>
+<p><label>Instructor <input [(ngModel)]="instructor" /></label></p>
+<p><label>Start date <input type="date" [(ngModel)]="startDate" /></label></p>
+<p><label>Tuition <input type="number" [(ngModel)]="tuition" /></label></p>
+<p><label>Seats <input type="number" [(ngModel)]="seatsLeft" /></label></p>
+
+<button (click)="submit()">Add course</button>

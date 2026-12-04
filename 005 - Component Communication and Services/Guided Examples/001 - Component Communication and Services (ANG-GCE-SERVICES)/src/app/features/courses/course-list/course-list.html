@@ -1,0 +1,6 @@
+<h2>Courses</h2>
+<p>{{ openCount() }} of {{ courses().length }} courses have seats left.</p>
+
+@for (course of courses(); track course.id) {
+  <app-course-card [course]="course" (enrollRequested)="enroll($event)" />
+}

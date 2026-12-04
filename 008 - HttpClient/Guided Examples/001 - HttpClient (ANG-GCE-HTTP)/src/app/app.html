@@ -1,0 +1,18 @@
+<h1>Course Catalog</h1>
+
+@if (openCount() !== null) {
+  <p class="summary">{{ openCount() }} courses have seats left.</p>
+}
+
+<nav>
+  <a routerLink="/courses" routerLinkActive="active" ariaCurrentWhenActive="page">Courses</a>
+  <a routerLink="/account" routerLinkActive="active" ariaCurrentWhenActive="page">Account</a>
+  @if (session.token()) {
+    <span>Signed in</span>
+    <button (click)="session.logOut()">Log out</button>
+  } @else {
+    <button (click)="session.logIn()">Log in</button>
+  }
+</nav>
+
+<router-outlet />

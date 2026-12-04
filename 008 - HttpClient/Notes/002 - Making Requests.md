@@ -1,408 +1,143 @@
-# HTTP & Async Data
+# Making Requests
 
-Most applications get their data from a server. That introduces a problem components haven't had to deal with yet: **the data isn't there when the component renders.** A request takes time, it might fail, and the template has to render something in the meantime.
+**`HttpClient`** is Angular's service for talking to a server over HTTP. Each of its methods builds a request and returns an observable of the response, so everything from the Observables for HTTP topic applies: nothing is sent until something subscribes.
 
 ---
 
-## `provideHttpClient()`
+## Making `HttpClient` Available
 
-Angular's HTTP support is opt-in:
+`HttpClient` is a service like any other, so a component or service gets it with `inject()`:
+
+```typescript
+import { HttpClient } from '@angular/common/http';
+
+private http = inject(HttpClient);
+```
+
+*Injecting `HttpClient`.*
+
+As of Angular 22, `HttpClient` is provided in the root injector, so this works with no setup at all. To **configure** it, we register it ourselves with **`provideHttpClient()`** in `app.config.ts`:
 
 ```typescript
 import { provideHttpClient } from '@angular/common/http';
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    provideRouter(routes),
-    provideHttpClient()
-  ]
+  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes), provideHttpClient()],
 };
 ```
 
-*Registering `HttpClient` for the whole application — without this, injecting it fails.*
+*Registering `HttpClient` at the application level, where its configuration goes.*
 
-Omit it and injecting `HttpClient` produces:
-
-```
-NullInjectorError: No provider for HttpClient!
-```
-
-*The error when HTTP support hasn't been registered — the import statement isn't enough on its own.*
-
-The opt-in design keeps unused framework code out of the bundle. An app that never makes an HTTP request doesn't ship the HTTP layer.
-
-`provideHttpClient()` accepts features as arguments — `withInterceptors()` for auth headers and centralized error handling, `withFetch()` to use the browser's `fetch` instead of `XMLHttpRequest`. Interceptors are an Advanced topic.
+`provideHttpClient()` takes optional **features** as arguments, the way `provideRouter()` takes `withComponentInputBinding()`. The one we'll use is `withInterceptors()`, in the Interceptors topic. Adding `provideHttpClient()` from the start makes it obvious where that configuration belongs, and before Angular 22 it was required, so nearly every existing app has it.
 
 ---
 
-## Observables vs. Promises
+## The Course API
 
-`HttpClient` returns **Observables**, not Promises. The difference matters enough to be worth a moment.
+From this unit on, our apps talk to the **Course API**, a small Spring Boot server in the `Course API` folder at the root of the course materials. It serves the same course catalog our earlier services hardcoded, and keeps it in memory, so **restarting the server resets the data**.
 
-A **Promise** represents one future value. It's created already running, resolves or rejects exactly once, and can't be cancelled.
+It needs JDK 21 or later. From the `Course API` folder:
 
-An **Observable** represents a **stream** of values over time. It emits any number of values — zero, one, or thousands — and importantly, it's **lazy**: nothing happens until something subscribes. It can also be cancelled.
+```bash
+./mvnw spring-boot:run
+```
 
-| | Promise | Observable |
+*Starting the API. On Windows, use `mvnw spring-boot:run` in Command Prompt, or `.\mvnw spring-boot:run` in PowerShell.*
+
+It's ready when the log shows `Tomcat started on port 8080`, and <http://localhost:8080/api/courses> shows the catalog as JSON. Leave it running in its own terminal next to `ng serve`.
+
+| Method and path | What it does | Responses |
 |---|---|---|
-| Values | Exactly one | Any number over time |
-| Starts | Immediately on creation | Only when subscribed |
-| Cancellable | No | Yes, by unsubscribing |
-| Operators | `.then()` chaining | A large library of operators |
+| `GET /api/courses` | Lists every course. Add `?delay=2000` to wait 2 seconds first. | `200` |
+| `GET /api/courses/{id}` | Gets one course. | `200`, or `404` |
+| `POST /api/courses` | Creates a course; the server assigns the `id`. | `201`, or `400` |
+| `PUT /api/courses/{id}` | Replaces a course. | `200`, `400` or `404` |
+| `DELETE /api/courses/{id}` | Removes a course. | `204` with no body, or `404` |
+| `GET /api/me` | Needs an `Authorization` header. | `200`, or `401` |
 
-For a single HTTP request, a Promise would honestly be sufficient — the request produces one response and ends. Angular uses Observables anyway, for two practical reasons.
+*The Course API's endpoints. The `README.md` in its folder has the details.*
 
-**Cancellation.** A search-as-you-type box fires a request per keystroke. With Observables, each new keystroke can cancel the in-flight request, so a slow early response can't overwrite a fast later one. Promises can't do this.
-
-**Consistency and composition.** Router events, form value changes, and HTTP responses are all Observables, so the same operators work across all of them. Debouncing a search box, retrying a failed request, and combining two sources are all standard, composable operations.
-
-### Lazy Is the Part That Surprises People
-
-This deserves emphasis, because it produces a specific confusing bug:
-
-```typescript
-this.http.get<Product[]>('/api/products');    // no request is sent
-```
-
-*Creating an Observable without subscribing — this line does nothing at all.*
-
-The Observable is a *description* of a request, not the request itself. Nothing is sent until something subscribes. The symptom is a network tab with no request in it and a developer certain the code ran — and it did, it just didn't do anything.
-
-**No subscription, no request.**
+The API accepts requests only from `http://localhost:4200`, the address `ng serve` uses by default. The browser enforces that rule, called **CORS** (cross-origin resource sharing): a page may call a server on a different origin, here a different port, only if that server says it allows the page's origin.
 
 ---
 
-## `get<T>()` — Typing a Response
+## The Four Request Methods
+
+HTTP calls belong in a service, not in components. Components ask the service for data and stay unaware of URLs and request details, the same split as in the Component Communication and Services unit:
 
 ```typescript
-import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { inject, Service } from '@angular/core';
+import { Course, NewCourse } from './course';
 
-@Injectable({ providedIn: 'root' })
-export class ProductService {
+@Service()
+export class CourseService {
   private http = inject(HttpClient);
-  private baseUrl = '/api/products';
+  private url = 'http://localhost:8080/api/courses';
 
-  getAll(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.baseUrl);
+  getAll() {
+    return this.http.get<Course[]>(this.url);
   }
 
-  getById(id: number): Observable<Product> {
-    return this.http.get<Product>(`${this.baseUrl}/${id}`);
+  getById(id: number) {
+    return this.http.get<Course>(`${this.url}/${id}`);
   }
 
-  search(term: string): Observable<Product[]> {
-    return this.http.get<Product[]>(this.baseUrl, {
-      params: { q: term, limit: 20 }
-    });
+  create(course: NewCourse) {
+    return this.http.post<Course>(this.url, course);
+  }
+
+  update(course: Course) {
+    return this.http.put<Course>(`${this.url}/${course.id}`, course);
+  }
+
+  remove(id: number) {
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
 }
 ```
 
-*A service wrapping the API — the type parameter on `get<T>()` describes what the endpoint returns.*
-
-The `params` option builds the query string and handles URL encoding, which is safer than assembling the URL by hand.
-
-### What the Type Parameter Does — and Doesn't
-
-`get<Product[]>()` tells TypeScript to treat the response as `Product[]`. Downstream code is fully typed, autocomplete works, and misspelled properties are compile errors.
-
-What it does **not** do is verify anything. There's no runtime check. If the API returns something different, TypeScript never notices, and we get a runtime error somewhere further along with a confusing message.
-
-The type parameter is a **promise we make to the compiler**, not a proof. Validating untrusted responses at runtime — with a library like Zod, or hand-written guards — is a separate concern worth knowing about for APIs we don't control.
-
-### The Other Verbs
+*A service wrapping each Course API endpoint. Each method returns an observable; the caller subscribes.*
 
 ```typescript
-this.http.post<Product>(this.baseUrl, newProduct);
-this.http.put<Product>(`${this.baseUrl}/${id}`, updated);
-this.http.patch<Product>(`${this.baseUrl}/${id}`, { price: 19.99 });
-this.http.delete<void>(`${this.baseUrl}/${id}`);
+export interface Course {
+  id: number;
+  title: string;
+  instructor: string;
+  startDate: string;
+  tuition: number;
+  seatsLeft: number;
+}
+
+export type NewCourse = Omit<Course, 'id'>;
 ```
 
-*The standard HTTP verbs — `post`, `put`, and `patch` take a request body as their second argument.*
+*The course model in `course.ts`. A new course has every field except `id`, which the server assigns.*
 
-`HttpClient` serializes the body to JSON and sets the `Content-Type` header automatically.
+The methods map one-to-one onto HTTP:
 
-### `post()` Is Lazy Too
+- **`get(url)`** reads data.
+- **`post(url, body)`** creates something. `HttpClient` serializes the body to JSON and sets the `Content-Type: application/json` header. The Course API responds with the created course, including its new `id`.
+- **`put(url, body)`** replaces the resource at that URL with the body, and responds with the updated course.
+- **`delete(url)`** removes it. The Course API responds with `204 No Content`, so the observable emits `null` and completes.
 
-This is where laziness causes a genuine bug rather than a puzzle:
-
-```typescript
-// Nothing is sent. The record is not created.
-this.productService.create(newProduct);
-
-// Correct
-this.productService.create(newProduct).subscribe({
-  next: created => this.onCreated(created),
-  error: err => this.showError(err)
-});
-```
-
-*A `post()` without a subscription sends no request — the code looks complete, and nothing happens.*
-
-With a `get()`, the missing data is obvious immediately. With a `post()`, the form appears to submit, no error appears, and the record simply never exists. Anything that changes server state must be subscribed to.
+The service returns the observables without subscribing, leaving the caller to decide how to consume them: `toSignal()` for a list a component displays, or `subscribe()` for a button that deletes a course.
 
 ---
 
-## `subscribe()` vs. the `async` Pipe
+## Typing Responses with `get<T>()`
 
-Two ways to consume an Observable, with different tradeoffs.
+The type parameter in `get<Course[]>()` tells TypeScript what the response body is, so `courses[0].title` type-checks and the editor can autocomplete it. Without one, the body is typed `Object`, and nothing useful can be done with it.
 
-### Manual Subscription
+The type parameter is **only a promise to the compiler.** TypeScript types don't exist when the app runs, so nothing checks that the server's JSON matches `Course`. If the server renames `seatsLeft` to `seats_left`, the app still compiles, the response is accepted, and `course.seatsLeft` is quietly `undefined` everywhere. The same applies to values: `startDate` arrives as a `"2027-01-11"` string, because JSON has no date type, so the model declares it as `string` rather than `Date`.
 
-```typescript
-export class ProductList implements OnInit {
-  private productService = inject(ProductService);
-
-  products = signal<Product[]>([]);
-  isLoading = signal(true);
-  error = signal<string | null>(null);
-
-  ngOnInit() {
-    this.productService.getAll().subscribe({
-      next: data => {
-        this.products.set(data);
-        this.isLoading.set(false);
-      },
-      error: err => {
-        this.error.set('Could not load products.');
-        this.isLoading.set(false);
-      }
-    });
-  }
-}
-```
-
-*Subscribing manually and storing the result in signals — explicit about loading and error state.*
-
-`subscribe()` takes an observer with up to three handlers: `next` for each emitted value, `error` if it fails, and `complete` when the stream ends. An HTTP Observable emits once and completes.
-
-This gives full control, and it's more code. It also creates a subscription — though for `HttpClient` specifically, the Observable completes after one emission, so it cleans itself up. Long-lived Observables are the ones that need `takeUntilDestroyed()`.
-
-### The `async` Pipe
-
-```typescript
-export class ProductList {
-  private productService = inject(ProductService);
-  products$ = this.productService.getAll();
-}
-```
-
-*Exposing the Observable itself — no subscription in the class at all.*
-
-```html
-@if (products$ | async; as products) {
-  @for (product of products; track product.id) {
-    <app-product-card [product]="product"></app-product-card>
-  } @empty {
-    <p>No products found.</p>
-  }
-} @else {
-  <app-spinner></app-spinner>
-}
-```
-
-*The `async` pipe subscribing in the template, unwrapping the value, and unsubscribing automatically on destroy.*
-
-The `$` suffix on `products$` is a convention marking a variable as an Observable. It's widespread and worth adopting.
-
-Notice that the subscription happens because the template used the pipe. Before it emits, `products$ | async` is `null`, so the `@else` renders the spinner — the loading state comes for free.
-
-**The `async` pipe unsubscribes automatically**, which removes a whole category of memory leak.
-
-One thing to watch: each `| async` on the same Observable creates a **separate subscription**, which for HTTP means a separate request. This is why `; as products` matters — it subscribes once and reuses the value.
-
-### Choosing
-
-**Use the `async` pipe** when data flows straight from a source to the template. Less code, automatic cleanup, and a free loading state.
-
-**Use `subscribe()`** when the response needs work beyond display — updating other state, navigating, showing a toast — or when explicit loading and error signals are wanted.
-
----
-
-## `toSignal()` — Bringing Observables Into Signals
-
-`toSignal()` converts an Observable into a signal, which lets async data participate in the reactive system alongside everything else:
-
-```typescript
-import { toSignal } from '@angular/core/rxjs-interop';
-
-export class ProductList {
-  private productService = inject(ProductService);
-
-  products = toSignal(this.productService.getAll(), { initialValue: [] });
-
-  productCount = computed(() => this.products().length);
-  hasProducts = computed(() => this.products().length > 0);
-}
-```
-
-*Converting an HTTP Observable to a signal — the result composes with `computed()` like any other signal.*
-
-```html
-@for (product of products(); track product.id) { … }
-```
-
-*Reading the signal in the template — no `async` pipe, and no `null` to handle if an initial value was given.*
-
-`toSignal()` subscribes immediately and unsubscribes when the injection context is destroyed, so cleanup is handled.
-
-The `initialValue` option matters. Without it, the signal's type includes `undefined` — correct, since there's no value until the response arrives, and it means handling `undefined` everywhere. Supplying `[]` gives a sensible empty state and a cleaner type.
-
-The real benefit is uniformity. Async data becomes a signal, so `computed()`, `effect()`, and template bindings all work on it exactly as they do on local state. There's no separate mental model for "data from the server."
-
-There's also `toObservable()` for the other direction, converting a signal into an Observable — useful for feeding signal state into RxJS operators.
-
-### `resource()`
-
-Newer Angular includes `resource()` and `httpResource()`, purpose-built for async data that depends on signals. They handle loading and error state and re-fetch automatically when a dependency changes:
-
-```typescript
-export class ProductDetail {
-  productId = input.required<number>();
-
-  productResource = resource({
-    params: () => ({ id: this.productId() }),
-    loader: ({ params }) => fetch(`/api/products/${params.id}`).then(r => r.json())
-  });
-}
-```
-
-*A resource that re-fetches whenever `productId` changes, exposing loading and error state as signals.*
-
-```html
-@if (productResource.isLoading()) {
-  <app-spinner></app-spinner>
-} @else if (productResource.error()) {
-  <p class="error">Could not load this product.</p>
-} @else {
-  <h1>{{ productResource.value()?.name }}</h1>
-}
-```
-
-*Reading a resource's state — loading, error, and value are all signals.*
-
-This API is newer and still evolving, so check the docs for the version in use. It's the direction Angular is heading for data fetching, and it's worth watching.
-
----
-
-## Basic Error Handling
-
-Network requests fail. A template with no error path shows a blank screen when they do.
-
-The simplest approach is the `error` handler on `subscribe()`:
-
-```typescript
-this.productService.getAll().subscribe({
-  next: data => this.products.set(data),
-  error: err => {
-    console.error(err);
-    this.error.set('Could not load products. Please try again.');
-  }
-});
-```
-
-*Handling a failed request by recording a user-facing message alongside the technical details.*
-
-For handling in the service, `catchError` intercepts the failure:
-
-```typescript
-import { catchError, of } from 'rxjs';
-
-getAll(): Observable<Product[]> {
-  return this.http.get<Product[]>(this.baseUrl).pipe(
-    catchError(err => {
-      console.error('Failed to load products', err);
-      return of([]);
-    })
-  );
-}
-```
-
-*Catching an error in the service and returning an empty array, so the caller receives a valid value instead of a failure.*
-
-`of([])` creates an Observable emitting one value. The subscriber gets an empty list and never sees an error, which is right for a non-critical widget and wrong for a page where the user needs to know something failed. Swallowing errors silently is its own bug.
-
-`HttpErrorResponse` carries the details:
-
-```typescript
-catchError((err: HttpErrorResponse) => {
-  if (err.status === 0) {
-    return throwError(() => new Error('Network unavailable.'));
-  }
-  if (err.status === 404) {
-    return of(null);
-  }
-  return throwError(() => new Error('Something went wrong.'));
-})
-```
-
-*Branching on the HTTP status — status 0 means the request never reached the server.*
-
-Status `0` is worth recognizing: it means no response arrived at all — offline, CORS rejection, or DNS failure — rather than a server error.
-
-Two guidelines. **Don't show raw errors to users** — log the technical detail, display something actionable. And **don't swallow errors that matter** — returning an empty array where the user needed data turns a visible failure into a confusing one.
-
-Centralized handling with HTTP interceptors is an Advanced topic and the right long-term answer.
-
----
-
-## Why Async Data Changes How Templates Render
-
-The consequence that ties all of this together.
-
-With local data, a component has one state: it has the data. With server data, it has four, and only one of them is the one we usually write first:
-
-1. **Loading** — the request is in flight
-2. **Error** — it failed
-3. **Empty** — it succeeded and there's nothing to show
-4. **Populated** — it succeeded and there's data
-
-Handling only state 4 produces a blank screen on slow connections, a blank screen on failure, and a blank screen when there's genuinely nothing — three different problems that look identical to the user.
-
-```html
-@if (isLoading()) {
-  <app-spinner></app-spinner>
-} @else if (error()) {
-  <div class="error">
-    <p>{{ error() }}</p>
-    <button (click)="retry()">Try again</button>
-  </div>
-} @else {
-  @for (product of products(); track product.id) {
-    <app-product-card [product]="product"></app-product-card>
-  } @empty {
-    <p>No products match your search.</p>
-  }
-}
-```
-
-*All four states handled explicitly — this structure applies to essentially every async list in an application.*
-
-There's a second consequence worth naming: **the template renders before the data arrives.** Every binding must survive `null` or `undefined`, which is what optional chaining is for:
-
-```html
-<h1>{{ product()?.name }}</h1>
-<p>{{ product()?.price | currency }}</p>
-```
-
-*Optional chaining in bindings — the template renders before the data exists, so every access must tolerate its absence.*
-
-Without the `?.`, the template throws while loading, and the error appears before the data that would have prevented it. It's the most common template error in data-driven components, and the fix is always the same.
+The interface describes what we expect the server to send, and is kept in step with the server by hand. When data looks wrong, the **Network** tab in the dev tools shows the response exactly as it arrived.
 
 ---
 
 ## Key Takeaways
 
-- `provideHttpClient()` in `app.config.ts` is required before `HttpClient` can be injected.
-- `HttpClient` returns Observables: streams that are lazy, cancellable, and composable. Promises would suffice for one request; cancellation and composition are why Angular uses Observables.
-- **Nothing is sent until something subscribes.** With `post()` this means the write silently never happens.
-- `get<T>()` types the response for the compiler. It performs no runtime validation — it's a promise, not a proof.
-- `subscribe()` gives control over `next`, `error`, and `complete`; the `async` pipe subscribes in the template, unsubscribes automatically, and gives a loading state for free.
-- Use `; as value` with the `async` pipe — each separate `| async` creates a separate subscription and a separate request.
-- `toSignal()` turns an Observable into a signal so async data composes with `computed()` and `effect()`. Pass `initialValue` to avoid `undefined`.
-- `resource()` and `httpResource()` handle signal-dependent fetching with built-in loading and error state. Newer APIs — check the docs for your version.
-- Handle errors with `subscribe`'s error handler or `catchError`. Log the detail, show something actionable, and don't silently swallow failures that matter.
-- Async data means four template states: loading, error, empty, populated. Handle all four, and use `?.` on bindings that render before data arrives.
+- In Angular 22, `HttpClient` can be injected without setup. `provideHttpClient()` in `app.config.ts` is where it's configured.
+- The Course API runs on port 8080, accepts requests from `localhost:4200`, and resets its data on restart.
+- Keep requests in a service that returns observables. `get()`, `post()`, `put()` and `delete()` map onto the HTTP methods, and `HttpClient` sends and parses JSON.
+- `get<T>()` types the response for the compiler only. Nothing checks it at runtime, so keep the model in step with the server, and check the Network tab when data looks wrong.

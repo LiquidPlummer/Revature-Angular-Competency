@@ -1,0 +1,8 @@
+<section>
+  <h2>Catalog</h2>
+  <ul>
+    @for (course of courses; track course.id) {
+      <li>{{ course.title }}, taught by {{ course.instructor }}</li>
+    }
+  </ul>
+</section>

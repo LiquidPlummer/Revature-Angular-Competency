@@ -1,0 +1,14 @@
+.layout {
+  display: flex;
+  gap: 2rem;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.active {
+  font-weight: bold;
+}

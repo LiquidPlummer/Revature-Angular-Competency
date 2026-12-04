@@ -1,0 +1,9 @@
+<h1>Course Catalog</h1>
+
+<nav>
+  <a routerLink="/courses" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Courses</a>
+  <a routerLink="/courses/new" routerLinkActive="active" ariaCurrentWhenActive="page">Add a course</a>
+  <a routerLink="/suggest" routerLinkActive="active" ariaCurrentWhenActive="page">Suggest a course</a>
+</nav>
+
+<router-outlet />

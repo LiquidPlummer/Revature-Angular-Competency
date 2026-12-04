@@ -1,0 +1,36 @@
+<h2>Suggest a Course</h2>
+
+@if (sent()) {
+  <p>Thanks! We'll look at "{{ model().title }}" and reply to {{ model().email }}.</p>
+  <button (click)="startOver()">Suggest another</button>
+} @else {
+  <form [formRoot]="suggestionForm">
+    <label>Course title <input [formField]="suggestionForm.title" /></label>
+    @if (suggestionForm.title().touched()) {
+      @for (error of suggestionForm.title().errors(); track error.kind) {
+        <p class="error">{{ error.message }}</p>
+      }
+    }
+
+    <label>Your email <input type="email" [formField]="suggestionForm.email" /></label>
+    @if (suggestionForm.email().touched()) {
+      @for (error of suggestionForm.email().errors(); track error.kind) {
+        <p class="error">{{ error.message }}</p>
+      }
+    }
+
+    <label>
+      Why would you take it?
+      <textarea [formField]="suggestionForm.reason"></textarea>
+    </label>
+    <p class="state">{{ charactersLeft() }} characters left.</p>
+    @for (error of suggestionForm.reason().errors(); track error.kind) {
+      <p class="error">{{ error.message }}</p>
+    }
+
+    <button type="submit">Send suggestion</button>
+  </form>
+
+  <p>The model right now:</p>
+  <pre>{{ model() | json }}</pre>
+}
