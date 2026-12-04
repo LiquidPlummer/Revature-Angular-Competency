@@ -121,8 +121,8 @@ Discussion point: the compiler enforces both halves: `courses.set()` doesn't exi
 
 ```
 root injector      Enrollments
-└── CourseSearch   providers: [SearchState]
-    └── SearchBox  inject(SearchState) → CourseSearch's instance
+└── SearchPane     providers: [SearchState]
+    └── SearchBox  inject(SearchState) → SearchPane's instance
 ```
 
 ---

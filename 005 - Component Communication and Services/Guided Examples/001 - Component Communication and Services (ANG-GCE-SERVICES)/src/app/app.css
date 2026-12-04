@@ -1,8 +1,0 @@
-.searches {
-  display: flex;
-  gap: 1rem;
-}
-
-.searches app-course-search {
-  flex: 1;
-}

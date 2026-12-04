@@ -1,0 +1,8 @@
+.searches {
+  display: flex;
+  gap: 1rem;
+}
+
+.searches app-search-pane {
+  flex: 1;
+}

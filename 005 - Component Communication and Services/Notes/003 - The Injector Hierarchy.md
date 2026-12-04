@@ -10,11 +10,11 @@ The root injector isn't the only injector. Any component can declare a `provider
 
 ```typescript
 @Component({
-  selector: 'app-course-search',
+  selector: 'app-search-pane',
   providers: [SearchState],
-  templateUrl: './course-search.html',
+  templateUrl: './search-pane.html',
 })
-export class CourseSearch {
+export class SearchPane {
   private state = inject(SearchState);
 }
 ```
@@ -32,13 +32,13 @@ If the search reaches the top without finding a provider, Angular throws `NG0201
 ```
 root injector        Enrollments (one for the app)
 └── App
-    ├── CourseSearch       providers: [SearchState]  → its own SearchState
-    │   └── SearchBox      inject(SearchState)       → finds CourseSearch's
-    └── CourseSearch       providers: [SearchState]  → another SearchState
+    ├── SearchPane         providers: [SearchState]  → its own SearchState
+    │   └── SearchBox      inject(SearchState)       → finds SearchPane's
+    └── SearchPane         providers: [SearchState]  → another SearchState
         └── SearchBox      inject(SearchState)       → finds this one's
 ```
 
-*Each `CourseSearch` provides its own `SearchState`, and each `SearchBox` finds the nearest one above it. Both still share the root `Enrollments`.*
+*Each `SearchPane` provides its own `SearchState`, and each `SearchBox` finds the nearest one above it. Both still share the root `Enrollments`.*
 
 ---
 
@@ -46,9 +46,9 @@ root injector        Enrollments (one for the app)
 
 A service listed in a component's `providers` is created **once per instance of that component**:
 
-- Each `CourseSearch` on the page gets its own `SearchState`, so typing in one search doesn't change the other.
-- The component's children and descendants share their ancestor's copy, so a `SearchBox` and a `SearchResults` inside the same `CourseSearch` see the same state.
-- The instance is **created with the component and destroyed with it**. Remove the `CourseSearch` (say, with an `@if`), and its `SearchState` goes too. Bring it back and it starts fresh.
+- Each `SearchPane` on the page gets its own `SearchState`, so typing in one search doesn't change the other.
+- The component's children and descendants share their ancestor's copy, so a `SearchBox` and a `SearchResults` inside the same `SearchPane` see the same state.
+- The instance is **created with the component and destroyed with it**. Remove the `SearchPane` (say, with an `@if`), and its `SearchState` goes too. Bring it back and it starts fresh.
 
 That makes a component-level provider the right tool for state that belongs to one part of the screen: a multi-step form's progress, a panel's filters, the selection in one table. A root singleton would leak that state between instances and keep it alive after the component is gone.
 
@@ -77,7 +77,7 @@ The rule: **list a service in `providers` only when we want a new instance there
 
 ## `@Service({ autoProvided: false })`
 
-`SearchState` only makes sense inside a `CourseSearch`. As a plain `@Service()`, though, it's also available from the root, so a component that forgot to provide it would silently get one app-wide instance, shared by every search on the page.
+`SearchState` only makes sense inside a `SearchPane`. As a plain `@Service()`, though, it's also available from the root, so a component that forgot to provide it would silently get one app-wide instance, shared by every search on the page.
 
 We can say that the service has no app-wide instance:
 
