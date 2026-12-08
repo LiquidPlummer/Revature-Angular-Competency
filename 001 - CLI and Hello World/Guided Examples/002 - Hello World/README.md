@@ -37,6 +37,12 @@ Open `http://localhost:4200`. We should see a "Course Catalog" heading, a line o
 
 ---
 
+## Overview
+
+Angular is a **framework** for building **single-page applications**: the browser loads one nearly empty HTML page, and Angular's JavaScript builds and updates everything inside it, making the same DOM calls we'd otherwise write by hand. Because Angular is a framework rather than a library, it decides the shape of the project and calls our code at the right moments, so every Angular project has the same layout and the same startup sequence. The **Angular CLI** creates that project with `ng new`, runs it during development with `ng serve`, adds building blocks with `ng generate`, and packages it with `ng build`. At startup, `index.html` loads `main.ts`, which calls `bootstrapApplication()` with the root component and the app-wide configuration in `app.config.ts`. A build compiles our TypeScript and templates **ahead of time** into plain JavaScript files, so the finished app runs on any static file host, and Node.js is only ever needed on the developer's machine.
+
+---
+
 ## One Page, Built by JavaScript
 
 Angular builds **single-page applications (SPAs)**: the browser loads one HTML document, once, and JavaScript builds everything we see inside it. The server's only job is handing over files.

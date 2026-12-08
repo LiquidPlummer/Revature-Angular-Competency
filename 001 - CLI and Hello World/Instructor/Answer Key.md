@@ -41,7 +41,43 @@ export class Cart {
 
 ---
 
-## 001 - What Angular Is
+## 001 - The DOM and Single-Page Apps
+
+**Q1:** When JavaScript changes a DOM object, the page on screen changes, yet the HTML file the server sent stays exactly the same. Why?
+
+**A:** The browser doesn't render HTML text directly. It parses the HTML into the **DOM**, a tree of objects, and draws the page from that tree. From then on the DOM is the source of what's displayed; the HTML was only its starting point. JavaScript changes the tree in memory, the browser repaints to match, and the file on the server is never involved.
+
+Discussion point: View Page Source shows the HTML that arrived; the Elements panel in the dev tools shows the live DOM. In any single-page application the two look very different.
+
+---
+
+**Q2:** How does a single-page application move between "pages" without requesting a new page from the server, and why do the back button and bookmarks still work?
+
+**A:** A **single-page application** loads one document once, and "navigating" means JavaScript changing part of that document's DOM: showing one section and hiding another, or building new content. The app also changes the URL as it goes, without a request. In the primer, hash links change `location.hash`, and a `hashchange` listener shows the matching view. Because the URL really changes, the browser's history records it, so Back and bookmarks work.
+
+```javascript
+function showView() {
+  const current = location.hash.slice(1) || 'catalog';
+  for (const view of document.querySelectorAll('.view')) {
+    view.classList.toggle('hidden', view.id !== current);
+  }
+}
+window.addEventListener('hashchange', showView);
+```
+
+Discussion point: a traditional site discards the page and every JavaScript variable on each navigation. Angular's router does the same job as this listener, with clean URLs instead of hashes.
+
+---
+
+**Q3:** When we update the page by hand, why can a change to our data leave the screen out of date without any error, and why does that risk grow as an application adds features?
+
+**A:** Changing a variable changes only the variable. The DOM is a separate copy of the same information, so every code path that changes the data must also find and update every element that displays it. Forget one, and the data is correct while the screen is stale; nothing checks that the two agree, so nothing errors. Each new place that shows a value, and each new feature that changes it, adds more updates to remember: **state and DOM drift apart**.
+
+Discussion point: this is the problem frameworks exist to solve. Angular lets us describe what the screen should show for the current data and keeps the DOM matching it.
+
+---
+
+## 002 - What Angular Is
 
 **Q1:** A single-page application loads more JavaScript up front than a server-rendered site. What does it get in exchange, and what kind of application makes that trade worthwhile?
 
@@ -69,7 +105,7 @@ Discussion point: contrast React, which provides rendering and leaves routing, H
 
 ---
 
-## 002 - The Angular CLI
+## 003 - The Angular CLI
 
 **Q1:** Why do we need Node.js on a development machine, but not on the server that hosts the finished application?
 
@@ -89,7 +125,7 @@ Discussion point: in Angular 22, generated names drop the old type suffixes. A c
 
 ---
 
-## 003 - Project Anatomy and Bootstrapping
+## 004 - Project Anatomy and Bootstrapping
 
 **Q1:** Trace what happens from the moment the browser loads `index.html` until the root component appears on screen. What does each step contribute?
 
@@ -132,7 +168,7 @@ Discussion point: don't impose it on a tiny project. Reorganize when finding fil
 
 ---
 
-## 004 - Building the App
+## 005 - Building the App
 
 **Q1:** None of our `.ts` files or HTML templates reach the browser. What happens to them during the build?
 

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Course Catalog</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>Course Catalog</h1>
+      <nav>
+        <a href="#catalog">Catalog</a>
+        <a href="#my-courses">My Courses (<span id="enrolled-count">0</span>)</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="catalog" class="view">
+        <h2>All Courses</h2>
+        <ul id="course-list"></ul>
+      </section>
+
+      <section id="my-courses" class="view hidden">
+        <h2>My Courses</h2>
+        <p id="no-courses">You haven't enrolled in anything yet.</p>
+        <ul id="my-course-list"></ul>
+      </section>
+    </main>
+  </body>
+</html>

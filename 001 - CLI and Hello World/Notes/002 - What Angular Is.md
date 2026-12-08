@@ -6,7 +6,7 @@
 
 ## The Single-Page Application Model
 
-To see what Angular changes, it helps to remember what the browser does without it.
+*The DOM and Single-Page Apps* switched between two views by hand. Here's the same model at the scale of a real application, and what it costs.
 
 In a **traditional server-rendered site**, every navigation is a round trip. We click a link, the browser discards the current page entirely, sends a request, waits, and paints whatever HTML comes back. The server owns the markup. Each page is a fresh start — the browser's memory of the last page is gone, and any JavaScript state along with it.
 
@@ -21,7 +21,7 @@ In a **single-page application (SPA)**, the browser loads one HTML document, onc
 
 *The entire visible application gets built by JavaScript inside `<app-root>` — the HTML file the server sends contains almost no content of its own.*
 
-From there, JavaScript takes over. It builds the DOM, responds to clicks, fetches data from an API, and swaps out sections of the page as we navigate. The URL still changes — Angular updates it deliberately, so links and the back button behave the way people expect — but the browser never throws the page away and reloads. There's no white flash, no re-download of the application, and our state survives navigation.
+From there, JavaScript takes over, using the same DOM API we called by hand, only now Angular makes the calls. It builds the DOM, responds to clicks, fetches data from an API, and swaps out sections of the page as we navigate. The URL still changes — Angular updates it deliberately, so links and the back button behave the way people expect — but the browser never throws the page away and reloads. There's no white flash, no re-download of the application, and our state survives navigation.
 
 The tradeoff is real, and worth naming up front. A SPA sends more JavaScript on the first load, which makes that first paint slower than a plain HTML page. In exchange, every interaction afterward is fast, because the app is already in memory and only needs data, not markup. For applications people keep open and work inside — dashboards, admin consoles, internal tools — that trade is usually a good one. For a mostly-static content site, it usually isn't.
 
