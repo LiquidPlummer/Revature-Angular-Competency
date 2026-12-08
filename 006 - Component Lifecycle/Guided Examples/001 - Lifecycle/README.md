@@ -1,6 +1,6 @@
-# Lifecycle and Change Detection
+# Component Lifecycle
 
-This project is a small course catalog: a list of courses, each with a **View** button that opens a detail panel showing the course, its seat status, a **Take a seat** button and a timer counting how long the panel has been open. Through it we'll explore the lifecycle hooks Angular calls as a component is created and destroyed, how a component cleans up after itself with `ngOnDestroy` and `DestroyRef`, and how a zoneless, OnPush application decides which components to update when something changes.
+This project is a small course catalog: a list of courses, each with a **View** button that opens a detail panel showing the course, its seat status, a **Take a seat** button and a timer counting how long the panel has been open. Through it we'll explore the lifecycle hooks Angular calls as a component is created and destroyed, how a component cleans up after itself with `ngOnDestroy` and `DestroyRef`, and how a `computed()` replaces the hook older code used to react to a changed input.
 
 ---
 
@@ -38,6 +38,12 @@ Catalog                a service holding the course data  features/courses/catal
 ```
 
 *The component tree, and the service the detail loads its course from.*
+
+---
+
+## Overview
+
+A component has a life: Angular creates it, sets its inputs, renders its template, and later destroys it, for example when an `@if` turns false. At a few of those moments Angular calls methods on our class if we've defined them. These are **lifecycle hooks**. The constructor runs before any input is set, so it only wires up dependencies with `inject()`; work that needs inputs, such as loading data or starting a timer, goes in **`ngOnInit`**, which runs once. **`ngAfterViewInit`** runs once the component's template has been rendered, the first moment its DOM exists. When the component is destroyed, Angular removes its DOM and template listeners, but not things the component started outside Angular, such as a `setInterval`. Those must be stopped in **`ngOnDestroy`**, or with a callback registered on **`DestroyRef`** right next to the setup it undoes; otherwise they keep running and keep the dead component in memory. A value derived from an input doesn't need a hook at all: a `computed()` keeps it correct every time the input changes.
 
 ---
 
@@ -221,30 +227,13 @@ Save, view Angular Foundations, then go back to the list. `tick 101` keeps appea
 
 ### The Other Hooks
 
-Angular has five more hooks: `ngOnChanges`, `ngDoCheck`, `ngAfterContentInit`, `ngAfterContentChecked` and `ngAfterViewChecked`. Most components never need them; the unit's notes describe each. Older code often uses **`ngOnChanges`** to react when an input changes. With signal inputs, a value derived from an input is a `computed()` instead, which is what `SeatStatus` does next.
+Angular has five more hooks: `ngOnChanges`, `ngDoCheck`, `ngAfterContentInit`, `ngAfterContentChecked` and `ngAfterViewChecked`. Most components never need them; the unit's notes describe each. Older code often uses **`ngOnChanges`** to react when an input changes; the next section shows what replaces it.
 
 ---
 
-## Change Detection: What Triggers an Update
+## Deriving from an Input: `SeatStatus`
 
-Watch the "Open for N seconds" line in the detail panel tick up. That's **change detection** at work: the process that keeps the screen in sync with our data. Angular refreshes a component only when it has a reason to believe something changed, re-evaluates its template's bindings, and updates just the DOM that differs.
-
-This project, like every new Angular 22 project, is **zoneless**: nothing watches the browser in general. Angular schedules an update only when it's told that something relevant happened:
-
-- an event bound in a template fires, such as a `(click)`;
-- a signal read by a template changes;
-- a parent passes a component a new input value;
-- something marks a component for checking explicitly, as the `async` pipe from the HttpClient unit does.
-
-The timer works because `secondsOpen` is a signal. Each `update()` tells Angular that `CourseDetail`'s template needs refreshing.
-
-**Try it:** make `secondsOpen` a plain number. In `course-detail.ts`, change the field to `protected secondsOpen = 0;` and the interval to `setInterval(() => this.secondsOpen++, 1000)`. In `course-detail.html`, change `{{ secondsOpen() }}` to `{{ secondsOpen }}`. Save and view a course. The panel says "Open for 0 seconds" and stays there, with no error. The number *is* changing, but nothing tells Angular. Now click **Take a seat**: the click refreshes the component, and the timer jumps to the right value, then freezes again. Restore the signal before moving on.
-
----
-
-## OnPush: Why `SeatStatus` Updates
-
-`SeatStatus` receives the course as an input and derives its label:
+`SeatStatus` receives the course as an input and turns its seat count into a label:
 
 ```typescript
 export class SeatStatus {
@@ -260,11 +249,11 @@ export class SeatStatus {
 }
 ```
 
-*From `seat-status.ts`. A label derived from the course input.*
+*From `seat-status.ts`. A label derived from the course input, with no lifecycle hook.*
 
-Even when an update runs, Angular doesn't check every component. Every component in Angular 22 uses the **OnPush** strategy by default, which means it's checked only when it has a reason of its own: an input received a new value, a signal its template reads changed, an event fired in its template or a descendant's, or it was marked explicitly. Inputs are compared **by reference**: a different object counts as a new value; the same object with changed contents doesn't.
+The label has to follow the input every time it changes, not just the first time. Computing it in `ngOnInit` would be wrong: that hook runs once, so the label would be stuck at whatever the first course said. A signal input is a signal, so a `computed()` that reads it recalculates whenever a new course arrives.
 
-That's why `takeSeat()` builds a new object:
+`CourseDetail` sends a new course each time a seat is taken, building a new object rather than changing the old one:
 
 ```typescript
 protected takeSeat() {
@@ -274,50 +263,16 @@ protected takeSeat() {
 
 *From `course-detail.ts`. A new course object, with one seat fewer.*
 
-**Try it:** view Angular Foundations and click **Take a seat** three times. "Seats left" and the status move together: "Almost full: 2 left", then 1, then "Full", and the button disables. Each click puts a new object in the signal, so `SeatStatus` receives a new input value, its `computed()` recalculates, and it's checked.
+**Show it working:** view Angular Foundations and click **Take a seat** three times. "Seats left" and the status move together: "Almost full: 2 left", then 1, then "Full", and the button disables. The console shows no hooks running: `SeatStatus` isn't recreated, it just receives a new input value and its `computed()` recalculates.
 
-**Try it:** now mutate instead. Replace the body of `takeSeat()` with:
-
-```typescript
-const course = this.course();
-if (course) {
-  course.seatsLeft--;
-}
-```
-
-*Changing the existing object in place.*
-
-Save, view Angular Foundations and click **Take a seat**. "Seats left" drops to 2, because the click happened in `CourseDetail`'s template, so `CourseDetail` was checked and its binding read the new number. The status still says "Almost full: 3 left". `SeatStatus` received the *same object* as before, so OnPush saw no reason to check it, and the signal holding the course never changed, so its `computed()` had no reason to recalculate either. The screen is half-updated, with no error.
-
-That's the same rule the Component Communication and Services unit gave for a child: don't mutate shared objects. Immutable updates satisfy every reference check in Angular at once: signals, `computed()`, pure pipes and OnPush inputs. Restore the original `takeSeat()` before moving on.
-
----
-
-## How Signals Tell Angular Exactly What Changed
-
-When a template reads a signal, the signal records that component as a dependent. When the signal changes, Angular marks **exactly those components** for checking and schedules an update. Components nothing marked are skipped.
-
-The timer shows it. Every second, `secondsOpen` changes. Only `CourseDetail` reads it, so only `CourseDetail` is checked. `SeatStatus` sits inside it, but its input hasn't changed and it reads no signal that changed, so it's skipped, and `App`'s bindings aren't re-evaluated either. The work per change is proportional to what actually changed, not to the size of the app.
-
-### Watching It in Angular DevTools
-
-**Angular DevTools** is a browser extension for Chrome and Firefox that adds an **Angular** tab to the dev tools.
-
-- The **Components** view shows the live tree. Select `CourseDetail` and we can see its `courseId` input and the current values of its `course` and `secondsOpen` signals.
-- The **Profiler** records change detection while we use the app. Start a recording, let the timer tick a few times, click **Take a seat**, and stop. Each entry shows which components that update refreshed and how long each took. Compare a timer tick with the click: the click refreshes `SeatStatus` as well, because it received a new course; the tick doesn't.
-
-The Profiler is the quickest way to investigate a slow screen: a component that's checked far more often than expected, or takes long each time, is usually doing work in a template binding that belongs in a `computed()`.
-
-> **In older code:** applications depend on **Zone.js**, a library that patches browser APIs such as `setTimeout` and `addEventListener` so that Angular runs an update after any asynchronous activity, registered with `provideZoneChangeDetection()`. Components that opt out of OnPush declare `changeDetection: ChangeDetectionStrategy.Eager`, which checks them on every update that reaches them; before Angular 22 that was the default, named `ChangeDetectionStrategy.Default`.
+> **In older code:** components react to input changes in **`ngOnChanges`**, which Angular calls with a `SimpleChanges` object holding each changed input's `currentValue`, `previousValue` and `firstChange`. With signal inputs, a derived value becomes a `computed()`, and a side effect that should follow an input goes in an `effect()`.
 
 ---
 
 ## Key Takeaways
 
 - Hooks run in order: `constructor`, `ngOnInit`, `ngAfterViewInit`, then `ngOnDestroy` (followed by `DestroyRef` callbacks). An `@if` creates a new instance each time its condition becomes true.
-- Inputs aren't set in the constructor. Inject dependencies there; start work in `ngOnInit`. Values derived from inputs belong in `computed()`.
+- Inputs aren't set in the constructor. Inject dependencies there; start work in `ngOnInit`.
 - `ngAfterViewInit` is the first point the component's DOM exists.
 - Anything started outside Angular, such as an interval, must be stopped when the component is destroyed, with `DestroyRef.onDestroy()` beside the setup or in `ngOnDestroy`. Otherwise it keeps running and keeps the dead component alive.
-- Angular 22 apps are zoneless: updates are triggered by template events, signal changes, new input values and explicit marks. A plain property changed in a timer gives Angular no reason to look.
-- Components are OnPush by default: checked only when they have a reason of their own. Mutating an object passed as an input leaves the child stale; produce new objects.
-- Signals mark exactly the components that read them, and Angular DevTools' Profiler shows which components each update checked.
+- A value derived from an input belongs in a `computed()`, which follows every new input value; `ngOnInit` runs only once. Older code used `ngOnChanges` for this.
