@@ -7,7 +7,7 @@ A unit is one lesson. Each unit is a single folder with no topic subfolders. Eve
 ```
 <Unit>/
 ├── Notes/              001 - <Topic>.md, 002 - <Topic>.md, …
-├── Guided Examples/    one GCE for the unit, walking through its topics in order
+├── Guided Examples/    usually one GCE for the unit, walking through its topics in order
 ├── Labs/               at most two labs
 ├── Review/             Reading Questions.md
 └── Instructor/         Answer Key.md
@@ -43,6 +43,20 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 
 ---
 
+## GCE Conventions
+
+- **Overview paragraph.** Every GCE README has an overview right after *Running the Project*, before the first walkthrough section. It tells the reader what's coming and carries the ideas from the notes that the walkthrough relies on but doesn't explain, so a reader who skipped the notes still has the mental model.
+  - One paragraph, two at most. No code.
+  - It covers the problem the unit solves, its 2 to 4 core ideas, and how they fit together.
+  - It includes any gotcha the notes treat as essential, such as `track` in `@for` or pure pipes and mutation.
+  - It doesn't replace the notes or summarize every section.
+
+  For example, from 004:
+
+  > An Angular template is HTML with three kinds of extra power, and every section below uses one of them. **Control flow** blocks (`@if`, `@for`, `@switch`) decide which markup exists at all. `@for` needs a `track` expression so Angular can tell which row is which when the list changes, and reuse that row's DOM instead of rebuilding it. **Directives** add behavior to elements that already exist: a class binding toggles a CSS class, and a custom attribute directive packages behavior we can attach to any element. **Pipes** format a value for display without changing it. A pure pipe re-runs only when it receives a new value, which is why changing an array in place doesn't refresh what a pipe shows. Keep the three jobs apart (what exists, how it behaves, how it displays) and the rest of this project reads easily.
+
+---
+
 ## 001 - CLI and Hello World
 
 ### 000 - TypeScript for Angular *(pre-read)*
@@ -52,33 +66,41 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - Generics, enough to read `signal<T>()` and `get<T>()`
 - Strict mode, and strict null checks in particular
 
-### 001 - What Angular Is
+### 001 - The DOM and Single-Page Apps
+- The DOM: the tree of objects the browser builds from HTML
+- Working with it directly: `querySelector`, `textContent`, `classList`, `createElement` and `appendChild`, `addEventListener`
+- A traditional site, where each page comes from the server, vs. a single-page app, where JavaScript swaps the content
+- Why doing that by hand gets hard: application state and the DOM drift apart
+
+### 002 - What Angular Is
 - The single-page application model: one HTML page, with the app rendering everything after load
 - Framework vs. library: what Angular decides for you
 - Reading version-specific documentation
 
-### 002 - The Angular CLI
+### 003 - The Angular CLI
 - Installing the Angular CLI with npm
 - `ng new` and the choices it prompts for
 - `ng serve` and rebuilding on save
 - `ng generate` for components, services, and other building blocks
 - `ng test` running the spec files `ng generate` creates, as a first look ahead of unit 010
 
-### 003 - Project Anatomy and Bootstrapping
+### 004 - Project Anatomy and Bootstrapping
 - Anatomy of the generated project: `main.ts`, `app.config.ts`, the root component, `angular.json`, `public/`
 - The startup sequence: `index.html` → `main.ts` → `bootstrapApplication()` → root component
 - `app.config.ts` and the `provide*()` pattern: configuring framework features for the app
 - Organizing an application as it grows: feature folders and naming
 - In older code: NgModules and `bootstrapModule()`
 
-### 004 - Building the App
+### 005 - Building the App
 - `ng build` and what lands in `dist/`
 - `ng serve` vs. a production build
 - Ahead-of-time compilation: templates become JavaScript at build time
 - Reading chunk names in the build output
 - Deploying to any static host, with no Node server required
 
-**No lab.** The unit's GCE is its hands-on walkthrough.
+**Two GCEs, no lab.** The GCEs are the unit's hands-on walkthroughs.
+- **DOM Primer:** a plain `index.html` and `main.js` with no npm and no build step, opened directly in a browser. It renders a course list from an array, handles a click, and switches between two "pages" on `hashchange`. It covers topic 001 only.
+- **Hello World:** the CLI project, covering topics 002–005.
 
 ---
 
@@ -90,32 +112,34 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - Inline vs. external templates and styles
 - Style encapsulation, and why a component's styles stay inside it
 - Composing components by nesting selectors
+- A first look at a template talking to its class: `{{ }}` to display a plain property and `( )` to call a method on click, with the full treatment in unit 003
 
-### 002 - Content Projection
-- `<ng-content>` for passing markup into a component
-- Multi-slot projection with `select`
-- When to project content vs. build the markup inside the child
-
-### 003 - Dependency Injection
+### 002 - Dependency Injection
 - Why a class receives its dependencies instead of creating them
 - `@Service()`: a class Angular creates once and shares across the app
 - `inject()`, and where it can be called
 - How Angular resolves a dependency
-- The `providers` array in `app.config.ts`, revisited from unit 001
 - In older code: `@Injectable({ providedIn: 'root' })`, and constructor injection
+
+### 003 - Providers and the Injector Hierarchy
+- Providing vs. injecting: a provider tells an injector how to create something, and `inject()` asks for it
+- Ways to provide: `@Service()`, the `providers` array in `app.config.ts` (revisited from unit 001), and a component's `providers`
+- The injector hierarchy following the component tree. A component-level provider gives each component instance its own copy; stated in a sentence or two, without a worked example, since there's no stateful service yet.
+- The trap: listing a shared service in a component's `providers` "to make it available" creates a separate copy, and services never go in `imports`
+- In older code: `@Injectable()` without `providedIn`, registered in a `providers` array
 
 **Lab: Components**
 - **Starter:** a new CLI project whose root component renders a single heading.
 - **Build:** a course catalog page made of two generated child components nested in the root, each rendering its own properties.
 - **In scope:** `ng generate component`; `@Component` metadata (`selector`, `templateUrl`, `styleUrl`, `imports`); nesting by selector; interpolation of plain class properties; component-scoped styles.
-- **Out of scope:** signals; any binding other than interpolation; inputs and outputs; services and `inject()`; content projection; control flow; routing.
+- **Out of scope:** signals; any binding other than interpolation; inputs and outputs; services and `inject()`; providers; content projection; control flow; routing.
 
 ---
 
 ## 003 - Signals and Data Binding
 
 ### 001 - How Angular Updates the Screen
-- The problem: a value changes but the screen doesn't
+- The problem: a value changes but the screen doesn't, such as a plain property changed from a timer
 - What happens between a value changing and the DOM changing
 - Vocabulary: change detection, the component tree
 - Why Angular needs to be told what changed, which is the job signals do
@@ -133,11 +157,18 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - Two-way binding with `[( )]`, including `[(ngModel)]` on a signal
 - Template reference variables
 
+### 004 - Change Detection
+- What change detection does: passes over the component tree, refreshing only the DOM that changed
+- Zoneless change detection, the default for new projects, and what triggers a view update
+- How signals tell Angular exactly what changed
+- Inspecting updates with Angular DevTools
+- In older code: Zone.js
+
 **Lab: Data Binding**
 - **Starter:** a course card component that displays one hardcoded course as static text.
 - **Build:** make the card interactive, with all its state in signals: buttons that change the seat count, a field bound two ways, and a computed total.
 - **In scope:** `signal()`, `.set()`, `.update()`, `computed()`; interpolation; property binding; event binding with `$event`; `[(ngModel)]` with `FormsModule`; a template reference variable.
-- **Out of scope:** `effect()`; inputs, outputs and `model()`; services; control flow; pipes; class and style bindings; form validation.
+- **Out of scope:** `effect()`; inputs, outputs and `model()`; services; control flow; pipes; class and style bindings; form validation; setting `changeDetection` on a component.
 
 ---
 
@@ -184,17 +215,17 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - Why a child shouldn't mutate a parent's object
 - In older code: `@Input()`, and `@Output()` with `EventEmitter`
 
-### 002 - Services and Shared State
+### 002 - Content Projection
+- `<ng-content>` for passing markup into a component
+- Multi-slot projection with `select`
+- Projected content belongs to the parent: its bindings and styles are the parent's
+- Input or projection: an input when the child decides the layout, projection when the parent decides what goes inside
+
+### 003 - Services and Shared State
 - When passing data up and down the tree becomes too burdensome
 - Separation of concerns: what belongs in a component and what belongs in a service
 - Services that hold shared state in signals, exposed read-only
-- `@Service()` services as app-wide singletons
-
-### 003 - The Injector Hierarchy
-- The injector hierarchy following the component tree: root vs. component-level providers
-- A component-level provider gives each component instance its own copy
-- `@Service({ autoProvided: false })` for a service that exists only where it's provided
-- Injection tokens for values that aren't classes
+- `@Service()` services as app-wide singletons, and a component-level provider (from unit 002) for state that belongs to one part of the screen
 
 **Lab: Parent-Child Communication**
 - **Starter:** a course list parent that holds the catalog in a signal, and an empty course card child.
@@ -206,11 +237,11 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - **Starter:** two sibling components, a course list and an enrollment summary, each keeping its own copy of the enrolled courses, so they disagree on screen.
 - **Build:** move the enrolled courses into a root service so both components agree, then provide the service at component level once to see each component get its own instance.
 - **In scope:** `ng generate service`; `@Service()`; `inject()`; a private writable signal exposed with `asReadonly()`; `computed()` in a service; a component-level `providers` entry.
-- **Out of scope:** HTTP; RxJS and `BehaviorSubject`; injection tokens; `@Injectable`; `autoProvided: false`; state management libraries; `effect()`.
+- **Out of scope:** HTTP; RxJS and `BehaviorSubject`; `@Injectable`; `autoProvided: false`; state management libraries; `effect()`.
 
 ---
 
-## 006 - Lifecycle and Change Detection
+## 006 - Component Lifecycle
 
 ### 001 - Lifecycle Hooks
 - `ngOnInit`, and what belongs there rather than in the constructor
@@ -218,14 +249,6 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - `ngAfterViewInit`
 - The remaining hooks, as a short list
 - In older code: `ngOnChanges`, and the signal-based alternative
-
-### 002 - Change Detection
-- What change detection does: keeping the view in sync with state
-- Zoneless change detection, the default for new projects, and what triggers a view update
-- OnPush, the default since Angular 22: when a component is re-checked
-- How signals tell Angular exactly what changed
-- Inspecting updates with Angular DevTools
-- In older code: Zone.js and `ChangeDetectionStrategy.Eager`
 
 **Lab: Lifecycle Hooks**
 - **Starter:** a parent with a button that shows and hides a course detail child component.
@@ -249,7 +272,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 ### 002 - Lazy Loading
 - Lazy-loading components with `loadComponent`
 - `loadChildren` for a group of routes
-- Finding the lazy chunk in `ng build` output, from 001/004
+- Finding the lazy chunk in `ng build` output, from 001/005
 
 ### 003 - Route Guards
 - Functional route guards with `CanActivateFn`
@@ -372,18 +395,20 @@ Not yet scoped. These are outside the foundations course:
 
 ## Sequencing Notes
 
-- **The TypeScript pre-read is an optional refresher.** TypeScript is covered elsewhere in the program, but associates who come from Java benefit from a reminder about decorators, generics and strict null checks. It's numbered `000` so unit 001's topics keep their numbers.
-- **Unit 002 teaches only the basics of DI**: `@Service()`, `inject()`, and a stateless service. The injector hierarchy and injection tokens wait for unit 005, where there's a stateful service worth scoping.
-- **Content projection sits with Components** because it's a way of composing components and needs neither inputs nor services.
-- **Signals and Data Binding are one unit**, because signals hold the state and binding is how it reaches the template. The unit opens with how Angular updates the screen, so signals arrive as the answer to a problem.
+- **The TypeScript pre-read is an optional refresher.** TypeScript is covered elsewhere in the program, but associates who come from Java benefit from a reminder about decorators, generics and strict null checks. It's numbered `000` because it sits outside the unit's sequence.
+- **The DOM primer opens unit 001.** A short look at the plain DOM API shows what a single-page app does under the hood, so *What Angular Is* can explain what Angular automates. Its GCE is plain HTML and JavaScript, so it needs no tooling.
+- **Unit 002 is the whole of DI**: injecting and providing together, including the injector hierarchy. Its services are stateless, so per-component copies are only stated. Unit 005 shows them on a stateful service, and its Services lab practices them. Provider objects (`{ provide, useValue }`) first appear in unit 010, where tests use them to supply test doubles, and are explained there.
+- **Unit 002 previews binding.** Interpolation and a click handler on plain properties let its components do something. Unit 003 teaches binding in full, and opens with the case the preview can't handle: a plain property changed from a timer.
+- **Signals and Data Binding are one unit, and change detection joins them**, because signals hold the state, binding is how it reaches the template, and change detection is how Angular decides what to refresh. The unit opens with how Angular updates the screen, so signals arrive as the answer to a problem.
 - **Pipes join Control Flow and Directives** as template tools. A custom pipe and a custom directive share a lab.
+- **Content projection sits with Component Communication**, as the third way a parent hands something to a child: inputs pass values, outputs pass events back, and projection passes markup. With inputs already taught, the notes can answer the real design question, input or projection.
 - **Services follow Component Communication**, so shared-state services arrive as the answer to passing data through too many layers.
-- **Lifecycle and Change Detection follows Communication**, so there's a real component tree to reason about. The OnPush default links back to why a child shouldn't mutate a parent's object.
+- **Component Lifecycle follows Communication**, so there's a real component tree to reason about. It's the smallest unit by choice: lifecycle doesn't belong with services, and nothing else fits.
 - **RxJS is folded into HttpClient** as its first topic, trimmed to what HTTP code needs: what an observable is, three ways to consume one, and `map` and `catchError`. Subjects appear only as an "In older code" callout, because signals now do their job in services. There's no separate RxJS lab; associates practice these in the HttpClient lab. This cut the outline from eleven units to ten.
 - **Forms follows HttpClient**, so a form can submit to the Course API. The notes cover all three form systems; signal forms are stable as of Angular 22. The lab uses template-driven forms, the simplest of the three, because they build directly on `[(ngModel)]` from unit 003.
 - **Lazy loading and interceptors have no lab steps.** Each is close to a one-line change, so the notes and the GCE cover them.
 - **Testing comes last** so it can test components, services and HTTP calls. It uses Vitest, the CLI default for new projects since Angular 21. Karma is still supported for existing projects, but nothing in the course uses it.
-- **Services use `@Service()`**, the decorator Angular 22 introduced and `ng generate service` produces. `@Injectable({ providedIn: 'root' })` gets an "In older code" callout in 002/003.
+- **Services use `@Service()`**, the decorator Angular 22 introduced and `ng generate service` produces. `@Injectable({ providedIn: 'root' })` gets an "In older code" callout in 002/002.
 - **Legacy syntax gets one short "In older code" callout**, placed in the topic that teaches its replacement. There are no legacy labs and no legacy code beyond a single snippet. This is a deliberate choice: associates placed on client projects will meet legacy code, but the course has no time to teach two ways.
 - **Labs stand alone** and don't build on each other (see Lab Guardrails).
-- **Cut:** NgModules as a topic, dynamic components, Webpack, Angular version history, bundle internals (budgets, source maps, minification), structural directives, and impure pipes.
+- **Cut:** OnPush and change detection strategies, injection tokens, `@Service({ autoProvided: false })`, provider objects outside testing (`useClass`, `useFactory`, `useExisting`), NgModules as a topic, dynamic components, Webpack, Angular version history, bundle internals (budgets, source maps, minification), structural directives, and impure pipes.

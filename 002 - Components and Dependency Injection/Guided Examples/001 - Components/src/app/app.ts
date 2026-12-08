@@ -9,4 +9,7 @@ import { Card } from './shared/card/card';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {}
+export class App {
+
+
+}

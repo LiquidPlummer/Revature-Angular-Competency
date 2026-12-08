@@ -282,18 +282,18 @@ See the checklist in §9.
 
 **"Advanced topic" pointers.** These now point at units that exist:
 - ~~Building & the Bundle, line 202~~ ✅ fixed in 001/004 (now points to the Routing unit)
-- Services & DI, line 263 → 005/003
+- ~~Services & DI, line 263 → 005/003~~ ✅ fixed in the 005 rewrite
 - ~~Forms, line 212 → 009/002 (custom validators)~~ ✅ fixed in the 009 rewrite
 - ~~HTTP & Async Data, lines 34 and 348 → 008/004 (interceptors)~~ ✅ fixed in the 008 rewrite
 - ~~Routing & Navigation, line 386 → 007/002 (lazy loading)~~ ✅ fixed in the 007 rewrite
 
 **Lab-to-lab references.** About 30 "Lab N" references across the lab READMEs (D5). The ones that also embed outdated assumptions:
-- Signals lab: built entirely on "Lab 3's finished state" (retired).
+- ~~Signals lab: built entirely on "Lab 3's finished state"~~ ✅ retired; deleted with `_archive/`
 - ~~Lifecycle lab, line 34: explains `ngOnChanges` as "decorator-era", relative to Lab 4~~ ✅ fixed in the 006 rebuild
 - ~~Routing lab, lines 24 and 265: rely on HttpClient and `catchError`~~ ✅ fixed in the 007 rebuild
 - ~~Route Guards lab, line 23: ships with the Routing lab's finished state~~ ✅ fixed in the 007 rebuild
 
-**Root README.** Its coverage table, lab summaries and gaps list move into the outline (§2, item 10) before the README is replaced.
+~~**Root README.** Its coverage table, lab summaries and gaps list move into the outline (§2, item 10) before the README is replaced.~~ ✅ replaced in Phase 3
 
 ---
 

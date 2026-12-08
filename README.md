@@ -71,20 +71,164 @@ It keeps its data in memory, so restarting it resets the catalog to its five sta
 
 ## Units
 
-| Unit | Topics | Guided example | Labs | Time |
-|---|---|---|---|---|
-| [001 - CLI and Hello World](001%20-%20CLI%20and%20Hello%20World/) | TypeScript for Angular (pre-read), what Angular is, the Angular CLI, project anatomy and bootstrapping, building the app | [Hello World](001%20-%20CLI%20and%20Hello%20World/Guided%20Examples/001%20-%20Hello%20World/) | none: the guided example is the hands-on part | ~3 h |
-| [002 - Components and Dependency Injection](002%20-%20Components%20and%20Dependency%20Injection/) | Components, content projection, dependency injection | [Components](002%20-%20Components%20and%20Dependency%20Injection/Guided%20Examples/001%20-%20Components/) | [Components](002%20-%20Components%20and%20Dependency%20Injection/Labs/001%20-%20Components/) | ~3 h |
-| [003 - Signals and Data Binding](003%20-%20Signals%20and%20Data%20Binding/) | How Angular updates the screen, signals, data binding | [Signals](003%20-%20Signals%20and%20Data%20Binding/Guided%20Examples/001%20-%20Signals/) | [Data Binding](003%20-%20Signals%20and%20Data%20Binding/Labs/001%20-%20Data%20Binding/) | ~3.5 h |
-| [004 - Control Flow, Directives and Pipes](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/) | Built-in control flow, attribute directives, pipes | [Directives](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Guided%20Examples/001%20-%20Directives/) | [Control Flow](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Labs/001%20-%20Control%20Flow/), [Pipes and Directives](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Labs/002%20-%20Pipes%20and%20Directives/) | ~4 h |
-| [005 - Component Communication and Services](005%20-%20Component%20Communication%20and%20Services/) | Inputs, outputs and models; services and shared state; the injector hierarchy | [Services](005%20-%20Component%20Communication%20and%20Services/Guided%20Examples/001%20-%20Services/) | [Parent-Child Communication](005%20-%20Component%20Communication%20and%20Services/Labs/001%20-%20Parent-Child%20Communication/), [Services](005%20-%20Component%20Communication%20and%20Services/Labs/002%20-%20Services/) | ~4 h |
-| [006 - Lifecycle and Change Detection](006%20-%20Lifecycle%20and%20Change%20Detection/) | Lifecycle hooks, change detection | [Lifecycle](006%20-%20Lifecycle%20and%20Change%20Detection/Guided%20Examples/001%20-%20Lifecycle/) | [Lifecycle Hooks](006%20-%20Lifecycle%20and%20Change%20Detection/Labs/001%20-%20Lifecycle%20Hooks/) | ~2.5 h |
-| [007 - Routing](007%20-%20Routing/) | Routes and navigation, lazy loading, route guards | [Routing](007%20-%20Routing/Guided%20Examples/001%20-%20Routing/) | [Routing](007%20-%20Routing/Labs/001%20-%20Routing/), [Route Guards](007%20-%20Routing/Labs/002%20-%20Route%20Guards/) | ~4 h |
-| [008 - HttpClient](008%20-%20HttpClient/) | Observables for HTTP, making requests, errors and async state, interceptors | [HttpClient](008%20-%20HttpClient/Guided%20Examples/001%20-%20HttpClient/) | [HttpClient](008%20-%20HttpClient/Labs/001%20-%20HttpClient/) | ~4 h |
-| [009 - Forms](009%20-%20Forms/) | Template-driven forms, reactive forms, signal forms | [Forms](009%20-%20Forms/Guided%20Examples/001%20-%20Forms/) | [Forms](009%20-%20Forms/Labs/001%20-%20Forms/) | ~3 h |
-| [010 - Testing](010%20-%20Testing/) | Running tests with Vitest, testing components, testing services and HTTP | [Testing](010%20-%20Testing/Guided%20Examples/001%20-%20Testing/) | [Testing](010%20-%20Testing/Labs/001%20-%20Testing/) | ~3.5 h |
+Take the units in order. Each section below links to everything in that unit, in the order we work through it.
 
-*The ten units in order. Times are planning estimates covering the notes, the guided example, the labs and the review questions; unit 001 includes about an hour for the pre-read.*
+| Unit | Topics | Time |
+|---|---|---|
+| [001 - CLI and Hello World](#001---cli-and-hello-world) | TypeScript pre-read, what Angular is, the Angular CLI, project anatomy and bootstrapping, building the app | ~3 h |
+| [002 - Components and Dependency Injection](#002---components-and-dependency-injection) | Components, content projection, dependency injection | ~3 h |
+| [003 - Signals and Data Binding](#003---signals-and-data-binding) | How Angular updates the screen, signals, data binding | ~3.5 h |
+| [004 - Control Flow, Directives and Pipes](#004---control-flow-directives-and-pipes) | Built-in control flow, attribute directives, pipes | ~4 h |
+| [005 - Component Communication and Services](#005---component-communication-and-services) | Inputs, outputs and models; services and shared state; the injector hierarchy | ~4 h |
+| [006 - Lifecycle and Change Detection](#006---lifecycle-and-change-detection) | Lifecycle hooks, change detection | ~2.5 h |
+| [007 - Routing](#007---routing) | Routes and navigation, lazy loading, route guards | ~4 h |
+| [008 - HttpClient](#008---httpclient) | Observables for HTTP, making requests, errors and async state, interceptors | ~4 h |
+| [009 - Forms](#009---forms) | Template-driven forms, reactive forms, signal forms | ~3 h |
+| [010 - Testing](#010---testing) | Running tests with Vitest, testing components, testing services and HTTP | ~3.5 h |
+
+*The ten units. Times are planning estimates covering the notes, the guided example, the labs and the reading questions; unit 001 includes about an hour for the pre-read.*
+
+### 001 - CLI and Hello World
+
+**Notes**
+
+- [000 - TypeScript for Angular (pre-read)](001%20-%20CLI%20and%20Hello%20World/Notes/000%20-%20TypeScript%20for%20Angular%20%28pre-read%29.md)
+- [001 - What Angular Is](001%20-%20CLI%20and%20Hello%20World/Notes/001%20-%20What%20Angular%20Is.md)
+- [002 - The Angular CLI](001%20-%20CLI%20and%20Hello%20World/Notes/002%20-%20The%20Angular%20CLI.md)
+- [003 - Project Anatomy and Bootstrapping](001%20-%20CLI%20and%20Hello%20World/Notes/003%20-%20Project%20Anatomy%20and%20Bootstrapping.md)
+- [004 - Building the App](001%20-%20CLI%20and%20Hello%20World/Notes/004%20-%20Building%20the%20App.md)
+
+**Guided example:** [Hello World](001%20-%20CLI%20and%20Hello%20World/Guided%20Examples/001%20-%20Hello%20World/README.md)
+
+**Labs:** none; the guided example is the hands-on part.
+
+**Review:** [Reading Questions](001%20-%20CLI%20and%20Hello%20World/Review/Reading%20Questions.md)
+
+### 002 - Components and Dependency Injection
+
+**Notes**
+
+- [001 - Components](002%20-%20Components%20and%20Dependency%20Injection/Notes/001%20-%20Components.md)
+- [002 - Content Projection](002%20-%20Components%20and%20Dependency%20Injection/Notes/002%20-%20Content%20Projection.md)
+- [003 - Dependency Injection](002%20-%20Components%20and%20Dependency%20Injection/Notes/003%20-%20Dependency%20Injection.md)
+
+**Guided example:** [Components](002%20-%20Components%20and%20Dependency%20Injection/Guided%20Examples/001%20-%20Components/README.md)
+
+**Labs:** [Components](002%20-%20Components%20and%20Dependency%20Injection/Labs/001%20-%20Components/README.md)
+
+**Review:** [Reading Questions](002%20-%20Components%20and%20Dependency%20Injection/Review/Reading%20Questions.md)
+
+### 003 - Signals and Data Binding
+
+**Notes**
+
+- [001 - How Angular Updates the Screen](003%20-%20Signals%20and%20Data%20Binding/Notes/001%20-%20How%20Angular%20Updates%20the%20Screen.md)
+- [002 - Signals](003%20-%20Signals%20and%20Data%20Binding/Notes/002%20-%20Signals.md)
+- [003 - Data Binding](003%20-%20Signals%20and%20Data%20Binding/Notes/003%20-%20Data%20Binding.md)
+
+**Guided example:** [Signals](003%20-%20Signals%20and%20Data%20Binding/Guided%20Examples/001%20-%20Signals/README.md)
+
+**Labs:** [Data Binding](003%20-%20Signals%20and%20Data%20Binding/Labs/001%20-%20Data%20Binding/README.md)
+
+**Review:** [Reading Questions](003%20-%20Signals%20and%20Data%20Binding/Review/Reading%20Questions.md)
+
+### 004 - Control Flow, Directives and Pipes
+
+**Notes**
+
+- [001 - Built-in Control Flow](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Notes/001%20-%20Built-in%20Control%20Flow.md)
+- [002 - Attribute Directives](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Notes/002%20-%20Attribute%20Directives.md)
+- [003 - Pipes](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Notes/003%20-%20Pipes.md)
+
+**Guided example:** [Directives](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Guided%20Examples/001%20-%20Directives/README.md)
+
+**Labs:** [Control Flow](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Labs/001%20-%20Control%20Flow/README.md), [Pipes and Directives](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Labs/002%20-%20Pipes%20and%20Directives/README.md)
+
+**Review:** [Reading Questions](004%20-%20Control%20Flow,%20Directives%20and%20Pipes/Review/Reading%20Questions.md)
+
+### 005 - Component Communication and Services
+
+**Notes**
+
+- [001 - Inputs, Outputs and Models](005%20-%20Component%20Communication%20and%20Services/Notes/001%20-%20Inputs,%20Outputs%20and%20Models.md)
+- [002 - Services and Shared State](005%20-%20Component%20Communication%20and%20Services/Notes/002%20-%20Services%20and%20Shared%20State.md)
+- [003 - The Injector Hierarchy](005%20-%20Component%20Communication%20and%20Services/Notes/003%20-%20The%20Injector%20Hierarchy.md)
+
+**Guided example:** [Services](005%20-%20Component%20Communication%20and%20Services/Guided%20Examples/001%20-%20Services/README.md)
+
+**Labs:** [Parent-Child Communication](005%20-%20Component%20Communication%20and%20Services/Labs/001%20-%20Parent-Child%20Communication/README.md), [Services](005%20-%20Component%20Communication%20and%20Services/Labs/002%20-%20Services/README.md)
+
+**Review:** [Reading Questions](005%20-%20Component%20Communication%20and%20Services/Review/Reading%20Questions.md)
+
+### 006 - Lifecycle and Change Detection
+
+**Notes**
+
+- [001 - Lifecycle Hooks](006%20-%20Lifecycle%20and%20Change%20Detection/Notes/001%20-%20Lifecycle%20Hooks.md)
+- [002 - Change Detection](006%20-%20Lifecycle%20and%20Change%20Detection/Notes/002%20-%20Change%20Detection.md)
+
+**Guided example:** [Lifecycle](006%20-%20Lifecycle%20and%20Change%20Detection/Guided%20Examples/001%20-%20Lifecycle/README.md)
+
+**Labs:** [Lifecycle Hooks](006%20-%20Lifecycle%20and%20Change%20Detection/Labs/001%20-%20Lifecycle%20Hooks/README.md)
+
+**Review:** [Reading Questions](006%20-%20Lifecycle%20and%20Change%20Detection/Review/Reading%20Questions.md)
+
+### 007 - Routing
+
+**Notes**
+
+- [001 - Routes and Navigation](007%20-%20Routing/Notes/001%20-%20Routes%20and%20Navigation.md)
+- [002 - Lazy Loading](007%20-%20Routing/Notes/002%20-%20Lazy%20Loading.md)
+- [003 - Route Guards](007%20-%20Routing/Notes/003%20-%20Route%20Guards.md)
+
+**Guided example:** [Routing](007%20-%20Routing/Guided%20Examples/001%20-%20Routing/README.md)
+
+**Labs:** [Routing](007%20-%20Routing/Labs/001%20-%20Routing/README.md), [Route Guards](007%20-%20Routing/Labs/002%20-%20Route%20Guards/README.md)
+
+**Review:** [Reading Questions](007%20-%20Routing/Review/Reading%20Questions.md)
+
+### 008 - HttpClient
+
+**Notes**
+
+- [001 - Observables for HTTP](008%20-%20HttpClient/Notes/001%20-%20Observables%20for%20HTTP.md)
+- [002 - Making Requests](008%20-%20HttpClient/Notes/002%20-%20Making%20Requests.md)
+- [003 - Errors and Async State](008%20-%20HttpClient/Notes/003%20-%20Errors%20and%20Async%20State.md)
+- [004 - Interceptors](008%20-%20HttpClient/Notes/004%20-%20Interceptors.md)
+
+**Guided example:** [HttpClient](008%20-%20HttpClient/Guided%20Examples/001%20-%20HttpClient/README.md)
+
+**Labs:** [HttpClient](008%20-%20HttpClient/Labs/001%20-%20HttpClient/README.md)
+
+**Review:** [Reading Questions](008%20-%20HttpClient/Review/Reading%20Questions.md)
+
+### 009 - Forms
+
+**Notes**
+
+- [001 - Template-Driven Forms](009%20-%20Forms/Notes/001%20-%20Template-Driven%20Forms.md)
+- [002 - Reactive Forms](009%20-%20Forms/Notes/002%20-%20Reactive%20Forms.md)
+- [003 - Signal Forms](009%20-%20Forms/Notes/003%20-%20Signal%20Forms.md)
+
+**Guided example:** [Forms](009%20-%20Forms/Guided%20Examples/001%20-%20Forms/README.md)
+
+**Labs:** [Forms](009%20-%20Forms/Labs/001%20-%20Forms/README.md)
+
+**Review:** [Reading Questions](009%20-%20Forms/Review/Reading%20Questions.md)
+
+### 010 - Testing
+
+**Notes**
+
+- [001 - Running Tests with Vitest](010%20-%20Testing/Notes/001%20-%20Running%20Tests%20with%20Vitest.md)
+- [002 - Testing Components](010%20-%20Testing/Notes/002%20-%20Testing%20Components.md)
+- [003 - Testing Services and HTTP](010%20-%20Testing/Notes/003%20-%20Testing%20Services%20and%20HTTP.md)
+
+**Guided example:** [Testing](010%20-%20Testing/Guided%20Examples/001%20-%20Testing/README.md)
+
+**Labs:** [Testing](010%20-%20Testing/Labs/001%20-%20Testing/README.md)
+
+**Review:** [Reading Questions](010%20-%20Testing/Review/Reading%20Questions.md)
 
 ---
 
