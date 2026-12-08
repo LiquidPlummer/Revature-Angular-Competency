@@ -47,9 +47,8 @@ Angular relies on reference comparison almost everywhere it asks "did this chang
 
 - A **signal** compares its new value with its old one by reference.
 - A **pure pipe** re-runs only when its input's reference changes.
-- An **OnPush** component is re-checked when an input receives a new reference.
 
-So **mutating in place is invisible to all three**, and producing a new array or object is the fix for all three at once:
+So **mutating in place is invisible to both**, and producing a new array or object is the fix for both at once:
 
 ```typescript
 // Wrong: same array, so the signal never finds out
@@ -100,7 +99,7 @@ Discussion point: contrast React, which provides rendering and leaves routing, H
 | `ngOnChanges` | `computed()` over a signal input |
 | Class-based guards implementing `CanActivate` | `CanActivateFn` functions |
 | `BehaviorSubject` holding service state | A private signal exposed with `asReadonly()` |
-| Zone.js, `ChangeDetectionStrategy.Default` | Zoneless, OnPush by default |
+| Zone.js | Zoneless change detection |
 | Karma and Jasmine | Vitest |
 
 ---
@@ -213,30 +212,13 @@ Discussion point: `encapsulation: ViewEncapsulation.None` doesn't make a compone
 
 ---
 
-**Q4:** What does content projection let a component do that building all its markup in its own template can't, and how do we decide which approach a component needs?
-
-**A:** **Content projection** lets the component supply the **frame** while the parent supplies what goes inside. The child marks slots with `<ng-content>`, and whatever the parent writes between the child's tags renders there. `select` creates named slots by CSS selector.
-
-```html
-<div class="card">
-  <header><ng-content select="[card-title]" /></header>
-  <div class="card-body"><ng-content /></div>
-</div>
-```
-
-The deciding question is who should decide what appears. A component that always renders the same structure (a course card showing title, instructor and start date) **builds its markup itself**. A container whose content differs in every use (a card frame, a modal, a page section) **projects content**.
-
-Discussion point: projected markup is styled by the parent that wrote it, not the child that displays it, because encapsulation follows the template that created the element. Content matching no slot is discarded silently.
-
----
-
-**Q5:** What signals that part of a template should become its own component, and when is extracting one a mistake?
+**Q4:** What signals that part of a template should become its own component, and when is extracting one a mistake?
 
 **A:** Extract when markup is **reused** (the second copy should become a component), when a template **stops fitting on a screen**, or when a component has taken on more than **one clear job**. Extraction is a mistake when it's done for its own sake: a component holding a few lines of markup used once adds indirection without benefit. The same instincts apply to good function boundaries.
 
 ---
 
-## Signals
+## Signals and Change Detection
 
 **Q1:** Without a framework, why does keeping the screen in agreement with our data get harder as an app grows, and what does a declarative template move out of our code?
 
@@ -305,6 +287,19 @@ seatsLeft = computed(() => this.capacity() - this.seatsTaken());
 ```
 
 Discussion point: the rule of thumb is "is this producing a value? Use `computed()`."
+
+---
+
+**Q7:** How do signals let Angular do work in proportion to what changed rather than to the size of the app?
+
+**A:** When a template reads a signal, the signal records that component as a **dependent**. When the signal changes, Angular marks **exactly those components** and schedules a pass that refreshes them, skipping components nothing marked. Without that information, a framework has to check everything to find what differs. With it, Angular is told where the changes are.
+
+```
+Without precise information:  something happened  →  check everything  →  find what differs
+With signals:                 seatsTaken changed   →  mark its readers  →  refresh only them
+```
+
+Discussion point: Angular DevTools' **Profiler** makes this visible, showing which components each pass refreshed and how long each took. A component refreshed far more often than expected, or slow each time, usually has work in a template binding that belongs in a `computed()`.
 
 ---
 
@@ -581,7 +576,7 @@ export class SeatPicker {
 
 **Q5:** An input signal is read-only, yet a child can still change its parent's data through it. How, and why is that a problem even when part of the screen updates?
 
-**A:** The input signal can't be set, but the **object** it holds is the parent's own object, passed **by reference**. So `this.course().seatsLeft = 0` changes the parent's data. The parent's signal still holds the same objects, so it concludes nothing changed: every `computed()` derived from it keeps its old value, OnPush components that receive it aren't re-checked, and the owner's logic never runs. The screen ends up **half-updated**, and ownership blurs, since any child might be the one changing the data.
+**A:** The input signal can't be set, but the **object** it holds is the parent's own object, passed **by reference**. So `this.course().seatsLeft = 0` changes the parent's data. The parent's signal still holds the same objects, so it concludes nothing changed: every `computed()` derived from it keeps its old value, and the owner's logic never runs. The screen ends up **half-updated**, and ownership blurs, since any child might be the one changing the data.
 
 ```typescript
 // Wrong: the child mutates
@@ -590,6 +585,23 @@ this.course().seatsLeft -= this.seats();
 // Right: the child requests, the owner updates with new objects
 this.enrollRequested.emit({ courseId: this.course().id, seats: this.seats() });
 ```
+
+---
+
+**Q6:** What does content projection let a component do that building all its markup in its own template can't, and how do we decide which approach a component needs?
+
+**A:** **Content projection** lets the component supply the **frame** while the parent supplies what goes inside. The child marks slots with `<ng-content>`, and whatever the parent writes between the child's tags renders there. `select` creates named slots by CSS selector.
+
+```html
+<div class="card">
+  <header><ng-content select="[card-title]" /></header>
+  <div class="card-body"><ng-content /></div>
+</div>
+```
+
+The deciding question is who should decide what appears. A component that always renders the same structure (a course card showing title, instructor and start date) **builds its markup itself**. A container whose content differs in every use (a card frame, a modal, a page section) **projects content**.
+
+Discussion point: projected markup is styled by the parent that wrote it, not the child that displays it, because encapsulation follows the template that created the element. Content matching no slot is discarded silently.
 
 ---
 
@@ -690,25 +702,7 @@ Discussion point: older services do the same with a private `BehaviorSubject` ex
 
 ---
 
-**Q9:** Why does a configuration object need an injection token to be injected, and what does a token offer over simply exporting a constant?
-
-**A:** DI looks dependencies up by a **key**. For a service, the class is the key. A plain object, string or number has no class, and a TypeScript **interface can't be a key** because interfaces disappear at compile time. An **`InjectionToken<T>`** is that key, and its type parameter types what `inject()` returns. Unlike a constant, a token is **resolved through the injector hierarchy**, so a provider can replace its value for a build, a test or one part of the tree without the injecting code changing.
-
-```typescript
-export const CATALOG_CONFIG = new InjectionToken<CatalogConfig>('catalog config');
-
-// app.config.ts
-{ provide: CATALOG_CONFIG, useValue: { term: 'Spring 2027', maxSeatsPerEnrollment: 4 } }
-
-// any class
-private config = inject(CATALOG_CONFIG);
-```
-
-Discussion point: the same `{ provide, useValue }` shape is how tests swap a real service for a test double.
-
----
-
-## Lifecycle Hooks and Change Detection
+## Lifecycle Hooks
 
 **Q1:** Why does a component start its work in `ngOnInit` rather than in its constructor?
 
@@ -764,21 +758,6 @@ isFull = computed(() => this.course().seatsLeft === 0);
 ```
 
 Discussion point: older code reacts to input changes in `ngOnChanges(changes: SimpleChanges)`. With signal inputs, derived values become `computed()`, and side effects that should follow an input go in an `effect()`.
-
----
-
-**Q5:** Components are OnPush by default in Angular 22. What gives an OnPush component a reason to be checked, and why is it safe for Angular to skip it otherwise?
-
-**A:** An **OnPush** component is checked only when:
-
-- one of its **inputs** receives a new value, compared **by reference**;
-- a **signal** its template reads changes;
-- an **event** bound in its own template, or a descendant's, fires;
-- it's **marked explicitly**, for example by the `async` pipe.
-
-If none of those happened, nothing its template depends on can have changed, provided data is held in signals and updated immutably. Signals make this precise: a signal records which components read it, so a change marks **exactly those components**, and Angular does work in proportion to what changed rather than to the size of the app.
-
-Discussion point: a parent that mutates an object it already passed to an OnPush child updates its own template but not the child's, because the child's input received the same reference. `changeDetection: ChangeDetectionStrategy.Eager` opts a component out; before Angular 22 that was the default (`ChangeDetectionStrategy.Default`). Angular DevTools' **Profiler** shows which components each pass checked.
 
 ---
 
@@ -919,7 +898,7 @@ Discussion point: laziness is per subscriber, so every subscription sends its ow
 
 **Q3:** When is `toSignal()` the better way to consume an HTTP observable, and when is `subscribe()`?
 
-**A:** **`toSignal()`** suits data a component **displays**: it subscribes, holds the latest value in a signal, and unsubscribes on destroy, so the data works with `computed()`, templates and OnPush like any other signal. **`subscribe()`** suits requests that **change data** or need custom handling of the outcome, such as reloading a list after a `POST` succeeds or showing a message when it fails, typically triggered by a click.
+**A:** **`toSignal()`** suits data a component **displays**: it subscribes, holds the latest value in a signal, and unsubscribes on destroy, so the data works with `computed()`, templates and change detection like any other signal. **`subscribe()`** suits requests that **change data** or need custom handling of the outcome, such as reloading a list after a `POST` succeeds or showing a message when it fails, typically triggered by a click.
 
 ```typescript
 protected addCourse(course: NewCourse) {

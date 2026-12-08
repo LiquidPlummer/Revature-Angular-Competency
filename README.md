@@ -1,6 +1,6 @@
 # Angular Foundations
 
-A foundations course in building web applications with **Angular 22**. It runs from the Angular CLI and a first component through signals, templates, services, routing, HTTP and forms, and ends with unit testing. It's ten units, about 35 hours in all, and assumes working knowledge of HTML, CSS and JavaScript. A TypeScript pre-read at the start of unit 001 covers the rest.
+A foundations course in building web applications with **Angular 22**. It runs from the Angular CLI and a first component through signals, templates, services, routing, HTTP and forms, and ends with unit testing. It's ten units, about 36 hours in all, and assumes working knowledge of HTML, CSS and JavaScript. A TypeScript pre-read at the start of unit 001 covers the rest.
 
 Every example, lab and guided example uses the same small domain: a **course catalog**, where a course has a title, an instructor, a start date, a tuition and a number of seats left.
 
@@ -75,12 +75,12 @@ Take the units in order. Each section below links to everything in that unit, in
 
 | Unit | Topics | Time |
 |---|---|---|
-| [001 - CLI and Hello World](#001---cli-and-hello-world) | TypeScript pre-read, what Angular is, the Angular CLI, project anatomy and bootstrapping, building the app | ~3 h |
-| [002 - Components and Dependency Injection](#002---components-and-dependency-injection) | Components, content projection, dependency injection | ~3 h |
-| [003 - Signals and Data Binding](#003---signals-and-data-binding) | How Angular updates the screen, signals, data binding | ~3.5 h |
+| [001 - CLI and Hello World](#001---cli-and-hello-world) | TypeScript pre-read, the DOM and single-page apps, what Angular is, the Angular CLI, project anatomy and bootstrapping, building the app | ~3.75 h |
+| [002 - Components and Dependency Injection](#002---components-and-dependency-injection) | Components, dependency injection, providers and the injector hierarchy | ~3.75 h |
+| [003 - Signals and Data Binding](#003---signals-and-data-binding) | How Angular updates the screen, signals, data binding, change detection | ~4.25 h |
 | [004 - Control Flow, Directives and Pipes](#004---control-flow-directives-and-pipes) | Built-in control flow, attribute directives, pipes | ~4 h |
-| [005 - Component Communication and Services](#005---component-communication-and-services) | Inputs, outputs and models; services and shared state; the injector hierarchy | ~4 h |
-| [006 - Lifecycle and Change Detection](#006---lifecycle-and-change-detection) | Lifecycle hooks, change detection | ~2.5 h |
+| [005 - Component Communication and Services](#005---component-communication-and-services) | Inputs, outputs and models; content projection; services and shared state | ~4 h |
+| [006 - Component Lifecycle](#006---component-lifecycle) | Lifecycle hooks | ~1.75 h |
 | [007 - Routing](#007---routing) | Routes and navigation, lazy loading, route guards | ~4 h |
 | [008 - HttpClient](#008---httpclient) | Observables for HTTP, making requests, errors and async state, interceptors | ~4 h |
 | [009 - Forms](#009---forms) | Template-driven forms, reactive forms, signal forms | ~3 h |
@@ -93,14 +93,15 @@ Take the units in order. Each section below links to everything in that unit, in
 **Notes**
 
 - [000 - TypeScript for Angular (pre-read)](001%20-%20CLI%20and%20Hello%20World/Notes/000%20-%20TypeScript%20for%20Angular%20%28pre-read%29.md)
-- [001 - What Angular Is](001%20-%20CLI%20and%20Hello%20World/Notes/001%20-%20What%20Angular%20Is.md)
-- [002 - The Angular CLI](001%20-%20CLI%20and%20Hello%20World/Notes/002%20-%20The%20Angular%20CLI.md)
-- [003 - Project Anatomy and Bootstrapping](001%20-%20CLI%20and%20Hello%20World/Notes/003%20-%20Project%20Anatomy%20and%20Bootstrapping.md)
-- [004 - Building the App](001%20-%20CLI%20and%20Hello%20World/Notes/004%20-%20Building%20the%20App.md)
+- [001 - The DOM and Single-Page Apps](001%20-%20CLI%20and%20Hello%20World/Notes/001%20-%20The%20DOM%20and%20Single-Page%20Apps.md)
+- [002 - What Angular Is](001%20-%20CLI%20and%20Hello%20World/Notes/002%20-%20What%20Angular%20Is.md)
+- [003 - The Angular CLI](001%20-%20CLI%20and%20Hello%20World/Notes/003%20-%20The%20Angular%20CLI.md)
+- [004 - Project Anatomy and Bootstrapping](001%20-%20CLI%20and%20Hello%20World/Notes/004%20-%20Project%20Anatomy%20and%20Bootstrapping.md)
+- [005 - Building the App](001%20-%20CLI%20and%20Hello%20World/Notes/005%20-%20Building%20the%20App.md)
 
-**Guided example:** [Hello World](001%20-%20CLI%20and%20Hello%20World/Guided%20Examples/001%20-%20Hello%20World/README.md)
+**Guided examples:** [DOM Primer](001%20-%20CLI%20and%20Hello%20World/Guided%20Examples/001%20-%20DOM%20Primer/README.md), [Hello World](001%20-%20CLI%20and%20Hello%20World/Guided%20Examples/002%20-%20Hello%20World/README.md)
 
-**Labs:** none; the guided example is the hands-on part.
+**Labs:** none; the guided examples are the hands-on part.
 
 **Review:** [Reading Questions](001%20-%20CLI%20and%20Hello%20World/Review/Reading%20Questions.md)
 
@@ -109,8 +110,8 @@ Take the units in order. Each section below links to everything in that unit, in
 **Notes**
 
 - [001 - Components](002%20-%20Components%20and%20Dependency%20Injection/Notes/001%20-%20Components.md)
-- [002 - Content Projection](002%20-%20Components%20and%20Dependency%20Injection/Notes/002%20-%20Content%20Projection.md)
-- [003 - Dependency Injection](002%20-%20Components%20and%20Dependency%20Injection/Notes/003%20-%20Dependency%20Injection.md)
+- [002 - Dependency Injection](002%20-%20Components%20and%20Dependency%20Injection/Notes/002%20-%20Dependency%20Injection.md)
+- [003 - Providers and the Injector Hierarchy](002%20-%20Components%20and%20Dependency%20Injection/Notes/003%20-%20Providers%20and%20the%20Injector%20Hierarchy.md)
 
 **Guided example:** [Components](002%20-%20Components%20and%20Dependency%20Injection/Guided%20Examples/001%20-%20Components/README.md)
 
@@ -125,6 +126,7 @@ Take the units in order. Each section below links to everything in that unit, in
 - [001 - How Angular Updates the Screen](003%20-%20Signals%20and%20Data%20Binding/Notes/001%20-%20How%20Angular%20Updates%20the%20Screen.md)
 - [002 - Signals](003%20-%20Signals%20and%20Data%20Binding/Notes/002%20-%20Signals.md)
 - [003 - Data Binding](003%20-%20Signals%20and%20Data%20Binding/Notes/003%20-%20Data%20Binding.md)
+- [004 - Change Detection](003%20-%20Signals%20and%20Data%20Binding/Notes/004%20-%20Change%20Detection.md)
 
 **Guided example:** [Signals](003%20-%20Signals%20and%20Data%20Binding/Guided%20Examples/001%20-%20Signals/README.md)
 
@@ -151,8 +153,8 @@ Take the units in order. Each section below links to everything in that unit, in
 **Notes**
 
 - [001 - Inputs, Outputs and Models](005%20-%20Component%20Communication%20and%20Services/Notes/001%20-%20Inputs,%20Outputs%20and%20Models.md)
-- [002 - Services and Shared State](005%20-%20Component%20Communication%20and%20Services/Notes/002%20-%20Services%20and%20Shared%20State.md)
-- [003 - The Injector Hierarchy](005%20-%20Component%20Communication%20and%20Services/Notes/003%20-%20The%20Injector%20Hierarchy.md)
+- [002 - Content Projection](005%20-%20Component%20Communication%20and%20Services/Notes/002%20-%20Content%20Projection.md)
+- [003 - Services and Shared State](005%20-%20Component%20Communication%20and%20Services/Notes/003%20-%20Services%20and%20Shared%20State.md)
 
 **Guided example:** [Services](005%20-%20Component%20Communication%20and%20Services/Guided%20Examples/001%20-%20Services/README.md)
 
@@ -160,18 +162,17 @@ Take the units in order. Each section below links to everything in that unit, in
 
 **Review:** [Reading Questions](005%20-%20Component%20Communication%20and%20Services/Review/Reading%20Questions.md)
 
-### 006 - Lifecycle and Change Detection
+### 006 - Component Lifecycle
 
 **Notes**
 
-- [001 - Lifecycle Hooks](006%20-%20Lifecycle%20and%20Change%20Detection/Notes/001%20-%20Lifecycle%20Hooks.md)
-- [002 - Change Detection](006%20-%20Lifecycle%20and%20Change%20Detection/Notes/002%20-%20Change%20Detection.md)
+- [001 - Lifecycle Hooks](006%20-%20Component%20Lifecycle/Notes/001%20-%20Lifecycle%20Hooks.md)
 
-**Guided example:** [Lifecycle](006%20-%20Lifecycle%20and%20Change%20Detection/Guided%20Examples/001%20-%20Lifecycle/README.md)
+**Guided example:** [Lifecycle](006%20-%20Component%20Lifecycle/Guided%20Examples/001%20-%20Lifecycle/README.md)
 
-**Labs:** [Lifecycle Hooks](006%20-%20Lifecycle%20and%20Change%20Detection/Labs/001%20-%20Lifecycle%20Hooks/README.md)
+**Labs:** [Lifecycle Hooks](006%20-%20Component%20Lifecycle/Labs/001%20-%20Lifecycle%20Hooks/README.md)
 
-**Review:** [Reading Questions](006%20-%20Lifecycle%20and%20Change%20Detection/Review/Reading%20Questions.md)
+**Review:** [Reading Questions](006%20-%20Component%20Lifecycle/Review/Reading%20Questions.md)
 
 ### 007 - Routing
 

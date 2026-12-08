@@ -31,7 +31,7 @@ Discussion point: the same rule applies to `toSignal()` and `subscribe()`: two s
 
 **Q3:** When is `toSignal()` the better way to consume an HTTP observable, and when is `subscribe()`?
 
-**A:** **`toSignal()`** suits data a component **displays**: it subscribes, holds the latest value in a signal, and unsubscribes on destroy, so the data works with `computed()`, templates and OnPush change detection like any other signal. **`subscribe()`** suits requests that **change data** or need custom handling of the outcome, such as reloading a list after a `POST` succeeds or showing a message when it fails, typically triggered by a click.
+**A:** **`toSignal()`** suits data a component **displays**: it subscribes, holds the latest value in a signal, and unsubscribes on destroy, so the data works with `computed()`, templates and change detection like any other signal. **`subscribe()`** suits requests that **change data** or need custom handling of the outcome, such as reloading a list after a `POST` succeeds or showing a message when it fails, typically triggered by a click.
 
 Discussion point: `toSignal()` subscribes once, when it's created, and must be called in an **injection context** (`NG0203` otherwise). It can't be called from a click handler, and it won't fetch again on its own. The `async` pipe does the same job as `toSignal()` and is common in existing code.
 

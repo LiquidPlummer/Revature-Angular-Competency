@@ -97,7 +97,7 @@ Until the response arrives, the signal holds its **`initialValue`**. Without one
 
 `toSignal()` subscribes immediately and unsubscribes when the component is destroyed. To know which component that is, it must be called in an **injection context**, like `inject()`: a field initializer or the constructor. Called from a click handler, it fails with `NG0203: toSignal() can only be used within an injection context`.
 
-**Which to use:** `toSignal()` for data a component displays, since it fits signals, `computed()` and the OnPush change detection from the Lifecycle and Change Detection unit; `subscribe()` for requests that change data or need custom handling. The `async` pipe does the same job as `toSignal()` and is common in existing code.
+**Which to use:** `toSignal()` for data a component displays, since it fits signals, `computed()` and the change detection from the Signals and Data Binding unit; `subscribe()` for requests that change data or need custom handling. The `async` pipe does the same job as `toSignal()` and is common in existing code.
 
 ---
 
@@ -144,7 +144,7 @@ getOpenCourses() {
 
 A subscription keeps its handlers alive until the stream ends. HTTP observables end on their own: one value, then `complete`, and the subscription is finished. So a `subscribe()` on an HTTP request needs no cleanup.
 
-**Long-lived** streams are different. `Router.events`, for example, emits on every navigation for as long as the app runs. A component that subscribes to it and is then destroyed leaves its handler running, the same leak as the uncleared timer in the Lifecycle and Change Detection unit. **`takeUntilDestroyed()`** ends a subscription when the component is destroyed:
+**Long-lived** streams are different. `Router.events`, for example, emits on every navigation for as long as the app runs. A component that subscribes to it and is then destroyed leaves its handler running, the same leak as the uncleared timer in the Component Lifecycle unit. **`takeUntilDestroyed()`** ends a subscription when the component is destroyed:
 
 ```typescript
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

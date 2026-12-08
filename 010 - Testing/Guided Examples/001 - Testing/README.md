@@ -363,7 +363,7 @@ beforeEach(async () => {
 
 *A double for `CourseService`, provided in place of the real one, then the component rendered.*
 
-The double goes in through `providers` with the provider object from the Component Communication and Services unit: `provide` names the token, `CourseService`, and `useValue` gives the object to hand out instead. Every `inject(CourseService)` in this test now gets the double. Its methods return what the real ones would, observables made with `of()`, so the component can't tell the difference.
+The double goes in through `providers` as a **provider object**. A plain class in `providers` tells Angular to create that class; a provider object says what to hand out instead: `provide` names the dependency to replace, `CourseService`, and `useValue` gives a ready-made object. Every `inject(CourseService)` in this test now gets the double. Its methods return what the real ones would, observables made with `of()`, so the component can't tell the difference.
 
 Each method is wrapped in **`vi.fn()`**, which makes it a **mock function**: it runs the function we give it and also records every call, so a test can check what the component asked for. `vi` is Vitest's toolkit, a global like `expect`, and `Mock` is its type, imported from `vitest`. The double is created inside `beforeEach`, so every test starts with mock functions that have recorded nothing.
 

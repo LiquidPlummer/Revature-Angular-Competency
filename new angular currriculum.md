@@ -168,7 +168,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - **Starter:** a course card component that displays one hardcoded course as static text.
 - **Build:** make the card interactive, with all its state in signals: buttons that change the seat count, a field bound two ways, and a computed total.
 - **In scope:** `signal()`, `.set()`, `.update()`, `computed()`; interpolation; property binding; event binding with `$event`; `[(ngModel)]` with `FormsModule`; a template reference variable.
-- **Out of scope:** `effect()`; inputs, outputs and `model()`; services; control flow; pipes; class and style bindings; form validation; setting `changeDetection` on a component.
+- **Out of scope:** `effect()`; inputs, outputs and `model()`; services; control flow; pipes; class and style bindings; form validation.
 
 ---
 
@@ -237,7 +237,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - **Starter:** two sibling components, a course list and an enrollment summary, each keeping its own copy of the enrolled courses, so they disagree on screen.
 - **Build:** move the enrolled courses into a root service so both components agree, then provide the service at component level once to see each component get its own instance.
 - **In scope:** `ng generate service`; `@Service()`; `inject()`; a private writable signal exposed with `asReadonly()`; `computed()` in a service; a component-level `providers` entry.
-- **Out of scope:** HTTP; RxJS and `BehaviorSubject`; `@Injectable`; `autoProvided: false`; state management libraries; `effect()`.
+- **Out of scope:** HTTP; RxJS and `BehaviorSubject`; `@Injectable`; state management libraries; `effect()`.
 
 ---
 
@@ -254,7 +254,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - **Starter:** a parent with a button that shows and hides a course detail child component.
 - **Build:** have the child load its data on init, start a timer that it stops on destroy (once with `ngOnDestroy`, once with `DestroyRef`), and log when its view is ready, then watch the order of hooks in the console as it's toggled.
 - **In scope:** `ngOnInit`; `ngOnDestroy`; `DestroyRef.onDestroy()`; `ngAfterViewInit`; `setInterval`/`clearInterval` as the resource being cleaned up.
-- **Out of scope:** `ngOnChanges`; `ngDoCheck` and the `AfterContent`/`AfterViewChecked` hooks; RxJS and `takeUntilDestroyed`; HTTP; setting `changeDetection` on a component.
+- **Out of scope:** `ngOnChanges`; `ngDoCheck` and the `AfterContent`/`AfterViewChecked` hooks; RxJS and `takeUntilDestroyed`; HTTP.
 
 ---
 

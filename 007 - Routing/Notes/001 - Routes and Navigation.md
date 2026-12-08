@@ -132,7 +132,7 @@ export class CourseDetail {
 Two details matter here:
 
 - **Everything from a URL is a string.** `id` is `'101'`, not `101`, so it's converted with `Number()` before comparing it with a numeric id.
-- **The router reuses the component** when only a parameter changes. Navigating from `/courses/101` to `/courses/102` keeps the same `CourseDetail` instance: the constructor and `ngOnInit` don't run again, but the `id` input updates. That's why `course` is a `computed()` rather than a value set once in `ngOnInit`. As the Lifecycle and Change Detection unit put it, a value derived from an input belongs in a `computed()`, which stays correct for every future value.
+- **The router reuses the component** when only a parameter changes. Navigating from `/courses/101` to `/courses/102` keeps the same `CourseDetail` instance: the constructor and `ngOnInit` don't run again, but the `id` input updates. That's why `course` is a `computed()` rather than a value set once in `ngOnInit`. As the Component Lifecycle unit put it, a value derived from an input belongs in a `computed()`, which stays correct for every future value.
 
 The router also offers the current route as a service, `ActivatedRoute`. Its `snapshot` holds the parameters at the moment it's read, as in `inject(ActivatedRoute).snapshot.paramMap.get('id')`. Read once in `ngOnInit`, that's exactly the bug the reuse causes: the page keeps showing course 101 after the URL changes to 102. `ActivatedRoute` also exposes parameters as observables, which we'll meet in the HttpClient unit; for reading parameters, input binding is simpler.
 

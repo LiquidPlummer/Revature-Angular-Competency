@@ -69,7 +69,7 @@ Testing `CourseList` with the real `CourseService` sends real HTTP requests. Tha
 
 A unit test should test one unit. When the code under test depends on something slow, external or unpredictable, the test replaces that dependency with a **test double**: a stand-in object that looks like the dependency from the outside, and whose behavior the test controls completely.
 
-Doubles go in through `providers`, using the provider object from the Component Communication and Services unit. `provide` names the token to replace, here the `CourseService` class, and `useValue` gives the object to hand out instead:
+Doubles go in through `providers`. So far every entry there has been a class, which tells Angular to create an instance of it. A **provider object** gives us more control: `provide` names the dependency to replace, here the `CourseService` class, and `useValue` gives a ready-made object to hand out instead:
 
 ```typescript
 import type { Mock } from 'vitest';

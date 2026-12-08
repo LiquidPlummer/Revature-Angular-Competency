@@ -376,7 +376,7 @@ describe('CourseList', () => {
 
 *A double with the two methods the component calls, supplied in place of the real service.*
 
-The provider object is the one from the Component Communication and Services unit: `provide` names the token, `CourseService`, and `useValue` is what to hand out instead. Every `inject(CourseService)` in this test now gets our double. Its methods return what the real ones would, observables, built with `of()`. Wrapping each in **`vi.fn()`** makes it a **mock function**, which also records its calls; we'll use that in step 10. Creating the double inside `beforeEach` gives every test a fresh one.
+That entry is a **provider object**. A plain class in `providers` tells Angular to create that class; a provider object says what to hand out instead: `provide` names the dependency to replace, `CourseService`, and `useValue` is a ready-made object. Every `inject(CourseService)` in this test now gets our double. Its methods return what the real ones would, observables, built with `of()`. Wrapping each in **`vi.fn()`** makes it a **mock function**, which also records its calls; we'll use that in step 10. Creating the double inside `beforeEach` gives every test a fresh one.
 
 Save. The test passes: two rows, from our data, with no network involved.
 

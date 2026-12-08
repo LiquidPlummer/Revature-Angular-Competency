@@ -24,10 +24,9 @@
 1. A component's template can only use the components, directives and pipes its class lists in `imports`. What does a project gain from requiring every component to declare this itself?
 2. When the same component's tag appears twice on a page, how many instances of its class exist, and what does that mean for their data?
 3. CSS is global by default. How does Angular keep a rule in one component's stylesheet from affecting elements in other components, and why do global styles still reach every component?
-4. What does content projection let a component do that building all its markup in its own template can't, and how do we decide which approach a component needs?
-5. What signals that part of a template should become its own component, and when is extracting one a mistake?
+4. What signals that part of a template should become its own component, and when is extracting one a mistake?
 
-## Signals
+## Signals and Change Detection
 
 1. Without a framework, why does keeping the screen in agreement with our data get harder as an app grows, and what does a declarative template move out of our code?
 2. When we say a component "re-rendered," what actually happens to its DOM and its class instance?
@@ -35,6 +34,7 @@
 4. Reading a signal is a function call rather than a property access. What does that call do besides return the current value?
 5. A computed signal has no `set()` or `update()`. What does that guarantee about derived values?
 6. An `effect()` that sets one signal from others works. Why is `computed()` the better tool for that, and what kind of work are effects meant for?
+7. How do signals let Angular do work in proportion to what changed rather than to the size of the app?
 
 ## Data Binding
 
@@ -63,6 +63,7 @@
 3. How does a child report something to its parent, and why should the output be named for what happened rather than for what the parent should do next?
 4. `model()` lets a child write a value its parent owns. What is a model actually made of, and when is that exception to one-way flow justified?
 5. An input signal is read-only, yet a child can still change its parent's data through it. How, and why is that a problem even when part of the screen updates?
+6. What does content projection let a component do that building all its markup in its own template can't, and how do we decide which approach a component needs?
 
 ## Services and Dependency Injection
 
@@ -74,15 +75,13 @@
 6. Why does sharing state through a service depend on the service being a singleton?
 7. Why does a service keep its writable signal private and expose a read-only view and methods instead?
 8. When is providing a service at the component level the right choice, and what goes wrong when a service is added to `providers` "to make sure it's available"?
-9. Why does a configuration object need an injection token to be injected, and what does a token offer over simply exporting a constant?
 
-## Lifecycle Hooks and Change Detection
+## Lifecycle Hooks
 
 1. Why does a component start its work in `ngOnInit` rather than in its constructor?
 2. Why does a `setInterval` started by a component keep running after the component is destroyed, and how do `ngOnDestroy` and `DestroyRef` prevent that?
 3. Why does code that needs the component's rendered elements belong in `ngAfterViewInit`?
 4. With signal inputs, why is a value derived from an input better expressed as a `computed()` than recalculated in a lifecycle hook?
-5. Components are OnPush by default in Angular 22. What gives an OnPush component a reason to be checked, and why is it safe for Angular to skip it otherwise?
 
 ## Routing
 

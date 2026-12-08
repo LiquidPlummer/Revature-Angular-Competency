@@ -230,19 +230,19 @@ This is the current material, unchanged.
 ## Migration Phases
 
 1. ✅ **Outline.** Update `new angular currriculum.md`: structure, GCE Conventions, lab scopes, sequencing notes.
-2. **Notes.**
+2. ✅ **Notes.**
    - 001: new DOM primer topic; renumber.
    - 002: binding preview in Components; new Providers and the Injector Hierarchy topic; Content Projection moves out.
    - 003: new Change Detection topic; the opener refers back to the 002 preview and the 001 primer.
    - 005: Content Projection in, with the input-or-projection section; Services points back to 002; delete The Injector Hierarchy.
    - 006: remove Change Detection; rename the folder.
-3. **GCEs.**
+3. ✅ **GCEs.**
    - Build the 001 DOM Primer GCE.
    - Rework the 002 GCE: click preview; Card out.
    - Rework the 003 GCE (change detection), the 005 GCE (Card, search panels reframed) and the 006 GCE (change detection out).
    - Add the overview paragraph to all eleven GCEs.
-4. **Labs.** Check scope lists, point the 005 Services lab back to 002, and make the optional 002 click handler change.
-5. **Review and navigation.** Unit review sets and master files, cross-reference fixes, the folder rename, and the root README.
+4. ✅ **Labs.** Check scope lists and point the 005 Services lab back to 002. The 002 lab stays interpolation-only; the optional click handler was left out.
+5. ✅ **Review and navigation.** Unit review sets and master files, cross-reference fixes, the folder rename, and the root README.
 
 ---
 

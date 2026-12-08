@@ -119,7 +119,7 @@ A **test double** in place of the service removes all four problems.
 
 **Q3:** How does a test double supplied with `{ provide, useValue }` reach the component under test?
 
-**A:** Through **dependency injection**. The provider object registers the double under the **token** `CourseService` in the test's injector. When the component runs `inject(CourseService)`, the injector hands it the double instead of creating the real service. The component's code is unchanged; only what it receives is different.
+**A:** Through **dependency injection**. The **provider object** registers the double under the key `CourseService` in the test's injector. When the component runs `inject(CourseService)`, the injector hands it the double instead of creating the real service. The component's code is unchanged; only what it receives is different.
 
 ```typescript
 providers: [{ provide: CourseService, useValue: courseService }],
