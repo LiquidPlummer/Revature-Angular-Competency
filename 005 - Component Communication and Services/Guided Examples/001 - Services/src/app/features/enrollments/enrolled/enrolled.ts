@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
+import { Card } from '../../../shared/card/card';
 import { Enrollments } from '../enrollments';
 
 @Component({
-  imports: [],
+  imports: [Card],
   selector: 'app-enrolled',
   styleUrl: './enrolled.css',
   templateUrl: './enrolled.html',

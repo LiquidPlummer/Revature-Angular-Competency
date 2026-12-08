@@ -1,10 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
 import { CATALOG } from '../../courses/catalog-data';
+import { Card } from '../../../shared/card/card';
 import { SearchBox } from '../search-box/search-box';
 import { SearchState } from '../search-state';
 
 @Component({
-  imports: [SearchBox],
+  imports: [Card, SearchBox],
   providers: [SearchState],
   selector: 'app-search-pane',
   styleUrl: './search-pane.css',

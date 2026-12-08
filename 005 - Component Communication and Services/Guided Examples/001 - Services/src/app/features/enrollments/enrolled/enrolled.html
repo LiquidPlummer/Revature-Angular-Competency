@@ -1,5 +1,5 @@
-<section>
-  <h2>Enrolled: {{ enrollments.seatCount() }} seats</h2>
+<app-card>
+  <h2 card-title>Enrolled: {{ enrollments.seatCount() }} seats</h2>
   <ul>
     @for (enrollment of enrollments.all(); track enrollment.courseId) {
       <li>{{ enrollment.title }}: {{ enrollment.seats }}</li>
@@ -7,4 +7,7 @@
       <li>No enrollments yet.</li>
     }
   </ul>
-</section>
+  <button card-actions (click)="enrollments.clear()" [disabled]="enrollments.all().length === 0">
+    Clear all
+  </button>
+</app-card>

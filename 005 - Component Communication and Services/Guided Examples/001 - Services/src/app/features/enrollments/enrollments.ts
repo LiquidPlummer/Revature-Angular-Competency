@@ -33,4 +33,8 @@ export class Enrollments {
       ]);
     }
   }
+
+  clear() {
+    this.enrolled.set([]);
+  }
 }

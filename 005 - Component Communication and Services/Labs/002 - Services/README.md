@@ -255,7 +255,7 @@ Open the browser's dev tools (**F12**) on the **Console** tab and reload the pag
 
 ### Step 8: Break It with a Component-Level Provider
 
-Where a service is provided decides how many instances exist. Let's provide it a second time. In `enrollment-summary.ts`, add a `providers` array to the `@Component` decorator:
+Where a service is provided decides how many instances exist. The Components and Dependency Injection unit described component-level providers; now that our service holds state, we can see what one does. Let's provide it a second time. In `enrollment-summary.ts`, add a `providers` array to the `@Component` decorator:
 
 ```typescript
 @Component({

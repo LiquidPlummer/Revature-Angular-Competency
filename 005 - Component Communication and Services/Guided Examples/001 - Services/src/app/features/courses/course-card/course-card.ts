@@ -1,8 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { CATALOG_CONFIG } from '../../../catalog-config';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { Course } from '../course';
 import { SeatPicker } from '../seat-picker/seat-picker';
+
+const MAX_SEATS_PER_ENROLLMENT = 4;
 
 export interface EnrollRequest {
   course: Course;
@@ -19,12 +20,10 @@ export class CourseCard {
   course = input.required<Course>();
   enrollRequested = output<EnrollRequest>();
 
-  private config = inject(CATALOG_CONFIG);
-
   protected seats = signal(1);
   protected isFull = computed(() => this.course().seatsLeft === 0);
   protected maxSeats = computed(() =>
-    Math.min(this.course().seatsLeft, this.config.maxSeatsPerEnrollment),
+    Math.min(this.course().seatsLeft, MAX_SEATS_PER_ENROLLMENT),
   );
 
   protected requestEnroll() {

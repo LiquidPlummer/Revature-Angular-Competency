@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { CATALOG_CONFIG } from './catalog-config';
+import { Component } from '@angular/core';
 import { CourseList } from './features/courses/course-list/course-list';
 import { Enrolled } from './features/enrollments/enrolled/enrolled';
 import { SearchPane } from './features/search/search-pane/search-pane';
@@ -10,6 +9,4 @@ import { SearchPane } from './features/search/search-pane/search-pane';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {
-  protected config = inject(CATALOG_CONFIG);
-}
+export class App {}

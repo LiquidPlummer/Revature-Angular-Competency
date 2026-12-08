@@ -1,6 +1,6 @@
 # Component Communication and Services
 
-This project is a course catalog page: a list of course cards with a seat picker and an **Enroll** button, a summary of what we've enrolled in, and two side-by-side search panels. Through it we'll explore how components talk to each other with `input()`, `output()` and `model()`, how a service holds state that distant components share, and how the injector hierarchy decides which instance of a service each component gets, including injection tokens for values that aren't classes.
+This project is a course catalog page: a list of course cards with a seat picker and an **Enroll** button, a summary of what we've enrolled in, and two side-by-side search panels. Through it we'll explore how components talk to each other with `input()`, `output()` and `model()`, how a frame component accepts markup from its parent with `<ng-content>`, how a service holds state that distant components share, and how a component-level provider gives each component its own copy of a service.
 
 ---
 
@@ -25,23 +25,32 @@ ng serve
 
 *Installing the project's dependencies, then starting the development server.*
 
-Open `http://localhost:4200`. We should see "Course Catalog: Spring 2027", an **Enrolled: 0 seats** box, five course cards, and two search panels at the bottom. Keep the browser's dev tools (**F12**) open as we go.
+Open `http://localhost:4200`. We should see a "Course Catalog" heading, an **Enrolled: 0 seats** box, five course cards, and two search panels at the bottom. Keep the browser's dev tools (**F12**) open as we go.
 
 The component tree looks like this:
 
 ```
 App
 ├── Enrolled                 shows what we've enrolled in
+│   └── Card                 a bordered frame
 ├── CourseList               owns the catalog
 │   └── CourseCard (×5)      one course, with a seat picker and Enroll button
 │       └── SeatPicker
 ├── SearchPane               a search panel
-│   └── SearchBox
+│   └── Card
+│       └── SearchBox
 └── SearchPane               a second search panel
-    └── SearchBox
+    └── Card
+        └── SearchBox
 ```
 
-*The app's components. The code is in `src/app/features/`.*
+*The app's components. The code is in `src/app/features/`, except `Card`, which is in `src/app/shared/`.*
+
+---
+
+## Overview
+
+Components talk to each other in a few deliberate ways. **Data flows down and events flow up**: a parent passes values to a child through `input()`, and the child reports what happened through `output()`, so every piece of data has one owner, and only that owner changes it. `model()` is the narrow exception, an input the child may also write, for components whose job is editing one value. A parent can also hand a child **markup** instead of values: a frame component marks slots with `<ng-content>`, and the parent decides what fills them. When components far apart in the tree need the same data, passing it through every layer in between becomes a burden, and the data moves into a **service** that holds it in signals, exposes it read-only, and changes it only through its own methods. Sharing works because a `@Service()` class has exactly one instance, and that's also what's easy to break: a component that lists a service in its `providers` gets its own copy, which is a bug when the data was meant to be shared and exactly the right tool when it wasn't.
 
 ---
 
@@ -64,12 +73,10 @@ export class CourseCard {
   course = input.required<Course>();
   enrollRequested = output<EnrollRequest>();
 
-  private config = inject(CATALOG_CONFIG);
-
   protected seats = signal(1);
   protected isFull = computed(() => this.course().seatsLeft === 0);
   protected maxSeats = computed(() =>
-    Math.min(this.course().seatsLeft, this.config.maxSeatsPerEnrollment),
+    Math.min(this.course().seatsLeft, MAX_SEATS_PER_ENROLLMENT),
   );
   // …
 }
@@ -210,7 +217,7 @@ export class Enrolled {
 ```
 
 ```html
-<h2>Enrolled: {{ enrollments.seatCount() }} seats</h2>
+<h2 card-title>Enrolled: {{ enrollments.seatCount() }} seats</h2>
 <ul>
   @for (enrollment of enrollments.all(); track enrollment.courseId) {
     <li>{{ enrollment.title }}: {{ enrollment.seats }}</li>
@@ -220,13 +227,13 @@ export class Enrolled {
 </ul>
 ```
 
-*Part of `features/enrollments/enrolled/`. The summary reads the service's signals, so it updates whenever they change.*
+*Part of `features/enrollments/enrolled/enrolled.html`. The summary reads the service's signals, so it updates whenever they change. The `<app-card>` around it, and the `card-title` attribute, come up shortly.*
 
 The service follows a deliberate shape:
 
 - The writable signal is **private**, so only the service can change it.
 - Components get **read-only views**: `asReadonly()` gives a signal with no `set()` or `update()`, and `seatCount` is a `computed()`.
-- Every change goes through a **method that states intent**, `enroll()`, which is also where rules live, such as adding seats to an existing enrollment instead of duplicating it.
+- Every change goes through a **method that states intent**, `enroll()` or `clear()`, which is also where rules live, such as adding seats to an existing enrollment instead of duplicating it.
 
 The service is also where a component's job ends. `CourseList` decides what happens on screen; the record of enrollments would survive a complete redesign of the page, so it belongs in a service.
 
@@ -248,13 +255,71 @@ The rule: a `@Service()` class is already available everywhere. List it in `prov
 
 ---
 
+## A Frame Component: `<ng-content>`
+
+The Enrolled box and both search panels share the same bordered frame, but nothing else: one holds a heading, a list and a button, the others a search box and results. The frame is one component, `Card`, and it supplies only the frame. Whoever uses it supplies what goes inside:
+
+```html
+<div class="card">
+  <header><ng-content select="[card-title]" /></header>
+  <div class="card-body"><ng-content /></div>
+  <footer><ng-content select="[card-actions]" /></footer>
+</div>
+```
+
+*`src/app/shared/card/card.html`. Each `<ng-content>` marks a slot; `select` names which content goes where.*
+
+That's **content projection**. Inputs pass values down and outputs pass events up; projection passes **markup**. `Enrolled` fills the slots by writing markup between the `<app-card>` tags:
+
+```html
+<app-card>
+  <h2 card-title>Enrolled: {{ enrollments.seatCount() }} seats</h2>
+  <ul>
+    <!-- the enrollment list -->
+  </ul>
+  <button card-actions (click)="enrollments.clear()" [disabled]="enrollments.all().length === 0">
+    Clear all
+  </button>
+</app-card>
+```
+
+*`features/enrollments/enrolled/enrolled.html`, shortened. The `card-title` and `card-actions` attributes route elements to the matching slots; the list matches no `select`, so it goes to the unnamed slot.*
+
+The `card-title` and `card-actions` attributes carry no value and no data. They're markers that `select`, a CSS selector, matches. Content matching no `select` lands in the unnamed `<ng-content />`; if there weren't one, it would be dropped.
+
+**Show it working:** in the Elements panel, expand `<app-enrolled>` and its `<app-card>`. The `<h2>` sits inside the card's `<header>`, the list inside `card-body`, and the button inside `<footer>`. Each `SearchPane` uses the same `Card` with completely different contents.
+
+### Projected Content Belongs to the Parent
+
+Look at the bindings inside the projected markup: `enrollments.seatCount()` and `enrollments.clear()`. Those are members of `Enrolled`, not of `Card`. Projected content belongs to the component that **wrote** it. `Card` never sees the enrollments; it only decides where the heading, list and button appear. That's what lets one `Card` frame anything.
+
+Styles follow the same rule. `card.css` colors headings navy:
+
+```css
+h2 {
+  color: navy;
+}
+```
+
+*Part of `src/app/shared/card/card.css`.*
+
+But the Enrolled heading isn't navy. **Show it working:** in the Elements panel, compare the projected `<h2>` with the card's own `<div class="card">`. The `<h2>` carries the same `_ngcontent-…` attribute as the rest of `Enrolled`'s template; the `<div>` carries a different one, `Card`'s. View encapsulation scopes styles by the component that wrote the markup, so `enrolled.css` styles the heading and `card.css` can't reach it.
+
+**Try it:** enroll in a course, then click **Clear all**. The button lives inside `Card`'s footer, but the click calls `Enrolled`'s `enrollments.clear()`, and the list empties.
+
+### Input or Projection?
+
+`CourseCard` and `Card` show the two ways to fill a component. `CourseCard` takes the course as an **input** and builds its own markup, because every course is shown the same way and only the values differ. `Card` **projects content**, because each use needs different elements inside it. The question is who decides the layout: the child (use inputs) or the parent (use projection).
+
+---
+
 ## The Injector Hierarchy: One Copy per Component
 
-The two search panels at the bottom each keep their own search term. Each `SearchPane` provides its own `SearchState`:
+The two search panels at the bottom each keep their own search term. They use the component-level provider from the Components and Dependency Injection unit: each `SearchPane` provides its own `SearchState`.
 
 ```typescript
 @Component({
-  imports: [SearchBox],
+  imports: [Card, SearchBox],
   providers: [SearchState],
   selector: 'app-search-pane',
   // …
@@ -289,60 +354,7 @@ Each `SearchState` gives itself a random number when it's created, and both the 
 
 **Show it working:** the two panels show different instance numbers, and within each panel, the panel and its box show the same number. Type `angular` into the left box: the left panel lists Angular Foundations and Testing Angular Apps. The right panel is untouched.
 
-### `autoProvided: false`
-
-```typescript
-@Service({ autoProvided: false })
-export class SearchState {
-  private searchTerm = signal('');
-
-  readonly term = this.searchTerm.asReadonly();
-  // …
-}
-```
-
-*Part of `features/search/search-state.ts`. This service isn't registered in the root injector.*
-
-A plain `@Service()` would also be available from the root. A component that forgot its `providers` entry would then quietly get one app-wide `SearchState`, shared by every panel. `autoProvided: false` means the service exists only where a component provides it, so that mistake becomes an error.
-
-**Optional experiment:** delete the `providers: [SearchState],` line from `search-pane.ts` and save. The build succeeds, but the page is blank, and the Console shows `NG0201: No provider found for … SearchState`. Put the line back.
-
----
-
-## Injection Tokens: The Catalog Configuration
-
-The heading's "Spring 2027" and the 4-seat limit on each enrollment are configuration. They're a plain object, not a class, so they need an **injection token** as their key:
-
-```typescript
-export interface CatalogConfig {
-  term: string;
-  maxSeatsPerEnrollment: number;
-}
-
-export const CATALOG_CONFIG = new InjectionToken<CatalogConfig>('catalog config', {
-  factory: () => ({ term: 'Upcoming Term', maxSeatsPerEnrollment: 2 }),
-});
-```
-
-*`src/app/catalog-config.ts`. A token typed by an interface, with a default value.*
-
-An interface can't be a key itself, because interfaces disappear when TypeScript compiles. The token stands in for it, and its type parameter types whatever `inject()` returns. The `factory` supplies a default, used when no provider gives a value.
-
-The real value is provided in `app.config.ts`:
-
-```typescript
-providers: [
-  provideBrowserGlobalErrorListeners(),
-  provideRouter(routes),
-  { provide: CATALOG_CONFIG, useValue: { term: 'Spring 2027', maxSeatsPerEnrollment: 4 } },
-],
-```
-
-*Part of `src/app/app.config.ts`. A provider object: `provide` names the token, `useValue` gives the value.*
-
-`App` injects it for the heading, and `CourseCard` for the seat limit, exactly like a service: `inject(CATALOG_CONFIG)`.
-
-**Optional experiment:** delete the `{ provide: CATALOG_CONFIG, … }` line from `app.config.ts` (and its now-unused import) and save. The heading becomes "Course Catalog: Upcoming Term", and the pickers stop at 2: with no provider, the token's factory supplied the default. That's the advantage over an exported constant: the value is resolved through the injectors, so a provider can replace it for a build, a test, or one part of the tree without changing the code that injects it. Undo the change.
+**Optional experiment:** delete the `providers: [SearchState],` line from `search-pane.ts` and save. Now every panel and box shows the same instance number, and typing in one search box fills both: with no provider in the panel, `inject()` searched up to the root and found the single app-wide `SearchState`. Put the line back.
 
 ---
 
@@ -351,7 +363,7 @@ providers: [
 - Data flows down through inputs and events flow up through outputs, so each piece of data has one owner.
 - `input()` is a read-only signal the parent sets with `[name]`; `input.required()` makes it mandatory at build time. `output()` emits events the parent handles with `(name)` and `$event`.
 - `model()` is an input the child can also write, bound with `[(name)]="someSignal"`, for components that edit one value.
+- `<ng-content>` lets a frame component accept markup from its parent, with `select` for named slots. Projected content keeps the parent's bindings and styles. Use inputs when the child decides the layout, projection when the parent does.
 - A child should never mutate an object it received: the owner's signals don't notice. Emit an event and let the owner update with new objects.
 - State that distant components share belongs in a `@Service()`, held in a private signal, exposed read-only, and changed through methods. Its single app-wide instance is what makes sharing work.
-- Injectors follow the component tree. A component's `providers` entry creates a separate instance for that component and its descendants, which is useful on purpose and a quiet bug by accident.
-- `@Service({ autoProvided: false })` makes a service exist only where it's provided. An `InjectionToken` lets non-class values, like configuration, be provided and injected the same way.
+- A component's `providers` entry creates a separate instance for that component and its descendants, which is useful on purpose and a quiet bug by accident.

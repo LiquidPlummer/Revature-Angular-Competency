@@ -1,6 +1,6 @@
 import { Service, signal } from '@angular/core';
 
-@Service({ autoProvided: false })
+@Service()
 export class SearchState {
   private searchTerm = signal('');
 
