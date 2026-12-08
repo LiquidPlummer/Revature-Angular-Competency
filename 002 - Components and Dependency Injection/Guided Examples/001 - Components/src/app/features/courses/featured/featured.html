@@ -2,4 +2,6 @@
   <h2>Featured: {{ title }}</h2>
   <p>Taught by {{ instructor }}, starting {{ startDate }}.</p>
   <p>Tuition: ${{ tuition }} with the early-enrollment discount.</p>
+  <p>{{ seatsLeft }} seats left</p>
+  <button (click)="takeSeat()">Take a seat</button>
 </section>

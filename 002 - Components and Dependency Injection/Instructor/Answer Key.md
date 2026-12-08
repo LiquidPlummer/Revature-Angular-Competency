@@ -65,36 +65,20 @@ Discussion point: `ViewEncapsulation.None` doesn't make a component's styles "un
 
 ---
 
-## 002 - Content Projection
+**Q8:** Clicking a button bound with `(click)` runs a method that changes a plain property, and the paragraph displaying that property updates, even though the method never touched the paragraph. Why?
 
-**Q1:** What does content projection let a component do that building all its markup in its own template can't?
-
-**A:** It lets the component supply the **frame** while the parent supplies what goes inside. The child marks slots with `<ng-content>`, and whatever the parent writes between the child's tags renders there. A component that builds its own markup always shows the same structure; a projecting component can wrap different content in every use.
+**A:** The template **declares** that the paragraph displays the property (`{{ seatsLeft }}`), so the method only has to change the data. An **event binding** runs the method, and because the event came from the component's own template, Angular then refreshes that component's bindings and updates whatever changed. Hand-written DOM code has to find the element and set its text after every change; here the template states the relationship once.
 
 ```html
-<div class="card">
-  <header><ng-content select="[card-title]" /></header>
-  <div class="card-body"><ng-content /></div>
-</div>
+<p>{{ seatsLeft }} seats left</p>
+<button (click)="takeSeat()">Take a seat</button>
 ```
 
-Discussion point: `select` creates named slots by CSS selector. Content matching no `select` goes to the unnamed slot, and if there isn't one, it's discarded silently.
+Discussion point: this is a preview. The Signals and Data Binding unit explains exactly when Angular refreshes a component, and why a plain property changed from a timer instead doesn't update the screen.
 
 ---
 
-**Q2:** Why is content projected into a component styled by the parent that wrote it, rather than by the component that displays it?
-
-**A:** View encapsulation scopes elements by the component whose template **created** them. Projected markup is written in the parent's template, so it carries the parent's encapsulation attribute and matches the parent's style rules, even though it renders inside the child. The child's stylesheet can style its own frame elements but not the projected content.
-
----
-
-**Q3:** How do we decide whether a component should project content or build its markup itself?
-
-**A:** By who should decide what appears. If the component always renders the same structure (a course card that always shows title, instructor, and start date), it **builds the markup itself**. If it's a container and each use needs different *elements* inside it (a card frame, a modal, a page section), it **projects content**.
-
----
-
-## 003 - Dependency Injection
+## 002 - Dependency Injection
 
 **Q1:** What problems arise when a class creates its own dependencies with `new`, and how does dependency injection solve them?
 
@@ -143,6 +127,42 @@ Discussion point: if no provider exists anywhere, Angular throws `NG0201: No pro
 
 ---
 
-**Q6:** Our own `@Service()` classes never appear in the `providers` array in `app.config.ts`, but framework features such as the router do. Why the difference?
+## 003 - Providers and the Injector Hierarchy
+
+**Q1:** Dependency injection has two halves, providing and injecting. What does each half do, and which one is missing when Angular reports `NG0201: No provider found`?
+
+**A:** **Providing** registers, ahead of time, how to create a dependency: a **provider** in an **injector**. **Injecting** asks an injector for the dependency with `inject()` when a class is created. Every `inject()` needs a matching provider somewhere up the chain, so `NG0201` always means the **providing** half is missing: no `@Service()` on the class, and no entry in any `providers` array that the lookup reaches.
+
+Discussion point: `@Service()` hides the providing half by registering the class with the root injector itself, which is why it's easy to forget that half exists until it's missing.
+
+---
+
+**Q2:** Our own `@Service()` classes never appear in the `providers` array in `app.config.ts`, but framework features such as the router do. Why the difference?
 
 **A:** Both kinds of service are registered in the same root injector the same way: `@Service()` **registers the class itself**, and Angular declares its own services, such as `Router`, with `@Service()` too. What appears in `providers` is **configuration**. `provideRouter(routes)` hands the router this app's route list, something the framework can't know on its own; without it, `inject(Router)` still works, but the router knows no pages. Our services need nothing from the app, so they need no entry. Later, `provideHttpClient()` configures `HttpClient` the same way.
+
+---
+
+**Q3:** When a component calls `inject()`, how does Angular decide which instance of a service it receives?
+
+**A:** Injectors form a **hierarchy** that follows the component tree, with the **root injector** at the top. A component with a `providers` array has its own injector. `inject()` searches the component's own providers first, then each ancestor's in turn, then the root injector, where `@Service()` classes and `app.config.ts` providers live. The **first match wins**. If nothing matches, it throws `NG0201: No provider found for …`.
+
+```
+root injector      Logger
+└── SearchPane     providers: [SearchState]
+    └── SearchBox  inject(SearchState) → SearchPane's instance
+```
+
+---
+
+**Q4:** When is providing a service at the component level the right choice instead of using the app-wide instance?
+
+**A:** When state belongs to **one part of the screen** and each instance of that part should have its own: two search panels with independent terms, a multi-step form's progress, the selection in one table. A component-level provider creates an instance **per component instance**, shares it with that component's **descendants**, and **destroys it with the component**, so the state starts fresh next time. A root singleton would leak the state between instances and keep it alive after the component is gone.
+
+---
+
+**Q5:** Adding a service to a component's `providers` "to make sure it's available" builds and runs without errors. What goes wrong?
+
+**A:** `providers` doesn't make a service available; a `@Service()` class already is. It **creates a new instance** for that component and its descendants. They now use a private copy while the rest of the app uses the root instance. For a stateless logger that barely matters, but for a service holding data that components are meant to share, the components silently stop agreeing. There's no error.
+
+Discussion point: the rule is to list a service in `providers` only when a separate instance is wanted. Services never go in `imports` either; that fails with `NG2012: Component imports must be standalone components, directives, pipes, or must be NgModules`.

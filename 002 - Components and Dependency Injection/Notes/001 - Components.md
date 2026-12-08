@@ -57,7 +57,32 @@ The template displays the class's properties with double curly braces:
 
 *`course-card.html` displaying two properties of its component class. `this` is implied and never written.*
 
-This is **interpolation**, the simplest form of data binding; the Signals and Data Binding unit covers binding in full. The relationship runs one way: **a template reads from its own component class, and only its own.** It can't reach into a parent, a child, or a sibling, and it can't read `private` members.
+This is **interpolation**, the simplest form of **data binding**. The relationship runs one way: **a template reads from its own component class, and only its own.** It can't reach into a parent, a child, or a sibling, and it can't read `private` members.
+
+### Responding to a Click
+
+A template can also call the class. Parentheses around an event name run a method when that event happens:
+
+```html
+<p>{{ seatsLeft }} seats left</p>
+<button (click)="takeSeat()">Take a seat</button>
+```
+
+```typescript
+export class CourseCard {
+  seatsLeft = 12;
+
+  takeSeat() {
+    this.seatsLeft = this.seatsLeft - 1;
+  }
+}
+```
+
+*An **event binding**. Clicking the button calls `takeSeat()`, and the paragraph shows the new count.*
+
+Compare that with the hand-written DOM code from the CLI and Hello World unit. There, after changing a variable, we had to find the element and set its text ourselves. Here the method changes only the property, and Angular updates the paragraph because the template says it displays `seatsLeft`.
+
+That's all we need for now: `{{ }}` shows a property, and `( )` calls a method. The Signals and Data Binding unit covers every kind of binding, and exactly how Angular knows when to update the screen.
 
 ---
 
@@ -197,7 +222,7 @@ Two limits are worth knowing:
 ## Key Takeaways
 
 - A component is a class, a template, scoped styles, and a selector, declared with the `@Component` decorator and generated as one folder.
-- A template reads only from its own component class, displaying properties with `{{ }}` interpolation.
+- A template reads only from its own component class. It displays properties with `{{ }}` interpolation and calls methods with event bindings such as `(click)`.
 - Templates and styles can be inline (`template`, `styles`) for tiny components; external files suit everything else.
 - Components are standalone: a template may use only what its component lists in `imports`. A missing entry produces an error in the template whose fix is in the TypeScript file.
 - Nesting selectors composes components into a tree, and every tag creates a separate instance.

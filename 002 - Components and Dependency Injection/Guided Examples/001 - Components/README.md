@@ -1,6 +1,6 @@
 # Components and Dependency Injection
 
-This project is a one-page course catalog built from four small components and two services. Through it we'll explore what a component is made of, inline and external templates, the `imports` array and the component tree, style encapsulation, content projection with `<ng-content>`, and dependency injection with `@Service()` and `inject()`.
+This project is a one-page course catalog built from three small components and two services. Through it we'll explore what a component is made of, a first look at responding to a click, inline and external templates, the `imports` array and the component tree, style encapsulation, dependency injection with `@Service()` and `inject()`, and where providers live.
 
 ---
 
@@ -25,7 +25,13 @@ ng serve
 
 *Installing the project's dependencies, then starting the development server.*
 
-Open `http://localhost:4200`. We should see a "Training Portal" header, a "Course Catalog" heading, a shaded featured panel, and two bordered course cards. Open the browser's dev tools (**F12**) as well; we'll use the **Console** and **Elements** panels throughout.
+Open `http://localhost:4200`. We should see a "Training Portal" header, a "Course Catalog" heading, a shaded featured panel with a **Take a seat** button, and a short list of other courses. Open the browser's dev tools (**F12**) as well; we'll use the **Console** and **Elements** panels throughout.
+
+---
+
+## Overview
+
+An Angular application is a tree of **components**, and each one bundles a class holding data, a template that displays it, styles scoped to that template, and a selector that places it on the page. A template reads only its own class: `{{ }}` shows a property and `(click)` calls a method. A template can use another component only if its class lists that component in `imports`. Logic that isn't about the screen lives in **services**, and components don't create them with `new`. They ask for them with `inject()`, and Angular supplies them. That's **dependency injection**, and it has two halves: a **provider** registers how to create something, and `inject()` asks for it. `@Service()` registers a class in the root injector, so the whole app shares one instance, created the first time something asks for it. A service can also be provided by a component, which gives each instance of that component its own copy, so a service should be listed in `providers` only when a new instance is actually wanted.
 
 ---
 
@@ -65,6 +71,7 @@ export class Featured {
   protected instructor = 'Dana Reyes';
   protected startDate = 'January 11';
   protected tuition = this.pricing.discounted(1200, 10);
+  protected seatsLeft = 12;
 }
 ```
 
@@ -77,6 +84,8 @@ A **component** is these four parts together: a **class** with the data, a **tem
   <h2>Featured: {{ title }}</h2>
   <p>Taught by {{ instructor }}, starting {{ startDate }}.</p>
   <p>Tuition: ${{ tuition }} with the early-enrollment discount.</p>
+  <p>{{ seatsLeft }} seats left</p>
+  <button (click)="takeSeat()">Take a seat</button>
 </section>
 ```
 
@@ -85,6 +94,30 @@ A **component** is these four parts together: a **class** with the data, a **tem
 A template reads from its own class and nothing else. The properties are `protected`, which the template can see but code outside the class can't.
 
 **Optional experiment:** change `instructor` to another name in `featured.ts` and save. The panel updates. Change it back.
+
+---
+
+## Responding to a Click
+
+The last line of the template is a button with `(click)` on it:
+
+```html
+<button (click)="takeSeat()">Take a seat</button>
+```
+
+```typescript
+protected takeSeat() {
+  this.seatsLeft = this.seatsLeft - 1;
+}
+```
+
+*An **event binding** in `featured.html`, and the method it calls in `featured.ts`.*
+
+Parentheses around an event name call a method of the class whenever that event happens. The method only changes the `seatsLeft` property. It never touches the paragraph, yet the paragraph updates, because the template already says it displays `seatsLeft`. Without Angular, we'd have to find the element and set its text ourselves after every change.
+
+**Show it working:** click **Take a seat** a few times. The count drops by one with each click.
+
+That's as far as binding goes in this unit: `{{ }}` shows a property and `( )` calls a method. The Signals and Data Binding unit covers every kind of binding, and exactly when Angular updates the screen.
 
 ---
 
@@ -126,38 +159,39 @@ The root component's template assembles the page:
 
   <app-featured />
 
-  <h2>Open for Enrollment</h2>
+  <h2>Also Open for Enrollment</h2>
 
-  <app-card> … </app-card>
-  <app-card> … </app-card>
+  <ul>
+    <li>Spring Boot Essentials</li>
+    <li>SQL for Developers</li>
+  </ul>
 </main>
 ```
 
-*`src/app/app.html`, shortened. Each custom tag is another component's selector.*
+*`src/app/app.html`. Each custom tag is another component's selector; the rest is ordinary HTML that `App` writes itself.*
 
 Writing a selector in a template places that component there, so the page is a tree:
 
 ```
 App
 ├── SiteHeader
-├── Featured
-├── Card
-└── Card
+└── Featured
 ```
 
 *The component tree, mirroring the nesting in the templates.*
 
-Each `<app-card>` tag creates its own `Card` instance, so there are two separate `Card` objects on this page.
+Every tag creates its own **instance** of the component class. There's one `<app-featured>` tag, so there's one `Featured` object, holding one `seatsLeft`.
+
+**Optional experiment:** in `app.html`, copy the `<app-featured />` line so it appears twice, and save. Two identical panels appear. Click **Take a seat** in the first one only: its count drops while the second panel's stays at 12. Two tags, two separate objects, each with its own `seatsLeft`. Remove the extra line afterward.
 
 A template can use a component only if its own component lists it in `imports`. Every component here is **standalone**: it declares its own dependencies.
 
 ```typescript
 import { SiteHeader } from './site-header/site-header';
 import { Featured } from './features/courses/featured/featured';
-import { Card } from './shared/card/card';
 
 @Component({
-  imports: [SiteHeader, Featured, Card],
+  imports: [SiteHeader, Featured],
   selector: 'app-root',
   // …
 })
@@ -166,7 +200,7 @@ export class App {}
 
 *`src/app/app.ts`. The TypeScript imports make the classes available; the `imports` array lets the template use their tags.*
 
-**Optional experiment:** remove `Card` from the `imports` array (leave the TypeScript `import` line) and save. The terminal running `ng serve` reports `NG8001: 'app-card' is not a known element`. The error points at the template, but the fix is in the TypeScript file. Put `Card` back.
+**Optional experiment:** remove `Featured` from the `imports` array (leave the TypeScript `import` line) and save. The terminal running `ng serve` reports `NG8001: 'app-featured' is not a known element`. The error points at the template, but the fix is in the TypeScript file. Put `Featured` back.
 
 ---
 
@@ -182,7 +216,7 @@ h2 {
 
 *The root component's stylesheet, coloring `<h2>` elements dark red.*
 
-Yet the featured panel's heading, "Featured: Angular Foundations", is an `<h2>` and it's black. Component styles apply **only to that component's own template**. `App`'s rule colors the `<h2>`s that `App` wrote ("Open for Enrollment") and nothing inside `Featured`. That's **view encapsulation**.
+Yet the featured panel's heading, "Featured: Angular Foundations", is an `<h2>` and it's black. Component styles apply **only to that component's own template**. `App`'s rule colors the `<h2>` that `App` wrote ("Also Open for Enrollment") and nothing inside `Featured`. That's **view encapsulation**.
 
 **Show it working:** in the Elements panel, expand `<app-featured>` and look at its `<h2>`. It carries an attribute like `_ngcontent-ng-c1458995696`. Elements written by `App` carry a different one. At build time Angular gives every component its own attribute and rewrites its CSS to match it: `App`'s rule effectively becomes `h2[_ngcontent-ng-c…]` with `App`'s attribute, so it can't reach another component's elements.
 
@@ -196,52 +230,6 @@ body {
 ```
 
 *`src/styles.css`. Global styles still reach into every component; encapsulation only stops component styles from leaking out.*
-
----
-
-## Content Projection
-
-The two course cards are one component, `Card`, used twice with different content. Without content projection, a component can only show what its own template contains. `Card` instead provides the *frame* and lets the parent supply what goes inside:
-
-```html
-<div class="card">
-  <header><ng-content select="[card-title]" /></header>
-  <div class="card-body"><ng-content /></div>
-  <footer><ng-content select="[card-actions]" /></footer>
-</div>
-```
-
-*`src/app/shared/card/card.html`. Each `<ng-content>` marks a slot; `select` names which content goes where.*
-
-The root template fills the slots by writing markup between the `<app-card>` tags:
-
-```html
-<app-card>
-  <h2 card-title>Spring Boot Essentials</h2>
-  <p>Build REST APIs with Spring Boot, Spring Data, and an embedded web server.</p>
-  <button card-actions>Enroll</button>
-</app-card>
-```
-
-*Projected content. The `card-title` and `card-actions` attributes route elements to the matching slots; the paragraph matches no `select`, so it goes to the unnamed slot.*
-
-**Show it working:** in the Elements panel, expand an `<app-card>`. The `<h2>` sits inside the card's `<header>`, the paragraph inside `card-body`, and the button inside `<footer>`, exactly where the slots are.
-
-This is the difference between the two ways of filling a component. `Featured` **builds its markup in the child**: it always shows a title, instructor, and tuition the same way. `Card` **projects content**: it's a container, and each use decides what goes inside. When two uses of a component need different *elements* inside it, projection is the tool.
-
-### Projected Content Keeps the Parent's Styles
-
-`card.css` has its own rule for headings:
-
-```css
-h2 {
-  color: navy;
-}
-```
-
-*Part of `src/app/shared/card/card.css`.*
-
-But the card titles are dark red, not navy. The `<h2>` elements were written in `App`'s template, so they carry `App`'s encapsulation attribute (check the Elements panel), and `App`'s stylesheet styles them. The card's `h2` rule would only apply to an `<h2>` the card's own template wrote. Projected content is styled by the component that wrote it, not the one displaying it.
 
 ---
 
@@ -323,7 +311,11 @@ Three things to notice:
 
 ---
 
-## `app.config.ts`, Revisited
+## Providers: Where Services Come From
+
+Dependency injection has two halves. `Featured` does the **injecting**: it calls `inject(Pricing)`. Something has to have done the **providing** first: registering, with an **injector**, how to create a `Pricing`. That registration is a **provider**, and every `inject()` call needs one somewhere. The `NG0201` experiment above removed it.
+
+`@Service()` is one place a provider can live: the class registers itself with the **root injector**, the injector `bootstrapApplication()` creates for the whole app. There are two others.
 
 ```typescript
 export const appConfig: ApplicationConfig = {
@@ -333,16 +325,17 @@ export const appConfig: ApplicationConfig = {
 
 *`src/app/app.config.ts`, exactly as the CLI generated it.*
 
-With dependency injection in view, this array reads differently. It lists **providers** for the application's **root injector**, the same injector `Logger` and `Pricing` live in. Our services don't appear here because `@Service()` registers them itself, and Angular registers its own services, such as `Router`, the same way. What this array holds is **configuration** only the app can supply: `provideRouter(routes)` gives the router this app's route list, and the HttpClient unit adds `provideHttpClient()` to configure `HttpClient`.
+The `providers` array in `app.config.ts` is the root injector's registration list, the same injector `Logger` and `Pricing` live in. Our services don't appear here because `@Service()` registers them itself, and Angular registers its own services, such as `Router`, the same way. What this array holds is **configuration** only the app can supply: `provideRouter(routes)` gives the router this app's route list, and the HttpClient unit adds `provideHttpClient()` to configure `HttpClient`.
+
+A component can also have a `providers` array in its `@Component` decorator. A service listed there is created once per instance of that component, shared with the component's children, and destroyed with it, while a `@Service()` class with no such entry is shared app-wide. When a component asks for a service, Angular looks in the component's own providers first, then each parent's, then the root, and uses the first one it finds. Nothing in this project needs that, and it's worth knowing why: listing `Logger` in `Featured`'s `providers` "to make sure it's available" would quietly give `Featured` a second `Logger`. List a service in `providers` only when a new instance is actually wanted.
 
 ---
 
 ## Key Takeaways
 
-- A component is a class, a template, styles, and a selector. Its template displays the class's properties with `{{ }}`.
+- A component is a class, a template, styles, and a selector. Its template displays the class's properties with `{{ }}` and calls its methods with `(click)`.
 - Tiny components can keep their template and styles inline; everything else uses external files.
 - A template can use only the components its class lists in `imports`, and every tag creates its own instance in the component tree.
 - Component styles are scoped by a generated attribute, so they never leak out; global styles still reach in.
-- `<ng-content>` projects the parent's markup into a child, with `select` for named slots. Projected content keeps the parent's styles.
 - `@Service()` classes are singletons created on first use. Classes receive them through `inject()` in a field initializer or constructor, and Angular resolves each service's own dependencies.
-- `app.config.ts` registers framework providers in the same root injector our services use.
+- A provider registers how to create a dependency; `inject()` asks for it. Providers live in `@Service()`, in `app.config.ts`, or in a component's `providers`, where each component instance gets its own copy.

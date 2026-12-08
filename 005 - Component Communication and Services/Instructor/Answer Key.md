@@ -71,7 +71,38 @@ this.enrollRequested.emit({ courseId: this.course().id, seats: this.seats() });
 
 ---
 
-## 002 - Services and Shared State
+## 002 - Content Projection
+
+**Q1:** What does content projection let a component do that building all its markup in its own template can't?
+
+**A:** It lets the component supply the **frame** while the parent supplies what goes inside. The child marks slots with `<ng-content>`, and whatever the parent writes between the child's tags renders there. A component that builds its own markup always shows the same structure; a projecting component can wrap different content in every use.
+
+```html
+<div class="card">
+  <header><ng-content select="[card-title]" /></header>
+  <div class="card-body"><ng-content /></div>
+</div>
+```
+
+Discussion point: `select` creates named slots by CSS selector. Content matching no `select` goes to the unnamed slot, and if there isn't one, it's discarded silently.
+
+---
+
+**Q2:** Why is content projected into a component styled by the parent that wrote it, rather than by the component that displays it?
+
+**A:** View encapsulation scopes elements by the component whose template **created** them. Projected markup is written in the parent's template, so it carries the parent's encapsulation attribute and matches the parent's style rules, even though it renders inside the child. The child's stylesheet can style its own frame elements but not the projected content.
+
+---
+
+**Q3:** How do we decide whether a component should receive a value through an input or accept projected content?
+
+**A:** By **who decides the layout**. If the component always renders the same structure and only the values change (a course card that always shows a title, an instructor and a start date), it takes **inputs** and builds the markup itself. If it's a container and each use needs different *elements* inside it (a card frame, a modal, a page section with a standard header), it **projects content** and lets the parent decide.
+
+Discussion point: a quick test is whether two uses of the component would need different elements inside it, not just different values. Wrapper components like cards, panels and dialogs are the classic case for projection.
+
+---
+
+## 003 - Services and Shared State
 
 **Q1:** What's the sign that a piece of data should move out of components and into a service?
 
@@ -110,55 +141,3 @@ Discussion point: the compiler enforces both halves: `courses.set()` doesn't exi
 **Q4:** Why does sharing state through a service depend on the service being a singleton?
 
 **A:** Components share state only because they hold **the same object**. A `@Service()` class has one app-wide instance, so every component that calls `inject(Enrollments)` reads and writes the same signal, and a change made by one appears in every template that reads it. If each component got its own instance, each would have its own signal, and they'd disagree, which is exactly what a component-level provider does. The singleton also lives as long as the app, so the state survives components being created and destroyed.
-
----
-
-## 003 - The Injector Hierarchy
-
-**Q1:** When a component calls `inject()`, how does Angular decide which instance of a service it receives?
-
-**A:** Injectors form a **hierarchy** that follows the component tree, with the **root injector** at the top. A component with a `providers` array has its own injector. `inject()` searches the component's own providers first, then each ancestor's in turn, then the root injector, where `@Service()` classes and `app.config.ts` providers live. The **first match wins**. If nothing matches, it throws `NG0201: No provider found for …`.
-
-```
-root injector      Enrollments
-└── SearchPane     providers: [SearchState]
-    └── SearchBox  inject(SearchState) → SearchPane's instance
-```
-
----
-
-**Q2:** When is providing a service at the component level the right choice instead of using the app-wide instance?
-
-**A:** When state belongs to **one part of the screen** and each instance of that part should have its own: two search panels with independent terms, a multi-step form's progress, the selection in one table. A component-level provider creates an instance **per component instance**, shares it with that component's **descendants**, and **destroys it with the component**, so the state starts fresh next time. A root singleton would leak the state between instances and keep it alive after the component is gone.
-
----
-
-**Q3:** Adding a service to a component's `providers` "to make sure it's available" builds and runs without errors. What goes wrong?
-
-**A:** `providers` doesn't make a service available; a `@Service()` class already is. It **creates a new instance** for that component. The component then reads and writes its own private copy while the rest of the app uses the root instance, so shared state is silently split: enrolling updates one copy, and the summary reading the other never changes. There's no error, only components that disagree.
-
-Discussion point: the rule is to list a service in `providers` only when a separate instance is wanted. Services never go in `imports` either; that fails with `NG2012: Component imports must be standalone components, directives, pipes, or must be NgModules`.
-
----
-
-**Q4:** What mistake does `@Service({ autoProvided: false })` turn into an error, and why is that useful?
-
-**A:** A per-component service declared as a plain `@Service()` is also available from the root. A component that **forgot its `providers` entry** would quietly receive one app-wide instance, shared with every other such component, which is a hard bug to spot. With `autoProvided: false`, the service isn't registered in the root injector at all; it exists only where a component provides it, so injecting it anywhere else fails with `NG0201`. The quiet bug becomes a loud error, and the decorator documents the intent.
-
----
-
-**Q5:** Why does a configuration object need an injection token to be injected, and what does a token offer over simply exporting a constant?
-
-**A:** DI looks dependencies up by a **key**. For a service, the class is the key. A plain object, number or string has no class, and a TypeScript **interface can't be a key** because interfaces disappear at compile time. An **`InjectionToken<T>`** is that key, and its type parameter types what `inject()` returns. Unlike a constant, a token is **resolved through the injector hierarchy**, so a provider can replace its value for a build, a test, or one part of the tree without the injecting code changing.
-
-```typescript
-export const CATALOG_CONFIG = new InjectionToken<CatalogConfig>('catalog config');
-
-// app.config.ts
-{ provide: CATALOG_CONFIG, useValue: { term: 'Spring 2027', maxSeatsPerEnrollment: 4 } }
-
-// any class
-private config = inject(CATALOG_CONFIG);
-```
-
-Discussion point: a token can carry a default with `factory`, used when no provider supplies a value. Always import the token from one file, since two `new InjectionToken()` calls are two different keys.

@@ -16,8 +16,13 @@ export class Featured {
   protected instructor = 'Dana Reyes';
   protected startDate = 'January 11';
   protected tuition = this.pricing.discounted(1200, 10);
+  protected seatsLeft = 12;
 
   constructor() {
     this.logger.log('Featured created');
+  }
+
+  protected takeSeat() {
+    this.seatsLeft = this.seatsLeft - 1;
   }
 }
