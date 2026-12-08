@@ -49,6 +49,12 @@ Open `http://localhost:4200`, and open the browser's dev tools (**F12**) on the 
 
 ---
 
+## Overview
+
+Plain `[(ngModel)]` bindings move values, but a real form also needs validation, error messages, and a submit that refuses bad data. Angular has three **form systems** for this, and they share one vocabulary: every field, and the form as a whole, tracks whether it's **valid**, **dirty** (changed) and **touched** (visited). Errors should appear only once a field is touched or a submit was attempted, so a fresh form isn't covered in red. **Template-driven forms** come from the markup: `ngModel` with a mandatory `name`, validation attributes like `required` and `minlength`, and `(ngSubmit)`. **Reactive forms** are an object built in the class with `FormBuilder`, `FormGroup` and `FormControl`, with rules from `Validators` and custom validators written as plain functions. **Signal forms**, stable as of Angular 22, wrap a model signal with `form()` and a schema, so field state is signals and the data stays in our own object. In an existing app we follow its choice; in new code, signal forms suit signal-based components, and template-driven forms suit small, simple ones.
+
+---
+
 ## What a Form System Adds
 
 We already know `[(ngModel)]`, which keeps one input and one signal in sync. A form needs more: is each value acceptable, and is the whole form? Which messages should show, and when? Has the user visited a field, or changed it? What happens on submit, and how does the form start over?

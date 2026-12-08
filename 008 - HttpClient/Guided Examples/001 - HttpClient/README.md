@@ -50,6 +50,12 @@ Open `http://localhost:4200`, and open the browser's dev tools (**F12**). We'll 
 
 ---
 
+## Overview
+
+Real data lives on a server, and `HttpClient` is how Angular talks to it. Its methods, `get()`, `post()`, `put()` and `delete()`, return **observables**: lazy descriptions of work that send nothing until something subscribes, so a `post()` nobody subscribes to silently never happens. An HTTP observable emits the response once and completes, or emits an `HttpErrorResponse`, whose `status` is `0` when no response arrived at all. We keep requests in a service and consume them in one of three ways: `subscribe()` for actions that change data, and `toSignal()` or the `async` pipe for data a component displays. `get<T>()` types the response for the compiler only; nothing checks it at runtime. For reads, `httpResource()` turns a request into signals, `value()`, `isLoading()` and `error()`, and fetches again when a signal in its URL changes; a template checks the error first, then loading, then the data. An **interceptor** is a function that sees every request on its way out. Requests are immutable, so one that adds a login token sends a copy made with `req.clone()`.
+
+---
+
 ## Where `HttpClient` Comes From
 
 **`HttpClient`** is Angular's service for HTTP. In Angular 22 it's provided in the root injector, so any service can `inject()` it with no setup. We still register it in `src/app/app.config.ts`, because that's where it's **configured**:

@@ -58,6 +58,12 @@ src/app/
 
 ---
 
+## Overview
+
+A unit test runs one small piece of the app and checks its behavior, and a passing suite is our evidence that a change didn't break anything it covers. `ng test` builds every `.spec.ts` file and runs it with **Vitest** in Node.js, with **jsdom** standing in for the browser's DOM. A spec groups tests with `describe`, names each `it` as a sentence about behavior, and asserts with `expect` and a matcher, following arrange, act, assert. **`TestBed`** is a small Angular environment built fresh for each test: `TestBed.inject()` gets a service, and `TestBed.createComponent()` renders a component so we can query and click its real DOM. Because the app is zoneless, nothing renders until change detection runs, so we `await fixture.whenStable()` after creating a component and after every change. HTTP code is tested with `provideHttpClientTesting()`, which keeps requests in memory for `HttpTestingController` to check and answer. When a dependency shouldn't be part of the test, such as a service that calls the network, a **test double** takes its place, supplied to `TestBed` with `{ provide, useValue }`.
+
+---
+
 ## Running the Tests
 
 In a terminal in this folder:

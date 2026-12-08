@@ -44,6 +44,12 @@ anything else           NotFound              not-found/
 
 ---
 
+## Overview
+
+A single-page app still has pages. The **Angular Router** maps URL paths to components: routes are registered with `provideRouter()` and matched in order, first match winning, and the matched component renders in a `<router-outlet>` while everything around the outlet stays. Moving between pages swaps components in the browser rather than loading a new document, so navigation is fast and application state survives, as long as links use `routerLink`; a plain `href` reloads the whole app. With `withComponentInputBinding()`, route and query parameters arrive as component inputs, always as strings, and because the router reuses a component when only its parameter changes, values derived from them belong in `computed()`. `Router.navigate()` handles navigation that follows logic rather than a click on a link. A **guard** is a function that runs before a route's component is created and allows the navigation, blocks it or redirects it; guards improve the experience, but only the server can enforce security. **Child routes** render inside a parent component's own outlet, and **lazy loading** with `loadComponent` and `loadChildren` moves rarely visited routes into separate chunks that download on first visit.
+
+---
+
 ## Routes and the Outlet
 
 A single-page application still needs multiple pages from the user's point of view: distinct URLs, working back and forward buttons, links that can be bookmarked. The **Angular Router** provides them without the browser ever reloading. When the user follows a link, the router matches the new URL against a list of routes, destroys the component for the old page, creates the one for the new page, and updates the address bar. No request goes to the server, so state held in services survives every navigation.

@@ -45,6 +45,12 @@ export class CourseList {
 
 ---
 
+## Overview
+
+A template can do more than display values. **Control flow** blocks decide what exists: `@if` adds and removes content (the elements and components in a false branch don't exist at all; they aren't hidden), `@for` repeats a block for each item and requires `track`, a unique id that lets Angular move and reuse existing rows instead of rebuilding the list, `@empty` sits beside a loop to show its empty state, and `@switch` picks one `@case` using `===`, with no fall-through. They're built into the template syntax and need no imports. **Pipes** format a value for display without changing the data: built-ins such as `date` and `currency`, or a custom pipe, which is a class with `@Pipe` and a `transform()` method. Pipes are pure, re-running only when their input changes by reference, so mutating an array won't update them. **Class and style bindings** change one element's appearance, and an **attribute directive** packages that kind of behavior so many elements can share it, binding to its host element through the `host` property. Pipes and directives must be in the using component's `imports`, and a missing directive is ignored without an error.
+
+---
+
 ## Repeating Rows with `@for`
 
 The template renders one card per course:
