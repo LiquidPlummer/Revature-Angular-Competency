@@ -10,7 +10,7 @@ It sounds trivial, and it's the hardest problem in front-end development. These 
 
 ## The Problem, Without a Framework
 
-Here's a counter with no framework, in plain HTML and JavaScript:
+*The DOM and Single-Page Apps*, in the CLI and Hello World unit, built a page by hand. Here's the smallest version of the same problem, a counter with no framework:
 
 ```html
 <p id="count">0</p>
@@ -68,7 +68,7 @@ Step 1 is the one that matters most, because nothing happens without it.
 
 Assigning a property is a plain JavaScript write. Angular doesn't watch every variable in our app; it would be far too expensive. So a component is refreshed only when Angular has a reason to believe something changed. In a current Angular application, there are two such reasons:
 
-- **An event the template handles.** When a button's click handler in the template runs, Angular knows our code just executed in response, so it checks that component afterward.
+- **An event the template handles.** When a button's click handler in the template runs, Angular knows our code just executed in response, so it checks that component afterward. That's why the **Take a seat** button in the Components unit updated the screen even though it changed a plain property.
 - **A signal changes.** A signal is a value that tells Angular when it changes, and which templates display it.
 
 A plain property changed anywhere else, such as in a timer or a callback from a browser API, doesn't give Angular either reason:
@@ -93,7 +93,7 @@ This is the most confusing bug in front-end Angular, and it always looks the sam
 
 Angular didn't check and get it wrong; **no check happened**, because nothing told Angular a check was needed. So when data is right and the screen is wrong, the useful question is not "why is my value wrong?" but "how was Angular supposed to find out about this change?"
 
-That's the job **signals** do, and they're the next topic. Holding state in a signal means every change, from anywhere, tells Angular exactly which parts of the screen depend on it.
+That's the job **signals** do, and they're the next topic. Holding state in a signal means every change, from anywhere, tells Angular exactly which parts of the screen depend on it. *Change Detection*, at the end of this unit, looks at the whole process in more detail.
 
 ---
 

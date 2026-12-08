@@ -27,3 +27,8 @@
 7. Every other binding reads a signal with parentheses. Why does `[(ngModel)]="studentName"` name the signal without them?
 8. Without `FormsModule`, the build reports that `ngModel` "isn't a known property of 'input'." Why is that message accurate, even though the binding is written correctly?
 9. When is a template reference variable a better way to get a field's value than binding the field to a signal, and when isn't it?
+
+## 004 - Change Detection
+
+1. A zoneless app runs change detection only when it's told something relevant happened, rather than after every asynchronous activity. What does it give up by working that way, and what does it gain?
+2. How do signals let Angular do work in proportion to what changed rather than to the size of the app?

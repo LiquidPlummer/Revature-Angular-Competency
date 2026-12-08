@@ -1,6 +1,6 @@
 # Signals and Data Binding
 
-This project is a single course page: two enrollment countdowns, a course panel with live seat counts, and an enrollment form. Through it we'll explore how Angular finds out that the screen needs updating, signals with `signal()`, `computed()`, and `effect()`, and all four kinds of data binding, along with `$event`, key modifiers, and template reference variables.
+This project is a single course page: two enrollment countdowns, a course panel with live seat counts, and an enrollment form. Through it we'll explore how Angular finds out that the screen needs updating, signals with `signal()`, `computed()`, and `effect()`, all four kinds of data binding, along with `$event`, key modifiers, and template reference variables, and the change detection process that ties them together.
 
 ---
 
@@ -26,6 +26,12 @@ ng serve
 *Installing the project's dependencies, then starting the development server.*
 
 Open `http://localhost:4200`. We should see a "Course Catalog" heading and four boxes: two countdowns, the Angular Foundations course panel, and an Enroll form. Keep the browser's dev tools (**F12**) open on the **Console** as we go.
+
+---
+
+## Overview
+
+A template describes what the screen should show, and **change detection** is how Angular keeps the screen matching the data. But Angular doesn't watch every variable. It refreshes a component only when it has a reason to: an event bound in that component's template fired, or a **signal** the template reads changed. A plain property changed anywhere else, such as in a timer, leaves the screen stale with no error, and that's the bug signals exist to prevent. A signal holds a value, is read by calling it, and is changed with `set()` or `update()`, always with new arrays and objects rather than mutation. `computed()` derives values from other signals and keeps them correct automatically, while `effect()` reaches outside the app. **Data binding** is how signals reach the template: `{{ }}` and `[property]` carry values in, `(event)` carries events out, and `[(ngModel)]` does both for a form field. Because signals record who reads them, a change refreshes exactly the components that display it and nothing else.
 
 ---
 
@@ -250,6 +256,40 @@ protected onNoteInput(event: Event) {
 
 ---
 
+## Change Detection Up Close
+
+Every change on this page has followed the same path. Something tells Angular a component may have changed, Angular refreshes that component by re-evaluating its template's bindings, and wherever a result differs from what it rendered last time, it updates that one piece of DOM. A refresh is a **pass** of change detection. The component isn't re-created: its constructor doesn't run again, and its elements stay where they are.
+
+**Show it working:** in the Elements panel, expand `<app-signal-countdown>` and watch its paragraph. Each second, only the text inside it flashes as it changes. The paragraph element itself, and everything around it, stays put.
+
+This project, like every new Angular 22 project, is **zoneless**: nothing watches the browser in general. The Frozen Countdown showed two of the things that schedule a pass, and there are four in all:
+
+- an event bound in a template fires, such as a `(click)`;
+- a signal read by a template changes;
+- a parent passes a component a new input value, which the Component Communication and Services unit covers;
+- something marks a component for checking explicitly, as the `async` pipe from the HttpClient unit does.
+
+Nothing else counts. That's why `PlainCountdown` freezes: its timer is none of the four.
+
+### Signals Mark Exactly Their Readers
+
+When a template reads a signal, the signal records that component as a dependent. When the signal changes, Angular marks **exactly those components** for refreshing. The work per change is proportional to what changed, not to the size of the app.
+
+The countdown shows it. Every second `secondsLeft` changes, and only `SignalCountdown` reads it, so only `SignalCountdown` is refreshed. `CourseDetail` and `EnrollForm` sit on the same page, but nothing they read changed, so their bindings aren't re-evaluated.
+
+### Watching It in Angular DevTools
+
+**Angular DevTools** is a browser extension for Chrome and Firefox that adds an **Angular** tab to the dev tools.
+
+- The **Components** view shows the live component tree. Select `CourseDetail` and we can see the current values of its signals, such as `seatsTaken` and `favorite`.
+- The **Profiler** records change detection while we use the app. Each entry is one pass, listing the components it refreshed and how long each took.
+
+**Try it:** with the extension installed, open the **Angular** tab, start a Profiler recording, let the countdown tick a few times, click **Enroll** in the course panel, and stop. The tick entries show `SignalCountdown` being refreshed; the click's entry shows `CourseDetail`. The Profiler is also the quickest way to investigate a slow screen: a component refreshed far more often than expected, or taking long each time, is usually doing work in a template binding that belongs in a `computed()`.
+
+> **In older code:** applications depend on **Zone.js**, a library that patches browser APIs such as `setTimeout` and `addEventListener` so that Angular runs a pass after any asynchronous activity, registered with `provideZoneChangeDetection()`. In those apps, `PlainCountdown` would have counted down too, which is why older code often relies on plain properties where current code uses signals.
+
+---
+
 ## Key Takeaways
 
 - Angular refreshes a component when an event its template handles fires, or when a signal it displays changes. A plain property changed anywhere else leaves the screen stale, with no error.
@@ -259,3 +299,4 @@ protected onNoteInput(event: Event) {
 - Interpolation, property, attribute, and event bindings move data one way; `[(ngModel)]` moves it both ways and needs `FormsModule`.
 - Brackets make a binding an expression: `[disabled]="false"` enables a button, while `disabled="false"` disables it.
 - Key modifiers like `(keyup.enter)` filter keyboard events, `#ref` variables reach elements directly, and `$event` carries the DOM event.
+- Change detection refreshes components in passes, updating only the DOM that differs. In a zoneless app a pass comes from a template event, a signal change, a new input value, or an explicit mark, and signals mark exactly the components that read them.

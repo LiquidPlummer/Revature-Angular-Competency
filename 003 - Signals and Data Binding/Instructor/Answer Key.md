@@ -222,3 +222,26 @@ Discussion point: this follows the same pattern as the Components unit's `NG8001
 ```
 
 Discussion point: because nothing is bound, setting signals won't change such a field. A "Clear" method that resets the component's signals empties a `[(ngModel)]` field but leaves a `#ref` field's text in place.
+
+---
+
+## 004 - Change Detection
+
+**Q1:** A zoneless app runs change detection only when it's told something relevant happened, rather than after every asynchronous activity. What does it give up by working that way, and what does it gain?
+
+**A:** It gives up **automatic pickup of plain properties**. A pass is scheduled only by an event bound in a template, a signal a template reads changing, a component receiving a new input value, or an explicit mark such as the `async` pipe's. A plain property changed in a timer or a browser callback is none of those, so it stays off the screen until something else refreshes that component. In exchange, there's **no library patching browser APIs**, no pass after every timer and network callback whether or not anything displayed changed, and a clear rule for what reaches the screen: hold displayed state in signals.
+
+Discussion point: older apps use **Zone.js**, which patches `setTimeout`, `addEventListener` and friends so Angular runs a pass after any asynchronous activity. In those apps a plain property changed in a timer does update, which is why older code relies on plain properties where current code uses signals.
+
+---
+
+**Q2:** How do signals let Angular do work in proportion to what changed rather than to the size of the app?
+
+**A:** When a template reads a signal, the signal records that component as a **dependent**. When the signal changes, Angular marks **exactly those components** and schedules a pass that refreshes them, skipping components nothing marked. Without that information, a framework has to check everything to find what differs. With it, Angular is told where the changes are.
+
+```
+Without precise information:  something happened  →  check everything  →  find what differs
+With signals:                 seatsTaken changed   →  mark its readers  →  refresh only them
+```
+
+Discussion point: Angular DevTools' **Profiler** makes this visible, showing which components each pass refreshed and how long each took. A component refreshed far more often than expected, or slow each time, usually has work in a template binding that belongs in a `computed()`.
