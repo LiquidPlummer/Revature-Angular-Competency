@@ -4,10 +4,15 @@
   <a routerLink="/courses" routerLinkActive="active" ariaCurrentWhenActive="page">Courses</a>
   <a routerLink="/my-courses" routerLinkActive="active" ariaCurrentWhenActive="page">My Courses</a>
   <a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">Admin</a>
-  <a routerLink="/help" routerLinkActive="active" ariaCurrentWhenActive="page">Help</a>
+  <a [routerLink]="['/', { outlets: { aside: ['help'] } }]" routerLinkActive="active">Help</a>
   @if (session.isLoggedIn()) {
     <button (click)="session.logOut()">Log out</button>
   }
 </nav>
 
-<router-outlet />
+<div class="page">
+  <main>
+    <router-outlet />
+  </main>
+  <router-outlet name="aside" />
+</div>

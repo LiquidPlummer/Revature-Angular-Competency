@@ -1,6 +1,6 @@
 # Routing
 
-This project is a course catalog with several pages: a course list that can be sorted, a page for each course with an **Enroll** button, a My Courses page, a help page, and an admin section that requires logging in. Through it we'll explore how the Angular Router maps URLs to components, how links and route parameters work, how to navigate from code, how a guard protects a route, and how child routes build a section with its own layout.
+This project is a course catalog with several pages: a course list that can be sorted, a page for each course with an **Enroll** button, a My Courses page, a help panel that can sit beside any page, and an admin section that requires logging in. Through it we'll explore how the Angular Router maps URLs to components, how links and route parameters work, how to navigate from code, how a guard protects a route, how child routes build a section with its own layout, and how a named outlet shows a second route beside the first.
 
 ---
 
@@ -35,7 +35,7 @@ The app's pages, and the components behind them:
 /courses/:id            CourseDetail          features/courses/course-detail/
 /my-courses             MyCourses             features/enrollments/my-courses/
 /admin/…                AdminLayout + child   features/admin/   (guarded)
-/help                   Help                  features/help/
+…(aside:help)           Help                  features/help/    (named outlet, beside any page)
 /login                  Login                 features/session/login/
 anything else           NotFound              not-found/
 ```
@@ -46,7 +46,7 @@ anything else           NotFound              not-found/
 
 ## Overview
 
-A single-page app still has pages. The **Angular Router** maps URL paths to components: routes are registered with `provideRouter()` and matched in order, first match winning, and the matched component renders in a `<router-outlet>` while everything around the outlet stays. Moving between pages swaps components in the browser rather than loading a new document, so navigation is fast and application state survives, as long as links use `routerLink`; a plain `href` reloads the whole app. With `withComponentInputBinding()`, route and query parameters arrive as component inputs, always as strings, and because the router reuses a component when only its parameter changes, values derived from them belong in `computed()`. `Router.navigate()` handles navigation that follows logic rather than a click on a link. A **guard** is a function that runs before a route's component is created and allows the navigation, blocks it or redirects it; guards improve the experience, but only the server can enforce security. **Child routes** render inside a parent component's own outlet, and a guard on the parent covers every child.
+A single-page app still has pages. The **Angular Router** maps URL paths to components: routes are registered with `provideRouter()` and matched in order, first match winning, and the matched component renders in a `<router-outlet>` while everything around the outlet stays. Moving between pages swaps components in the browser rather than loading a new document, so navigation is fast and application state survives, as long as links use `routerLink`; a plain `href` reloads the whole app. With `withComponentInputBinding()`, route and query parameters arrive as component inputs, always as strings, and because the router reuses a component when only its parameter changes, values derived from them belong in `computed()`. `Router.navigate()` handles navigation that follows logic rather than a click on a link. A **guard** is a function that runs before a route's component is created and allows the navigation, blocks it or redirects it; guards improve the experience, but only the server can enforce security. **Child routes** render inside a parent component's own outlet, and a guard on the parent covers every child. A **named outlet** shows a second route beside the primary one, with its own part of the URL.
 
 ---
 
@@ -72,7 +72,7 @@ export const routes: Routes = [
       { path: 'instructors', component: ManageInstructors },
     ],
   },
-  { path: 'help', component: Help },
+  { path: 'help', component: Help, outlet: 'aside' },
   { path: 'login', component: Login },
   { path: '**', component: NotFound },
 ];
@@ -100,10 +100,15 @@ Where does the routed component appear? `src/app/app.html` holds the answer:
   ...
 </nav>
 
-<router-outlet />
+<div class="page">
+  <main>
+    <router-outlet />
+  </main>
+  <router-outlet name="aside" />
+</div>
 ```
 
-*The heading and nav stay on screen; the routed component appears at `<router-outlet>`.*
+*The heading and nav stay on screen; the routed component appears at `<router-outlet>`. The second outlet is for the help panel, at the end of this walkthrough.*
 
 **`<router-outlet>`** is a placeholder. The router inserts the current page's component right after it, and everything else in the template stays put.
 
@@ -117,7 +122,7 @@ The nav uses **`routerLink`** instead of `href`. The router handles the click it
 
 **`routerLinkActive="active"`** adds the `active` class to a link while its route is active; `app.css` makes it bold. A link counts as active when the current URL **starts with** its path, which is why **Courses** stays bold on `/courses/101` as well. `ariaCurrentWhenActive="page"` adds `aria-current="page"` to the active link, which tells screen readers which page we're on.
 
-**Try it:** in the Elements tab, select the **Courses** link and notice `class="active"` and `aria-current="page"`. Click **Help** and watch both move to the Help link.
+**Try it:** in the Elements tab, select the **Courses** link and notice `class="active"` and `aria-current="page"`. Click **My Courses** and watch both move to the My Courses link.
 
 `RouterLink`, `RouterLinkActive` and `RouterOutlet` are directives, so `App` imports them like any other:
 
@@ -336,6 +341,54 @@ The sidebar links have no leading slash, so they're **relative** to the layout's
 
 ---
 
+## Named Outlets: The Help Panel
+
+Click **Help** in the nav. Instead of replacing the course list, the help text opens in a panel **beside** it, and the URL becomes `/courses(aside:help)`.
+
+Up to now every page has gone into the same outlet, the **primary** outlet. A template can have more than one, as long as the others have names. `app.html` has a second one, named `aside`:
+
+```html
+<router-outlet name="aside" />
+```
+
+*A **named outlet**. Only routes that ask for it render here.*
+
+The help route asks for it with `outlet`, in `app.routes.ts`:
+
+```typescript
+{ path: 'help', component: Help, outlet: 'aside' },
+```
+
+*A route for the `aside` outlet. Without `outlet`, a route belongs to the primary outlet.*
+
+Each outlet has its own part of the URL. The primary route is the usual path, and a named outlet's route follows in parentheses, as `outlet:path`. So `/courses(aside:help)` means "`courses` in the primary outlet, `help` in `aside`".
+
+A plain path can't express that, so the nav link passes an **`outlets`** object instead:
+
+```html
+<a [routerLink]="['/', { outlets: { aside: ['help'] } }]" routerLinkActive="active">Help</a>
+```
+
+*From `app.html`. Each key names an outlet, and its value is the segments to show there.*
+
+The link changes only the outlets it names. **Try it:** with the panel open, hover over **My Courses**: the status bar shows `/my-courses(aside:help)`. Click it, and the page changes while the help panel stays. Click a course and then **Next course**: the panel is still there. A named outlet's route lives alongside the primary route rather than being part of it.
+
+The **Close** link in `help.html` sets the outlet to `null`, which removes its route:
+
+```html
+<a [routerLink]="['/', { outlets: { aside: null } }]">Close</a>
+```
+
+*Clearing the `aside` outlet. The primary route is untouched.*
+
+**Try it:** click **Close**. The panel disappears and the `(aside:help)` part leaves the URL.
+
+**Try it:** change the address bar to `http://localhost:4200/help` and press Enter. We get "Page Not Found": `help` now belongs to the `aside` outlet, and the primary outlet has no `help` route, so the wildcard catches it. The wildcard only covers the primary outlet, though. Change the address bar to `http://localhost:4200/courses(aside:nothing)` and nothing appears below the nav, with `NG04002: Cannot match any routes. URL Segment: 'nothing'` in the console.
+
+Named outlets suit content that sits beside the page rather than replacing it: a help or chat panel, a detail pane next to a list, a popup that should survive a refresh. Most pages need only the primary outlet.
+
+---
+
 ## Key Takeaways
 
 - Routes map paths to components, are matched in order with the first match winning, and are registered with `provideRouter()`. `<router-outlet>` marks where the routed component appears.
@@ -345,3 +398,4 @@ The sidebar links have no leading slash, so they're **relative** to the layout's
 - `Router.navigate()` and `navigateByUrl()` navigate from code, for navigation that follows logic.
 - A functional guard returns `true`, `false` or a `UrlTree`, and runs before the component is created. Prefer redirecting, with a way back. Guards are UX, not security.
 - Child routes render inside a parent component's own `<router-outlet>`.
+- A named outlet (`<router-outlet name="…">`) shows a route marked with `outlet:` beside the primary one. Its part of the URL appears in parentheses, survives primary navigation, and is opened and closed with an `outlets` object in the link.

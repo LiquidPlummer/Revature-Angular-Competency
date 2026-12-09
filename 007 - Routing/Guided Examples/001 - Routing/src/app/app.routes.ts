@@ -25,7 +25,7 @@ export const routes: Routes = [
       { path: 'instructors', component: ManageInstructors },
     ],
   },
-  { path: 'help', component: Help },
+  { path: 'help', component: Help, outlet: 'aside' },
   { path: 'login', component: Login },
   { path: '**', component: NotFound },
 ];

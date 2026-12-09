@@ -1,0 +1,6 @@
+:host {
+  display: block;
+  width: 16rem;
+  padding-left: 1rem;
+  border-left: 1px solid #ccc;
+}

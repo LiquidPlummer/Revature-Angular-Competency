@@ -8,3 +8,13 @@ nav {
 .active {
   font-weight: bold;
 }
+
+.page {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+main {
+  flex: 1;
+}
