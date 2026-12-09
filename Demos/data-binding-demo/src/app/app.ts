@@ -1,8 +1,9 @@
 import { Component, computed, Signal, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Parent } from './parent/parent';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, Parent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -10,18 +11,22 @@ import { RouterOutlet } from '@angular/router';
 export class App {
   protected readonly title = signal('data-binding-demo');
 
-  inputSignal = signal(1);
+  hello = 'What language? JS/TS.'
+  stringA = "Hello"
+  stringB = "Kyle"
+  stringAB = this.stringA + ', ' + this.stringB
 
-  computedA: Signal<number> = computed(() => this.inputSignal() + this.computedC());
-  computedB: Signal<number> = computed(() => this.computedA());
-  computedC: Signal<number> = computed(() => this.computedB());
+  textColor = signal("blue")
 
-  protected triggerCycle() {
-    try {
-      console.log(this.computedA());
-    } catch (e) {
-      console.error(e);
-    }
+  myFunc() {console.log("test")}
+  textInput(s: string) {
+    console.log(s)
+    this.textColor.set(s)
   }
+
+
+  n = 0
+
+
 
 }

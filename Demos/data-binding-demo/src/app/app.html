@@ -1,2 +1,27 @@
-<button (click)="triggerCycle()">Read computedA</button>
-<router-outlet />
+this is HTML and the text I am writing will simply be rendered here. Because literal strings
+in HTML are simply rendered. However if I wanted to tell angular to render something other than a 
+simple string I must first tell angular that I am escaping this expression, and 
+I want to express myself in a different language. 
+
+<br>
+
+{{this.stringA + ', ' + this.stringB}}
+
+<br>
+
+{{stringAB}}
+
+<br>
+
+<button (click)="myFunc()">Read computedA</button>
+
+<br>
+
+<input type=text (input)="textInput($event.target.value)">
+
+<br>
+
+<p [style.color]="this.textColor()">Style this paragraph!</p>
+<!-- <p style="color: red">This paragraph is red</p> -->
+
+<app-parent />
