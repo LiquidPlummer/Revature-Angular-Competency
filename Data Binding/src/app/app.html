@@ -1,0 +1,50 @@
+<h1>Settings</h1>
+
+<section>
+  <h2>Preview</h2>
+  <p>Signed in as <strong>{{ username() }}</strong></p>
+  <p [class.muted]="volume() === 0">Volume: {{ volume() * 10 }}%</p>
+  <div
+    class="meter"
+    role="meter"
+    aria-label="Volume"
+    aria-valuemin="0"
+    aria-valuemax="10"
+    [attr.aria-valuenow]="volume()"
+  >
+    <div class="fill" [style.width.%]="volume() * 10"></div>
+  </div>
+
+  <button (click)="volume.set(0)" [disabled]="volume() === 0">Mute</button>
+  <button (click)="volume.set(10)" [disabled]="volume() === 10">Max</button>
+  <button (click)="reset()">Reset</button>
+</section>
+
+<section>
+  <h2>Username: event binding only</h2>
+  <label>Username <input (input)="onNameInput($event)" /></label>
+</section>
+
+<section>
+  <h2>Username: two-way by hand</h2>
+  <label>Username <input [value]="username()" (input)="onNameInput($event)" /></label>
+</section>
+
+<section>
+  <h2>Volume: input() and output()</h2>
+  <app-volume-control [(volume)]="volume" />
+</section>
+
+<section>
+  <h2>Volume: model()</h2>
+  <app-volume-stepper [(volume)]="volume" />
+</section>
+
+<section>
+  <h2>Username: ngModel</h2>
+  <label>
+    Username
+    <input [(ngModel)]="username" (ngModelChange)="onUsernameTyped($event)" />
+  </label>
+  <p>Changes typed in this field: {{ typedChanges() }}</p>
+</section>

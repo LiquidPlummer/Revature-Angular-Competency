@@ -11,3 +11,5 @@ import { Directive, signal } from '@angular/core';
 export class Highlight {
   protected isHovered = signal(false);
 }
+
+

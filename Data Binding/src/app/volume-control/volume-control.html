@@ -1,0 +1,5 @@
+<label>
+  Volume
+  <input type="range" min="0" max="10" [value]="volume()" (input)="onSliderInput($event)" />
+  {{ volume() }}
+</label>

@@ -1,0 +1,3 @@
+<button (click)="volume.set(volume() - 1)" [disabled]="volume() === 0">−</button>
+<span>{{ volume() }}</span>
+<button (click)="volume.set(volume() + 1)" [disabled]="volume() === 10">+</button>
