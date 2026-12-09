@@ -283,7 +283,7 @@ styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
 
 *The build summary. The hash in each filename and the exact sizes may differ slightly on your machine.*
 
-Each file is a **chunk**. `main` is our code plus the parts of Angular it uses; `styles` is the global stylesheet, empty here. "Initial" means the browser needs them before the app can start. Larger apps also get lazy chunks that load on demand, which we'll create in the Routing unit. The transfer size is roughly what crosses the network once the server compresses the file.
+Each file is a **chunk**. `main` is our code plus the parts of Angular it uses; `styles` is the global stylesheet, empty here. "Initial" means the browser needs them before the app can start. The transfer size is roughly what crosses the network once the server compresses the file.
 
 Now look in the new `dist/course-catalog/` folder:
 

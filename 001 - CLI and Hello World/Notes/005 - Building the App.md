@@ -91,7 +91,7 @@ Each file is a **chunk**:
 - **`main`** — our application code plus the parts of Angular it uses
 - **`styles`** — the global stylesheet (empty here); each component's own styles travel inside the JavaScript instead
 
-"Initial" means the browser downloads it before the app can start. As an app grows, the build can also produce **lazy chunks** — sections of the app downloaded only when they're needed — listed separately under their own heading. We'll create one in the Routing unit and come back to this summary to find it.
+"Initial" means the browser downloads it before the app can start.
 
 **Transfer size is the number that matters** for network cost, since it's what actually crosses the wire.
 
@@ -111,5 +111,5 @@ There's one catch, and everyone hits it once. In the Routing unit we'll give the
 - Nothing in `src/` ships. TypeScript is compiled and its types erased; templates become JavaScript; decorators disappear.
 - `ng serve` skips optimization for speed and isn't representative of production. Build and serve the output locally before deploying.
 - Ahead-of-time compilation turns templates into JavaScript at build time, so template mistakes fail the build.
-- The build summary lists chunks: `main` and `styles` load up front, and lazy chunks load on demand.
+- The build summary lists chunks: `main` is our code plus the Angular it uses, and `styles` is the global stylesheet.
 - Any static host works, and no Node.js is needed in production. Once the app has routes, the host must fall back to `index.html` for unknown paths.

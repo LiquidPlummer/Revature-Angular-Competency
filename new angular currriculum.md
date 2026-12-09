@@ -269,12 +269,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - Redirect and wildcard routes
 - Child routes
 
-### 002 - Lazy Loading
-- Lazy-loading components with `loadComponent`
-- `loadChildren` for a group of routes
-- Finding the lazy chunk in `ng build` output, from 001/005
-
-### 003 - Route Guards
+### 002 - Route Guards
 - Functional route guards with `CanActivateFn`
 - Returning `true`, `false`, or a redirect `UrlTree`
 - Guards are UX, not security
@@ -284,7 +279,7 @@ Bullets under each topic are what that topic's notes must cover. Lab scope sits 
 - **Starter:** a course list and a course detail component stacked on one page, with data from a service holding a hardcoded catalog in a signal.
 - **Build:** turn it into a routed app with list and detail pages, a `:id` route, a nav bar that highlights the active link, and a not-found page.
 - **In scope:** `provideRouter()`; route configuration; `<router-outlet>`; `routerLink` and `routerLinkActive`; route parameters; `Router.navigate()`; redirect and wildcard routes.
-- **Out of scope:** HTTP; guards; resolvers; child routes; lazy loading; query parameters.
+- **Out of scope:** HTTP; guards; resolvers; child routes; query parameters.
 
 **Lab: Route Guards**
 - **Starter:** a small routed course app with a public catalog page, an admin page, a login page, and a service holding a signal-based logged-in flag with a toggle.
@@ -406,7 +401,8 @@ Not yet scoped. These are outside the foundations course:
 - **Component Lifecycle follows Communication**, so there's a real component tree to reason about. It's the smallest unit by choice: lifecycle doesn't belong with services, and nothing else fits.
 - **RxJS is folded into HttpClient** as its first topic, trimmed to what HTTP code needs: what an observable is, three ways to consume one, and `map` and `catchError`. Subjects appear only as an "In older code" callout, because signals now do their job in services. There's no separate RxJS lab; associates practice these in the HttpClient lab. This cut the outline from eleven units to ten.
 - **Forms follows HttpClient**, so a form can submit to the Course API. The notes cover all three form systems; signal forms are stable as of Angular 22. The lab uses template-driven forms, the simplest of the three, because they build directly on `[(ngModel)]` from unit 003.
-- **Lazy loading and interceptors have no lab steps.** Each is close to a one-line change, so the notes and the GCE cover them.
+- **Interceptors have no lab steps.** An interceptor is close to a one-line change, so the notes and the GCE cover it.
+- **No lazy loading.** Routes import their components directly; `loadComponent`, `loadChildren` and dynamic `import()` aren't taught.
 - **Testing comes last** so it can test components, services and HTTP calls. It uses Vitest, the CLI default for new projects since Angular 21. Karma is still supported for existing projects, but nothing in the course uses it.
 - **Services use `@Service()`**, the decorator Angular 22 introduced and `ng generate service` produces. `@Injectable({ providedIn: 'root' })` gets an "In older code" callout in 002/002.
 - **Legacy syntax gets one short "In older code" callout**, placed in the topic that teaches its replacement. There are no legacy labs and no legacy code beyond a single snippet. This is a deliberate choice: associates placed on client projects will meet legacy code, but the course has no time to teach two ways.

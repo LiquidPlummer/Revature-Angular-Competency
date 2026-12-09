@@ -824,21 +824,7 @@ protected enroll(course: Course) {
 
 ---
 
-**Q7:** What does lazy loading change about when a route's code reaches the browser, and which routes are worth loading lazily?
-
-**A:** A route's `component` is imported at the top of `app.routes.ts`, so it's part of the **initial** download whether or not the user ever visits it. **`loadComponent`** uses a dynamic **`import()`** instead, so the build puts that component in a separate **lazy chunk**, downloaded the first time the route is visited. **`loadChildren`** does the same for a whole group of routes.
-
-```typescript
-{ path: 'reports', loadComponent: () => import('./reports/reports').then((m) => m.Reports) },
-```
-
-It pays off for **sections most users never visit**: admin areas, settings, reports. A page nearly everyone sees gains nothing, because it would be downloaded straight away anyway; making it lazy only adds a separate request.
-
-Discussion point: `ng build` lists these under **Lazy chunk files**, and the Network tab shows the chunk downloading on first visit.
-
----
-
-**Q8:** Why is a route guard a better place for an access check than the target component's `ngOnInit`, and why should a blocking guard usually return a `UrlTree` rather than `false`?
+**Q7:** Why is a route guard a better place for an access check than the target component's `ngOnInit`, and why should a blocking guard usually return a `UrlTree` rather than `false`?
 
 **A:** The router runs **guards before creating the target component**, so a blocked navigation never constructs it: its template never flashes and its `ngOnInit` never starts work. A guard also keeps the rule in **one place**, listed in each protected route's `canActivate`.
 
@@ -860,7 +846,7 @@ Discussion point: older code writes guards as `@Injectable()` classes implementi
 
 ---
 
-**Q9:** Why is a route guard not a security measure, and what is it actually for?
+**Q8:** Why is a route guard not a security measure, and what is it actually for?
 
 **A:** A guard runs in the browser, in JavaScript the user has. The bundle can be read, the guard or the service it reads can be changed in the dev tools, and the server can be called directly, bypassing the app. **The real protection is the server refusing unauthorized requests.** Guards are **UX**: they keep users away from pages that can't work for them, send them somewhere useful, and document a route's requirements in the configuration.
 

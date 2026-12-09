@@ -91,9 +91,8 @@
 4. When does a value belong in a query parameter rather than a route parameter?
 5. When should navigation be done with `Router.navigate()` instead of a link?
 6. What do child routes give a section of an app that separate top-level routes wouldn't?
-7. What does lazy loading change about when a route's code reaches the browser, and which routes are worth loading lazily?
-8. Why is a route guard a better place for an access check than the target component's `ngOnInit`, and why should a blocking guard usually return a `UrlTree` rather than `false`?
-9. Why is a route guard not a security measure, and what is it actually for?
+7. Why is a route guard a better place for an access check than the target component's `ngOnInit`, and why should a blocking guard usually return a `UrlTree` rather than `false`?
+8. Why is a route guard not a security measure, and what is it actually for?
 
 ## Observables and HttpClient
 

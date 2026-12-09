@@ -81,7 +81,7 @@ Take the units in order. Each section below links to everything in that unit, in
 | [004 - Control Flow, Directives and Pipes](#004---control-flow-directives-and-pipes) | Built-in control flow, attribute directives, pipes | ~4 h |
 | [005 - Component Communication and Services](#005---component-communication-and-services) | Inputs, outputs and models; content projection; services and shared state | ~4 h |
 | [006 - Component Lifecycle](#006---component-lifecycle) | Lifecycle hooks | ~1.75 h |
-| [007 - Routing](#007---routing) | Routes and navigation, lazy loading, route guards | ~4 h |
+| [007 - Routing](#007---routing) | Routes and navigation, route guards | ~3.5 h |
 | [008 - HttpClient](#008---httpclient) | Observables for HTTP, making requests, errors and async state, interceptors | ~4 h |
 | [009 - Forms](#009---forms) | Template-driven forms, reactive forms, signal forms | ~3 h |
 | [010 - Testing](#010---testing) | Running tests with Vitest, testing components, testing services and HTTP | ~3.5 h |
@@ -179,8 +179,7 @@ Take the units in order. Each section below links to everything in that unit, in
 **Notes**
 
 - [001 - Routes and Navigation](007%20-%20Routing/Notes/001%20-%20Routes%20and%20Navigation.md)
-- [002 - Lazy Loading](007%20-%20Routing/Notes/002%20-%20Lazy%20Loading.md)
-- [003 - Route Guards](007%20-%20Routing/Notes/003%20-%20Route%20Guards.md)
+- [002 - Route Guards](007%20-%20Routing/Notes/002%20-%20Route%20Guards.md)
 
 **Guided example:** [Routing](007%20-%20Routing/Guided%20Examples/001%20-%20Routing/README.md)
 

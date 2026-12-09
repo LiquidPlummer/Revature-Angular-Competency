@@ -1,6 +1,6 @@
 # Routing
 
-This project is a course catalog with several pages: a course list that can be sorted, a page for each course with an **Enroll** button, a My Courses page, a help page, and an admin section that requires logging in. Through it we'll explore how the Angular Router maps URLs to components, how links and route parameters work, how to navigate from code, how a guard protects a route, how child routes build a section with its own layout, and how lazy loading keeps rarely visited pages out of the initial download.
+This project is a course catalog with several pages: a course list that can be sorted, a page for each course with an **Enroll** button, a My Courses page, a help page, and an admin section that requires logging in. Through it we'll explore how the Angular Router maps URLs to components, how links and route parameters work, how to navigate from code, how a guard protects a route, and how child routes build a section with its own layout.
 
 ---
 
@@ -34,8 +34,8 @@ The app's pages, and the components behind them:
 /courses                CourseList            features/courses/course-list/
 /courses/:id            CourseDetail          features/courses/course-detail/
 /my-courses             MyCourses             features/enrollments/my-courses/
-/admin/…                AdminLayout + child   features/admin/   (lazy, guarded)
-/help                   Help                  features/help/    (lazy)
+/admin/…                AdminLayout + child   features/admin/   (guarded)
+/help                   Help                  features/help/
 /login                  Login                 features/session/login/
 anything else           NotFound              not-found/
 ```
@@ -46,7 +46,7 @@ anything else           NotFound              not-found/
 
 ## Overview
 
-A single-page app still has pages. The **Angular Router** maps URL paths to components: routes are registered with `provideRouter()` and matched in order, first match winning, and the matched component renders in a `<router-outlet>` while everything around the outlet stays. Moving between pages swaps components in the browser rather than loading a new document, so navigation is fast and application state survives, as long as links use `routerLink`; a plain `href` reloads the whole app. With `withComponentInputBinding()`, route and query parameters arrive as component inputs, always as strings, and because the router reuses a component when only its parameter changes, values derived from them belong in `computed()`. `Router.navigate()` handles navigation that follows logic rather than a click on a link. A **guard** is a function that runs before a route's component is created and allows the navigation, blocks it or redirects it; guards improve the experience, but only the server can enforce security. **Child routes** render inside a parent component's own outlet, and **lazy loading** with `loadComponent` and `loadChildren` moves rarely visited routes into separate chunks that download on first visit.
+A single-page app still has pages. The **Angular Router** maps URL paths to components: routes are registered with `provideRouter()` and matched in order, first match winning, and the matched component renders in a `<router-outlet>` while everything around the outlet stays. Moving between pages swaps components in the browser rather than loading a new document, so navigation is fast and application state survives, as long as links use `routerLink`; a plain `href` reloads the whole app. With `withComponentInputBinding()`, route and query parameters arrive as component inputs, always as strings, and because the router reuses a component when only its parameter changes, values derived from them belong in `computed()`. `Router.navigate()` handles navigation that follows logic rather than a click on a link. A **guard** is a function that runs before a route's component is created and allows the navigation, blocks it or redirects it; guards improve the experience, but only the server can enforce security. **Child routes** render inside a parent component's own outlet, and a guard on the parent covers every child.
 
 ---
 
@@ -64,10 +64,15 @@ export const routes: Routes = [
   { path: 'my-courses', component: MyCourses },
   {
     path: 'admin',
+    component: AdminLayout,
     canActivate: [adminGuard],
-    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
+    children: [
+      { path: '', redirectTo: 'courses', pathMatch: 'full' },
+      { path: 'courses', component: ManageCourses },
+      { path: 'instructors', component: ManageInstructors },
+    ],
   },
-  { path: 'help', loadComponent: () => import('./features/help/help').then((m) => m.Help) },
+  { path: 'help', component: Help },
   { path: 'login', component: Login },
   { path: '**', component: NotFound },
 ];
@@ -294,25 +299,24 @@ That's a reminder of what guards are for. Everything here runs in the browser, i
 
 ## Child Routes: The Admin Layout
 
-The admin section has a sidebar with **Courses** and **Instructors**, and the sidebar stays put as we move between them. That's built with **child routes**, in `features/admin/admin.routes.ts`:
+The admin section has a sidebar with **Courses** and **Instructors**, and the sidebar stays put as we move between them. That's built with **child routes**, on the `admin` route in `app.routes.ts`:
 
 ```typescript
-export const adminRoutes: Routes = [
-  {
-    path: '',
-    component: AdminLayout,
-    children: [
-      { path: '', redirectTo: 'courses', pathMatch: 'full' },
-      { path: 'courses', component: ManageCourses },
-      { path: 'instructors', component: ManageInstructors },
-    ],
-  },
-];
+{
+  path: 'admin',
+  component: AdminLayout,
+  canActivate: [adminGuard],
+  children: [
+    { path: '', redirectTo: 'courses', pathMatch: 'full' },
+    { path: 'courses', component: ManageCourses },
+    { path: 'instructors', component: ManageInstructors },
+  ],
+},
 ```
 
 *`AdminLayout` renders for every admin URL; one of its children renders inside it.*
 
-These routes are loaded under the `admin` path, so `courses` here means `/admin/courses`. `AdminLayout`'s template has its own outlet:
+A child's path is added to its parent's, so `courses` here means `/admin/courses`. `AdminLayout`'s template has its own outlet:
 
 ```html
 <aside>
@@ -332,42 +336,6 @@ The sidebar links have no leading slash, so they're **relative** to the layout's
 
 ---
 
-## Lazy Loading: Admin and Help
-
-Most users never open the admin section, so there's no reason for them to download its code. The `admin` route uses **`loadChildren`** instead of listing components:
-
-```typescript
-loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
-```
-
-*Loading the admin section's routes, and every component they name, on first visit.*
-
-The `help` page does the same for a single component with **`loadComponent`**:
-
-```typescript
-{ path: 'help', loadComponent: () => import('./features/help/help').then((m) => m.Help) },
-```
-
-*Loading one page's component on first visit.*
-
-Both use JavaScript's dynamic `import()`, which loads a file at runtime. Because nothing at the top of `app.routes.ts` imports `Help` or the admin components, the build puts them in separate files, downloaded only when needed.
-
-**Try it:** stop `ng serve` and run `ng build`. The summary now has a second group:
-
-```
-Lazy chunk files    | Names         |  Raw size | Estimated transfer size
-chunk-HFI25TFR.js   | admin-routes  |   1.95 kB |               757 bytes
-chunk-2F3DR4BJ.js   | help          | 366 bytes |               366 bytes
-```
-
-*The two lazy routes became lazy chunks, named after the files they import.*
-
-These are the **lazy chunks**, listed separately from the initial chunks the browser downloads before the app starts. They're small here because the components are tiny; in a real admin area, this is where most of the section's code would go.
-
-**Try it:** start `ng serve` again, open `http://localhost:4200/courses`, and open the dev tools' **Network** tab filtered to **JS**. Click **Help**: a new `.js` file downloads at that moment. Click **Courses** and then **Help** again: nothing new downloads, because the router reuses what it already loaded.
-
----
-
 ## Key Takeaways
 
 - Routes map paths to components, are matched in order with the first match winning, and are registered with `provideRouter()`. `<router-outlet>` marks where the routed component appears.
@@ -377,4 +345,3 @@ These are the **lazy chunks**, listed separately from the initial chunks the bro
 - `Router.navigate()` and `navigateByUrl()` navigate from code, for navigation that follows logic.
 - A functional guard returns `true`, `false` or a `UrlTree`, and runs before the component is created. Prefer redirecting, with a way back. Guards are UX, not security.
 - Child routes render inside a parent component's own `<router-outlet>`.
-- `loadComponent` and `loadChildren` move routes into lazy chunks, downloaded on first visit.

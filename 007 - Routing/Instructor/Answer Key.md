@@ -65,27 +65,7 @@ protected enroll(course: Course) {
 
 ---
 
-## 002 - Lazy Loading
-
-**Q1:** What does lazy loading change about when a route's code reaches the browser, and why does `loadComponent` make that possible where `component` doesn't?
-
-**A:** A route's `component` is imported at the top of `app.routes.ts`, so it's part of the **initial** download whether or not the user ever visits it. **`loadComponent`** gives a function that uses a dynamic **`import()`** instead. Because nothing in the initial code refers to the component directly, the build puts it in a separate **lazy chunk**, and the router downloads it the first time the route is visited, then reuses it. **`loadChildren`** does the same for a whole group of routes from their own routes file.
-
-```typescript
-{ path: 'reports', loadComponent: () => import('./reports/reports').then((m) => m.Reports) },
-```
-
-Discussion point: `ng build` lists these under **Lazy chunk files**, named after the imported file, separate from the initial total. The Network tab shows the chunk downloading at the moment of the first visit.
-
----
-
-**Q2:** Which routes are worth loading lazily, and why not make every route lazy?
-
-**A:** Lazy loading pays off for **sections most users never visit**, such as admin areas, settings or reports: everyone else starts the app without downloading them. A page nearly everyone sees, like the course list, gains nothing, because it would be downloaded straight away anyway; making it lazy only adds a separate request and a short wait on first visit.
-
----
-
-## 003 - Route Guards
+## 002 - Route Guards
 
 **Q1:** Why is a route guard a better place for an access check than the target component's `ngOnInit`?
 
