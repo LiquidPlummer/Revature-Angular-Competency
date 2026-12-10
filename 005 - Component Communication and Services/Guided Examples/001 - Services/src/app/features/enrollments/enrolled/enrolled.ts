@@ -10,4 +10,5 @@ import { Enrollments } from '../enrollments';
 })
 export class Enrolled {
   protected enrollments = inject(Enrollments);
+
 }

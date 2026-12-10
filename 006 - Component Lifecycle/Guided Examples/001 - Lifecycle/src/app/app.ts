@@ -17,4 +17,9 @@ export class App {
     this.selectedId.set(courseId);
     this.showDetail.set(true);
   }
+
+  constructor() {
+    // Whjatever
+  }
+
 }

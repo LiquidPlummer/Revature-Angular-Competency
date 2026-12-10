@@ -1,0 +1,52 @@
+ - What is an SPA?
+ - Why is SPA the modern way of building web sites? (what are the benefits over traditional web design?)
+ - What does the Angular CLI do for us? What are some common commands we'd use day to day?
+ - What happens when we run `ng serve`? How is that different from `ng build`?
+ - What is the entry point of an Angular application? What component is loaded first?
+ - In an SPA, if the server only ever sends one HTML page, how does the user see different "pages"?
+ - What are some drawbacks of SPAs compared to traditional multi-page sites?
+ - What is Dependency Injection (the general programming pattern?)
+ - How does Angular implement DI?
+ - What's the difference between "provide" and "inject"?
+ - What different ways can we "provide" dependencies?
+ - What are the two ways to "inject" a dependency?
+ - Why would we decide to do injection one way vs the other?
+ - What is Inversion of Control?
+ - What is a component?
+ - What is a component made up of? Which of these parts is the "component"?
+ - What's the difference between `template` and `templateUrl` properties in the component decorator?
+ - How would we render a list of items when we don't know ahead of time how many elements there will be?
+ - How would we render a component only if certain conditions are met?
+ - How would we format a decimal to be rendered as money on-screen? (12.345 -> "$12.35")
+ - How would we create a custom pipe? How can we account for additional details (input paramters)?
+ - What are lifecycle hooks? Why are they necessary?
+ - Briefly describe the component lifecycle in angular (you don't need to memorize every hook)
+ - Where would you look for more information about lifecycle hooks if needed?
+ - What is `interpolation` in angular?
+ - What is a decorator? Why are all components decorated?
+ - Why would we break a page into many small components instead of one large one?
+ - How do we make a component a child of another component?
+ - Why won't styles from different component stylesheets collide (ambigious selectors)?
+ - How does Angular know when it needs to update what's on the screen?
+ - What is an angular module?
+ - What is a standalone component?
+ - What are the three one-way data binding techniques?
+ - What is two-way binding (banana-in-a-box)?
+ - How do we pass data from parent to child? (old way? new way?)
+ - How do we pass data back up to the parent? (old way? new way?)
+ - When would we pass data between parent/children and when would we decide to use a service instead?
+ - What is a signal? Why do we use signals in place of ordinary variables?
+ - What are the three basic types of signal? (there are several more, but the big 3 here)
+ - How do we make signals dependent upon eachother?
+ - Why wouldn't we ever put a service in the component decorator `imports` array?
+ - What is routing in an SPA? 
+ - Why do we still want the URL to change when the page never reloads?
+ - How do we define routes in Angular? What information does a route need?
+ - What is a route guard?
+ - Why would we consider route guarding to be unsecure?
+ - Do we really need to bother with route guards when we could just hide the link instead?
+ - What is the difference between synchronous and asynchronous code? Why do web apps need to handle asynchronous operations?
+ - What is an Observable? How is it different from a Promise?
+ - What is HttpClient?
+ - Why do we typically put HTTP calls in a service instead of directly in a component?
+ - Why does HttpClient return an Observable?
